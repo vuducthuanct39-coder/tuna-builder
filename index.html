@@ -5427,7 +5427,8 @@ mq.addEventListener('change',recolor);new MutationObserver(recolor).observe(docu
  Chủ phần mềm: bản trên claude.ai là người sở hữu ứng dụng (isOwner); bản GitHub Pages và bản cài đặt là người giữ "mã chủ" (khóa ECDSA, chỉ khóa công khai nằm trong mã).
  Người đăng ký mới chỉ được xem; chủ duyệt (bản claude.ai: duyệt trực tiếp; bản khác: duyệt trên cùng máy hoặc cấp mã duyệt có chữ ký). */
 const ACCK='tuna-acc-v1',CODEK='tuna-codes-v1';let ACC={mode:'local',list:[]},DB=null,UC=null,MYUID=null,AMOWNER=false,OKEY=null,LM='in';
-const OWNER_PUB={kty:'EC',crv:'P-256',x:'poyXBgUJWzgyiNlec_2emhikyBEHqkj48_5hbWv3cdQ',y:'2pxahDL-AaxfpuUBYEdetroPC7tTHMItkVYp720DET4'};
+/* khóa công khai của chủ (chỉ phần công khai; mã chủ bí mật do Anh tự tạo và giữ). null = chưa cài, lấy từ kho chung config/owner nếu có */
+const OWNER_PUB=null;let PUBDB=null;const PUB=()=>OWNER_PUB||PUBDB;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const enc8=s=>new TextEncoder().encode(s);
 async function pbk(pass,salt){const k=await crypto.subtle.importKey('raw',enc8(pass),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc8(salt),iterations:150000,hash:'SHA-256'},k,256))}
@@ -5442,11 +5443,11 @@ const normRole=r=>r==='admin'?'owner':r==='user'?'editor':(r==='owner'||r==='edi
 const ROLEN={owner:'Chủ phần mềm',editor:'Được thao tác',viewer:'Chỉ xem'};
 /* --- khóa chủ, mã duyệt --- */
 const EC={name:'ECDSA',namedCurve:'P-256'},ES={name:'ECDSA',hash:'SHA-256'};
-const ownerPriv=d=>crypto.subtle.importKey('jwk',{...OWNER_PUB,d:String(d).trim(),ext:true},EC,false,['sign']);
-const ownerPub=()=>crypto.subtle.importKey('jwk',{...OWNER_PUB,ext:true},EC,false,['verify']);
-async function checkOwnerKey(d){try{if(!/^[A-Za-z0-9_-]{43}$/.test(String(d).trim()))return false;const m=enc8('kt'+rnd());const s=await crypto.subtle.sign(ES,await ownerPriv(d),m);return await crypto.subtle.verify(ES,await ownerPub(),s,m)}catch(e){return false}}
+const ownerPriv=d=>crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB().x,y:PUB().y,d:String(d).trim(),ext:true},EC,false,['sign']);
+const ownerPub=()=>crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB().x,y:PUB().y,ext:true},EC,false,['verify']);
+async function checkOwnerKey(d){try{if(!PUB())return false;if(!/^[A-Za-z0-9_-]{43}$/.test(String(d).trim()))return false;const m=enc8('kt'+rnd());const s=await crypto.subtle.sign(ES,await ownerPriv(d),m);return await crypto.subtle.verify(ES,await ownerPub(),s,m)}catch(e){return false}}
 async function signCode(d,user,exp){const s=await crypto.subtle.sign(ES,await ownerPriv(d),enc8('tuna1|'+uKey(user)+'|'+exp));return exp+'.'+b64u(new Uint8Array(s))}
-async function verifyCode(user,code){const m=String(code||'').replace(/\s+/g,'').match(/^(\d{1,8})\.([A-Za-z0-9_-]{80,90})$/);if(!m)return null;
+async function verifyCode(user,code){if(!PUB())return null;const m=String(code||'').replace(/\s+/g,'').match(/^(\d{1,8})\.([A-Za-z0-9_-]{80,90})$/);if(!m)return null;
  try{return await crypto.subtle.verify(ES,await ownerPub(),ub64(m[2]),enc8('tuna1|'+uKey(user)+'|'+m[1]))?m[1]:null}catch(e){return null}}
 async function aesKey(pass,salt){const k=await crypto.subtle.importKey('raw',enc8(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc8(salt+'|k'),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function sealKey(d,pass,salt){const iv=crypto.getRandomValues(new Uint8Array(12));return b64u(iv)+'.'+b64u(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(pass,salt),enc8(d))))}
@@ -5472,6 +5473,7 @@ async function loadAccounts(){
  if(DB){try{let snap=await DB.collection('accounts').get();if(!snap.docs.length&&snap.metadata?.fromCache){await wait(1500);snap=await DB.collection('accounts').get()}
    const list=snap.docs.map(d=>({...d.data(),id:d.id,role:normRole(d.data().role)}));
    if(MYUID){try{const r=await DB.doc('requests/'+MYUID).get();if(r.exists){const q=r.data();if(q.id&&!list.find(a=>a.id===q.id))list.push({...q,role:'viewer',req:true})}}catch(e){}}
+   try{const c=await DB.doc('config/owner').get();if(c.exists&&c.data().x)PUBDB={x:c.data().x,y:c.data().y,created:c.data().created}}catch(e){}
    for(const a of localList())if(!list.find(x=>x.id===a.id))list.push({...a,role:'viewer',local:true});
    ACC={mode:'db',list};return}catch(e){DB=null}}
  ACC={mode:'local',list:localList()}}
@@ -5488,7 +5490,7 @@ async function removeAccount(a){if(ACC.mode==='db'&&!a.local){if(a.req)await DB.
 async function makeAccount(user,name,pass,role){const salt=rnd();return{id:uKey(user),user:String(user).trim(),name:String(name||user).trim(),role,salt,hash:await pbk(pass,salt),created:today()}}
 const hasOwner=()=>ACC.list.some(a=>a.role==='owner'&&!a.local&&!a.req);
 /* --- màn hình đăng nhập --- */
-function loginMode(m){const own=ACC.mode==='db'?(AMOWNER&&!hasOwner()):!hasOwner();
+function loginMode(m){const own=ACC.mode==='db'?(AMOWNER&&!hasOwner()):(!hasOwner()&&!!PUB());
  if(m)LM=m;else LM=own&&ACC.mode==='db'?'own':'in';if(LM==='own'&&!own)LM='in';
  $('ltOwn').hidden=!own;$('ltOwn').textContent=ACC.mode==='db'?'Tài khoản chủ':'Kích hoạt chủ';
  document.querySelectorAll('#ltabs [data-lm]').forEach(b=>b.classList.toggle('on',b.dataset.lm===LM));
@@ -5496,7 +5498,7 @@ function loginMode(m){const own=ACC.mode==='db'?(AMOWNER&&!hasOwner()):!hasOwner
  $('lgo').textContent=LM==='in'?'Đăng nhập':LM==='reg'?'Đăng ký (chỉ xem, chờ duyệt)':'Tạo tài khoản chủ và vào phần mềm';
  $('lpass').autocomplete=nw?'new-password':'current-password';$('lerr').textContent='';
  $('lhint').textContent=LM==='reg'?'Tài khoản mới chỉ được xem. Chủ phần mềm duyệt xong mới được dùng các thanh công cụ.':LM==='own'?(ACC.mode==='db'?'Anh đang mở bằng tài khoản claude.ai sở hữu phần mềm, nên chỉ Anh tạo được tài khoản chủ.':'Nhập mã chủ (43 ký tự) để nhận quyền chủ trên trình duyệt này.'):'';
- $('lnote').textContent=ACC.mode==='db'?'Tài khoản dùng chung cho những người được chia sẻ phần mềm trên claude.ai.'+(hasOwner()?'':' Chủ phần mềm chưa tạo tài khoản chủ.'):'Bản chạy trên trình duyệt: tài khoản lưu trên máy này. Muốn thao tác cần chủ phần mềm duyệt hoặc cấp mã duyệt.';}
+ $('lnote').textContent=ACC.mode==='db'?'Tài khoản dùng chung cho những người được chia sẻ phần mềm trên claude.ai.'+(hasOwner()?'':' Chủ phần mềm chưa tạo tài khoản chủ.'):'Bản chạy trên trình duyệt: tài khoản lưu trên máy này. Muốn thao tác cần chủ phần mềm duyệt hoặc cấp mã duyệt.'+(PUB()?'':' (Bản này chưa cài khóa chủ.)');}
 $('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(b){e.preventDefault();loginMode(b.dataset.lm);$(LM==='in'?'luser':'lname').focus()}});
 $('lcard').addEventListener('submit',async e=>{e.preventDefault();const u=$('luser').value.trim(),p=$('lpass').value,err=$('lerr');err.textContent='';
  if(!crypto?.subtle){err.textContent='Trình duyệt không hỗ trợ mã hóa mật khẩu';return}
@@ -5551,6 +5553,7 @@ async function showAccounts(){if(!me)return;const own=isOwnerMe();
  ${own?`<h3>Thêm tài khoản</h3><form id="accF" class="row"><input id="aU" class="btn" placeholder="Tài khoản" required autocomplete="off"><input id="aN" class="btn" placeholder="Họ tên"><input id="aP" class="btn" type="password" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="new-password" required><select id="aR" class="btn"><option value="editor">Được thao tác</option><option value="viewer">Chỉ xem</option></select><button class="btn pri">Thêm</button></form>
  <h3>Cấp mã duyệt (bản GitHub Pages, bản cài đặt trên máy khác)</h3><p class="note">Người dùng đăng ký trên máy của họ, báo anh tên tài khoản; anh cấp mã rồi gửi họ dán vào nút “Nhập mã duyệt”.</p>
  <form id="cdF" class="row"><input id="cU" class="btn" placeholder="Tên tài khoản của người dùng" required autocomplete="off"><select id="cT" class="btn"><option value="6">6 tháng</option><option value="12" selected>12 tháng</option><option value="24">24 tháng</option><option value="0">Không thời hạn</option></select>${OKEY?'':'<input id="cK" class="btn" type="password" placeholder="Mã chủ (43 ký tự)" autocomplete="off" required>'}<button class="btn pri">Cấp mã</button></form><div id="cOut"></div>`:`<p>Quyền hiện tại: <b>${RO()?'chỉ xem':'được thao tác'}</b>. <button class="btn" data-a="approve">Nhập mã duyệt</button></p>`}
+ ${own&&ACC.mode==='db'?`<h3>Mã chủ cho bản GitHub Pages và bản cài đặt</h3><p class="note">${PUBDB?'Đã tạo mã chủ ngày '+esc(vnD(PUBDB.created))+'. Tạo mã mới thì các mã duyệt cấp trước đây hết hiệu lực.':'Chưa có mã chủ. Bấm tạo, lưu mã lại và giữ kín; phần khóa công khai tự lưu vào kho chung để cài vào các bản khác.'}</p><button class="btn" id="okGen">Tạo mã chủ mới</button><div id="okOut"></div>`:''}
  ${me.acc&&dbAcc(me.acc)&&!own?'<p class="note">Muốn đổi mật khẩu, nhờ chủ phần mềm xóa và tạo lại tài khoản.</p>':`<h3>Đổi mật khẩu của tôi</h3><form id="pwF" class="row"><input id="pO" class="btn" type="password" placeholder="Mật khẩu cũ" autocomplete="current-password" required><input id="pN" class="btn" type="password" placeholder="Mật khẩu mới" autocomplete="new-password" required><button class="btn pri">Đổi</button></form>`}
  <p class="note">Mật khẩu được băm PBKDF2 (150.000 vòng). Phân quyền chạy trên trình duyệt nên chỉ để quản lý người dùng, không thay cho bảo mật máy chủ.</p>`);
  const fail=x=>toast('Không lưu được: '+(x.message||x));
@@ -5565,6 +5568,10 @@ async function showAccounts(){if(!me)return;const own=isOwnerMe();
   if(!await checkOwnerKey(key))return toast('Mã chủ không đúng');if(!OKEY&&ACC.mode!=='db')OKEY=key;const t=+$('cT').value;let ex='0';if(t){const d=new Date();d.setMonth(d.getMonth()+t);ex=iso(d).replace(/-/g,'')}
   const c=await signCode(key,u,ex);$('cOut').innerHTML=`<p>Mã duyệt cho <b>${esc(u)}</b> (${esc(d8(ex))}):</p><textarea class="btn" readonly rows="3" style="width:100%;font-family:monospace">${esc(c)}</textarea><button class="btn" id="cCp">Chép mã</button>`;
   $('cCp').onclick=()=>{navigator.clipboard?.writeText(c).then(()=>toast('Đã chép mã duyệt'),()=>toast('Bôi đen mã rồi chép'))}};
+ const og=$('okGen');if(og)og.onclick=async()=>{if(PUBDB&&og.dataset.cf!=='1'){og.dataset.cf='1';og.textContent='Bấm lần nữa để thay mã chủ';return}og.disabled=true;
+  try{const kp=await crypto.subtle.generateKey(EC,true,['sign','verify']);const j=await crypto.subtle.exportKey('jwk',kp.privateKey);const cfg={x:j.x,y:j.y,created:today()};await DB.doc('config/owner').set(cfg);PUBDB=cfg;
+   $('okOut').innerHTML=`<p><b>Mã chủ của anh</b> (chỉ hiện một lần, chép và cất ở nơi an toàn, không gửi cho ai):</p><textarea class="btn" readonly rows="2" style="width:100%;font-family:monospace">${esc(j.d)}</textarea><button class="btn" id="okCp">Chép mã chủ</button><p class="note">Báo Claude “đã tạo mã chủ” để cài khóa công khai vào bản GitHub Pages và bản cài đặt.</p>`;
+   $('okCp').onclick=()=>navigator.clipboard?.writeText(j.d).then(()=>toast('Đã chép mã chủ'),()=>toast('Bôi đen mã rồi chép'));og.hidden=true}catch(x){fail(x)}finally{og.disabled=false}};
  const pf=$('pwF');if(pf)pf.onsubmit=async e=>{e.preventDefault();const a=me.acc&&ACC.list.find(x=>x.id===me.user);if(!a||await pbk($('pO').value,a.salt)!==a.hash)return toast('Mật khẩu cũ chưa đúng');const np=$('pN').value;if(np.length<6)return toast('Mật khẩu mới cần ít nhất 6 ký tự');
   try{const salt=rnd();const n={...a,salt,hash:await pbk(np,salt)};if(a.keybox){const k=OKEY||await openKey(a.keybox,$('pO').value,a.salt);if(k)n.keybox=await sealKey(k,np,salt)}await saveAccount(n);me.acc=n;toast('Đã đổi mật khẩu');closeModal()}catch(x){fail(x)}}}
 /* cài thành ứng dụng máy tính */
