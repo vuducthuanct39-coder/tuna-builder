@@ -186,7 +186,7 @@ button{cursor:pointer}
 #cube{position:absolute;right:8px;bottom:8px;z-index:2;display:grid;grid-template-columns:repeat(3,54px);gap:4px}
 #cube button{height:36px;border-radius:6px;border:1px solid #0003;background:linear-gradient(180deg,#ffffffee,#dfe5ea);color:#111;font-weight:600;box-shadow:0 2px 0 #9aa3ab,0 4px 10px #0003}
 #cube button:active{transform:translateY(2px);box-shadow:none}
-#cube button.wide{grid-column:span 3}
+#cube button.wide{grid-column:span 3}#cube button{font-size:12px;line-height:1.1;padding:0 2px;white-space:nowrap}#cube button[data-cam=iso]{white-space:normal;font-size:11px}#cube button.on{background:linear-gradient(180deg,#ffb257,#ff8a00);color:#fff}
 .pn h3{background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:0 1px 3px #0001}
 /* đăng nhập */
 #login{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 30% 20%,#1688d822,transparent 55%),linear-gradient(160deg,#06213daa,#0b3c6b77 60%,#06213dcc);backdrop-filter:blur(2px)}
@@ -234,7 +234,7 @@ button{cursor:pointer}
   <div id="views" class="m-split">
    <div class="vw" id="vp"><span class="cap" id="planCap">Mặt bằng</span><canvas id="plan"></canvas></div>
    <div class="vw" id="v3"><span class="cap">Phối cảnh 3D</span><span id="d4"></span><div id="c3"></div>
-    <div id="cube"><button data-cam="top">Trên</button><button data-cam="front">Trước</button><button data-cam="right">Phải</button><button data-cam="iso" class="wide">Phối cảnh</button><button id="furTg" class="wide" type="button">Ẩn nội thất</button><button id="secTg" class="wide" type="button" title="Chọn mặt cắt ngang, dọc, đứng để xem bên trong công trình">✂ Mặt cắt ▸</button><div id="secBox" class="wide" hidden>
+    <div id="cube"><button data-cam="top">Trên</button><button data-cam="front">Trước</button><button data-cam="right">Phải</button><button data-cam="left">Trái</button><button data-cam="back">Sau</button><button data-cam="iso">Phối cảnh</button><button type="button" id="rotL" title="Xoay sang trái 45°">⟲ 45°</button><button type="button" id="spinTg" title="Tự xoay 360° quanh công trình (bấm lần nữa để dừng)">▶ Xoay</button><button type="button" id="rotR" title="Xoay sang phải 45°">45° ⟳</button><button id="furTg" class="wide" type="button">Ẩn nội thất</button><button id="secTg" class="wide" type="button" title="Chọn mặt cắt ngang, dọc, đứng để xem bên trong công trình">✂ Mặt cắt ▸</button><div id="secBox" class="wide" hidden>
 <div class="secR"><label title="Cắt đứng theo cao độ: mặt phẳng nằm ngang cắt qua tầng, nhìn từ trên xuống thấy mặt bằng tầng"><input type="checkbox" id="secZ"> Cắt đứng (cao độ)</label><button type="button" data-sl="z" title="Nhìn từ trên xuống">👁</button></div>
 <input type="range" id="cut3" min="0" max="30" step="0.1" value="30"><span id="cutV" class="secV">Không cắt</span>
 <div class="secR"><label title="Mặt cắt ngang: vuông góc với chiều dài công trình (với đường là trắc ngang tại lý trình)"><input type="checkbox" id="secX"> Cắt ngang</label><button type="button" data-fl="x" title="Đảo phía giữ lại">⇄</button><button type="button" data-sl="x" title="Nhìn thẳng vào mặt cắt">👁</button></div>
@@ -3632,7 +3632,7 @@ function init3D(){if(!window.THREE){$('c3').innerHTML='<p style="padding:40px 16
  renderer.domElement.addEventListener('pointerup',e=>{if(!R.down||Math.hypot(e.clientX-R.down[0],e.clientY-R.down[1])>4)return;const r=renderer.domElement.getBoundingClientRect();
   const v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const rc=new T.Raycaster();rc.setFromCamera(v,cam);
   const hs=rc.intersectObjects(group.children.filter(m=>m.visible&&m.isMesh),false);const id=hs[0]?.object.userData.id||null;sel=id;const el=elOf(id);if(el&&el.lv&&el.lv!==curLv)curLv=el.lv;renderTree();renderProps();drawPlan();applyStates()});
- document.querySelectorAll('#cube [data-cam]').forEach(b=>b.onclick=()=>camPreset(b.dataset.cam));
+ document.querySelectorAll('#cube [data-cam]').forEach(b=>b.onclick=()=>camPreset(b.dataset.cam));{const q=i=>document.getElementById(i);q('rotL').onclick=()=>camStep(-45);q('rotR').onclick=()=>camStep(45);q('spinTg').onclick=()=>spinToggle();renderer.domElement.addEventListener('pointerdown',()=>spinStop());renderer.domElement.addEventListener('wheel',()=>{},{passive:true})}
  const loop=()=>{requestAnimationFrame(loop);if(view==='plan'&&!locked)return;if(dirty3){build3D();dirty3=false}ctr&&ctr.update();renderer.render(scene,cam)};loop();resize3D()}
 function resize3D(){if(!R)return;const r=$('c3').getBoundingClientRect();if(!r.width)return;R.renderer.setSize(r.width,r.height);R.cam.aspect=r.width/r.height;R.cam.updateProjectionMatrix()}
 function box(w,h,d,mat,id,x,y,z,ry=0,key){const T=R.T,g=new T.BoxGeometry(Math.max(w,0.001),Math.max(h,0.001),Math.max(d,0.001));if(mat.map){const uv=g.attributes.uv,F=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*F[f][0],uv.getY(i)*F[f][1])}uv.needsUpdate=true}const m=new T.Mesh(g,mat);m.position.set(x,y,z);m.rotation.y=ry;m.userData={id,key};m.castShadow=key!=='win';m.receiveShadow=true;
@@ -3763,7 +3763,15 @@ function applyStates(){if(!R)return;const date=curDate();let doing=0;
 function fit3D(){if(!R)return;const b=bboxLv(null);const top=Math.max(...S.levels.map(l=>l.elev+l.h),3);const c=[(b.x0+b.x1)/2,top/2,-(b.y0+b.y1)/2];const r=Math.max(b.x1-b.x0,b.y1-b.y0,top)*0.85+3;
  {const q=r*0.74;R.cam.position.set(c[0]+q*0.95,c[1]*0.7+q*0.42,c[2]+q*1.05)};if(R.ctr){R.ctr.target.set(c[0],c[1]*0.7,c[2]);R.ctr.update()}else R.cam.lookAt(...c);R.grid.position.set(c[0],-0.16,c[2]);if(R.pad){const bw=b.x1-b.x0+6,bd=b.y1-b.y0+6;R.pad.scale.set(bw,bd,1);R.pad.position.set(c[0],-0.17,c[2]);R.TX.paving.repeat.set(bw/1.2,bd/1.2)}if(R.scene.fog){R.scene.fog.near=r*4;R.scene.fog.far=r*14}
  R.center=c;R.rad=r;const sc=R.dl.shadow.camera,e=r*0.8;sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=1;sc.far=r*5;sc.updateProjectionMatrix();R.dl.position.set(c[0]-r*0.35,c[1]+r*1.3,c[2]+r*0.9);R.dl.target.position.set(...c)}
-function camPreset(k){if(!R)return;if(!R.center)fit3D();const c=R.center,r=R.rad*1.1;const P={top:[c[0],c[1]+r*1.6,c[2]+0.001],front:[c[0],c[1]+r*0.15,c[2]+r*1.3],right:[c[0]+r*1.3,c[1]+r*0.15,c[2]],iso:[c[0]+r*0.7,c[1]*0.7+r*0.31,c[2]+r*0.78]}[k];
+/* Xoay 360°: tự xoay quanh tâm nhìn, xoay từng bước 45° */
+function spinUI(){const b=document.getElementById('spinTg');if(b){b.textContent=R&&R.spin?'⏸ Dừng':'▶ Xoay';b.classList.toggle('on',!!(R&&R.spin))}}
+function camOrbit(da){if(!R)return;const t=R.ctr?R.ctr.target:new R.T.Vector3(...(R.center||[0,0,0])),p=R.cam.position,dx=p.x-t.x,dz=p.z-t.z,c=Math.cos(da),s=Math.sin(da);p.x=t.x+dx*c-dz*s;p.z=t.z+dx*s+dz*c;R.cam.lookAt(t)}
+function spinStop(){if(R&&R.spin){R.spin=false;spinUI()}}
+function spinToggle(on){if(!R)return toast('Chưa có khung 3D');if(view==='plan')setView('split');R.spin=on===undefined?!R.spin:!!on;spinUI();if(!R.spin)return;let last=performance.now();
+ const step=now=>{if(!R.spin)return;const dt=Math.min(0.1,(now-last)/1000);last=now;camOrbit(dt*2*Math.PI/(R.spinT||24));requestAnimationFrame(step)};requestAnimationFrame(step);log('Đang tự xoay 360° quanh công trình (một vòng khoảng '+(R.spinT||24)+' giây). Bấm "Dừng" hoặc kéo chuột vào khung 3D để dừng.','ok')}
+function camStep(deg){if(!R)return;spinStop();if(view==='plan')setView('split');const tot=deg*Math.PI/180,t0=performance.now(),D=450;let done=0;
+ const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2,a=tot*e;camOrbit(a-done);done=a;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function camPreset(k){if(!R)return;spinStop();if(!R.center)fit3D();const c=R.center,r=R.rad*1.1;const P={top:[c[0],c[1]+r*1.6,c[2]+0.001],front:[c[0],c[1]+r*0.15,c[2]+r*1.3],right:[c[0]+r*1.3,c[1]+r*0.15,c[2]],left:[c[0]-r*1.3,c[1]+r*0.15,c[2]],back:[c[0],c[1]+r*0.15,c[2]-r*1.3],iso:[c[0]+r*0.7,c[1]*0.7+r*0.31,c[2]+r*0.78]}[k];
  R.cam.position.set(...P);if(R.ctr){R.ctr.target.set(...c);R.ctr.update()}}
 function skyTex(dark){const c=document.createElement('canvas');c.width=dark?2:640;c.height=dark?256:360;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
  if(dark){g.addColorStop(0,'#0b1626');g.addColorStop(0.6,'#1b2c44');g.addColorStop(1,'#2d3b4e')}else{g.addColorStop(0,'#2f86d8');g.addColorStop(0.45,'#8cc4f0');g.addColorStop(0.8,'#e4f1fb');g.addColorStop(1,'#f6f3ea')}
@@ -3925,6 +3933,8 @@ function runCmd(raw,src){const s0=String(raw||'').trim();if(!s0)return;log((src=
  else if(/(dung|ve|tao).*(tu|theo) (anh|hinh)/.test(s)&&!/ban ve/.test(s)){openImport('photo');r='Mở mục dựng mô hình từ ảnh nhà'}
  else if(/xuat|in|tao/.test(s)&&/ban ve|ho so/.test(s)&&!/dxf|cad|pdf|anh|jpg|png/.test(s)){showSheetExport();r='Mở mục Xuất bản vẽ'}
  else if(/xuat|in ra|luu/.test(s)&&/dxf|cad/.test(s)){if(/3d|ba chieu/.test(s))exportDXF(true);else exportSheets({fmt:'dxf'});r='Đang xuất DXF'}
+ else if(/(^| )xoay|quay vong|^(xem|nhin) (tu )?(phia )?(truoc|sau|trai|phai|tren)$|(dung|ngung|tat) xoay/.test(s)&&!/cua|tuong|cot|mai/.test(s)){setView(view==='plan'?'split':view);const dir=/truoc/.test(s)?'front':/sau/.test(s)?'back':/trai/.test(s)&&!/xoay/.test(s)?'left':/phai/.test(s)&&!/xoay/.test(s)?'right':/tren/.test(s)?'top':null;
+  if(/(dung|ngung|tat) xoay|^dung$/.test(s)){spinToggle(false);r='Đã dừng xoay'}else if(dir){camPreset(dir);r='Xem 3D từ phía '+{front:'trước',back:'sau',left:'trái',right:'phải',top:'trên'}[dir]}else if(/xoay (sang )?(trai|phai)/.test(s)){const m=s.match(/(\d+)/),d=m?+m[1]:45;camStep(/trai/.test(s)?-d:d);r='Xoay '+(/trai/.test(s)?'trái ':'phải ')+d+'°'}else{spinToggle(true);r='Đang tự xoay 360° quanh công trình; nói "dừng xoay" để dừng'}}
  else if(/(^| )(bo|tat|huy) (mat )?cat|(mat )?cat (ngang|doc|dung)/.test(s)&&!/xuat|ve |them/.test(s)){setView(view==='plan'?'split':view);if(/(^| )(bo|tat|huy) /.test(s)){secOffAll();r='Đã bỏ các mặt cắt 3D'}else{const k=/ngang/.test(s)?'x':/doc/.test(s)?'y':'z';secOn(k,true);secLook(k);r='Đang xem '+{x:'mặt cắt ngang',y:'mặt cắt dọc',z:'mặt cắt đứng theo cao độ'}[k]+'; kéo thanh trong ô Mặt cắt để dời vị trí'}}
  else if(/mat cat/.test(s)&&!/xuat/.test(s)){if(/ve|them|dat/.test(s)){setTool('cut');r='Nhấp điểm đầu, điểm cuối đường cắt trên mặt bằng'}else{showCuts();r='Mở danh sách mặt cắt'}}
  else if(/xuat|in ra/.test(s)&&/pdf/.test(s)){exportSheets({fmt:'pdf'});r='Đang xuất bộ bản vẽ PDF'}
