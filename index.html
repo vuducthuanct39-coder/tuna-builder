@@ -203,6 +203,12 @@ button{cursor:pointer}
 #lerr{color:#ff7a70;min-height:20px;margin-top:8px;font-weight:600}
 #lcard .small{color:#8d98a2;font-size:13px;margin-top:14px}
 #userBox{color:#cfe6f8;white-space:nowrap}
+#ltabs{display:flex;gap:4px;margin:4px 0 8px;border-bottom:1px solid #ffffff33}#ltabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:#cde9ff;padding:8px 4px;font:inherit;font-weight:600;cursor:pointer}#ltabs button.on{color:#fff;border-bottom-color:#45b3f5}#ltabs button[hidden]{display:none}
+#lhint{margin:0 0 4px;color:#cde9ff}
+#roBtn{background:#f59e0b;color:#111;border-color:#b45309;font-weight:700}#roBtn[hidden]{display:none}
+.rb.lk{opacity:.42;filter:grayscale(1);position:relative}.rb.lk::after{content:"🔒";position:absolute;top:1px;right:3px;font-size:10px}
+body.ro #props input,body.ro #props select,body.ro #props textarea,body.ro #props button,body.ro #bottom input:not([type=checkbox]):not([type=radio]),body.ro #bottom select,body.ro #bottom textarea{pointer-events:none;opacity:.65}
+body.ro #ptype,body.ro #cmd{opacity:.6}body.ro #micTop,body.ro #aiTop,body.ro #top .qa[data-a]:not([data-a=logout]){opacity:.4;filter:grayscale(1)}
 #installBtn{display:none}
 @media(prefers-reduced-motion:reduce){#micTop.on{animation:none}.rb,.rb:hover{transition:none;transform:none}}
 #msp{position:fixed;inset:0;z-index:15;background:var(--cv);color:var(--ink);display:flex;flex-direction:column;font-size:13px}
@@ -234,7 +240,7 @@ button{cursor:pointer}
   <select id="ptype" title="Loại công trình: đổi thanh công cụ và cách lập dự toán" aria-label="Loại công trình"><option value="dd">Dân dụng</option><option value="cn">Công nghiệp</option><option value="gt">Giao thông</option><option value="ht">Hạ tầng kỹ thuật</option></select>
   <span class="sp"></span>
   <button class="btn" id="installBtn" title="Cài phần mềm thành ứng dụng trên máy tính">Cài lên máy tính</button>
-  <span id="userBox"></span>
+  <span id="userBox"></span><button class="btn" id="roBtn" data-a="approve" hidden title="Tài khoản đang chỉ xem: xem trạng thái hoặc nhập mã duyệt">🔒 Chỉ xem</button>
   <button class="qa" data-a="logout" title="Đăng xuất" aria-label="Đăng xuất"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
   <button id="micTop" data-a="mic" title="Ra lệnh bằng giọng nói"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/></svg><span id="micTxt">Giọng nói</span></button>
   <button id="aiTop" data-a="chat" title="Trợ lý AI: hỏi đáp và ra lệnh"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg><span id="aiTxt">Trợ lý AI</span></button>
@@ -286,10 +292,13 @@ button{cursor:pointer}
 <div id="login" class="off"><form id="lcard" autocomplete="on">
  <h1><i></i><span>TUNA <b>BUILDER</b></span></h1>
  <p id="lsub">Phần mềm dựng hình 2D, 3D và quản lý 4D, 5D, 6D</p>
- <div id="lnew" hidden><p style="color:#cde9ff;margin:0 0 6px">Lần đầu sử dụng: tạo tài khoản quản trị.</p><label for="lname">Họ tên</label><input id="lname" autocomplete="name"></div>
+ <div id="ltabs"><button type="button" data-lm="in" class="on">Đăng nhập</button><button type="button" data-lm="reg">Đăng ký</button><button type="button" data-lm="own" id="ltOwn" hidden>Tài khoản chủ</button></div>
+ <div class="small" id="lhint"></div>
+ <div id="lnameW" hidden><label for="lname">Họ tên</label><input id="lname" autocomplete="name"></div>
  <label for="luser">Tài khoản</label><input id="luser" autocomplete="username" autocapitalize="none" required>
  <label for="lpass">Mật khẩu</label><input id="lpass" type="password" autocomplete="current-password" required>
  <div id="lnew2" hidden><label for="lpass2">Nhập lại mật khẩu</label><input id="lpass2" type="password" autocomplete="new-password"></div>
+ <div id="lkeyW" hidden><label for="lkey">Mã chủ</label><input id="lkey" type="password" autocomplete="off" spellcheck="false"></div>
  <button class="go" id="lgo">Đăng nhập</button>
  <div id="lerr" role="alert"></div>
  <div class="small" id="lnote">Đang kiểm tra kho tài khoản…</div>
@@ -3732,11 +3741,11 @@ function checks(){const out=[],A=(lvl,e,msg,ref,lv)=>out.push({lvl,id:e?.id,lv:l
  mongChecks(A);meChecks(A);roadChecks(A);bsmtChecks(A);const ord={'Lỗi':0,'Cảnh báo':1,'Gợi ý':2};return out.sort((a,b)=>ord[a.lvl]-ord[b.lvl])}
 
 /* ========== lưu / hoàn tác ========== */
-function mut(fn,msg){undoS.push(JSON.stringify(S));if(undoS.length>80)undoS.shift();redoS=[];fn();changed();if(msg)log(msg,'ok')}
-function undo(){if(!undoS.length)return toast('Không còn thao tác để hoàn tác');redoS.push(JSON.stringify(S));S=JSON.parse(undoS.pop());fixState();changed()}
-function redo(){if(!redoS.length)return;undoS.push(JSON.stringify(S));S=JSON.parse(redoS.pop());fixState();changed()}
+function mut(fn,msg){if(RO())return roMsg();undoS.push(JSON.stringify(S));if(undoS.length>80)undoS.shift();redoS=[];fn();changed();if(msg)log(msg,'ok')}
+function undo(){if(RO())return roMsg();if(!undoS.length)return toast('Không còn thao tác để hoàn tác');redoS.push(JSON.stringify(S));S=JSON.parse(undoS.pop());fixState();changed()}
+function redo(){if(RO())return roMsg();if(!redoS.length)return;undoS.push(JSON.stringify(S));S=JSON.parse(redoS.pop());fixState();changed()}
 function fixState(){if(!lvOf(curLv))curLv=lvSorted()[0]?.id;if(sel&&!elOf(sel))sel=null}
-function persist(){if(locked||!me)return;try{localStorage.setItem(LSK+':'+me.user,JSON.stringify(S))}catch(e){}}
+function persist(){if(locked||!me||RO())return;try{localStorage.setItem(LSK+':'+me.user,JSON.stringify(S))}catch(e){}}
 let dirty3=true;
 function changed(){MRC.els=null;ensureTasks();fixState();dirty3=true;drawPlan();renderTree();renderProps();renderBottom();persist();if(MSP.on)try{mspRender()}catch(e){console.error(e)}{const ps=$('ptype');if(ps&&ps.value!==ptypeOf()){const pt=ptypeOf();rtab=pt==='gt'||pt==='ht'?'Giao thông':pt==='cn'?'Kết cấu':'Kiến trúc';renderRibbon()}}
  $('projName').textContent='— '+S.info.name;$('stLv').textContent='Tầng hiện hành: '+(lvOf(curLv)?.name||'');}
@@ -3759,11 +3768,12 @@ const RIB={
 let rtab='Kiến trúc';
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${IC[k]||''}</svg>`;
 function renderRibbon(){if(!REQUIRE_LOGIN)RIB['Tệp']=RIB['Tệp'].filter(g=>g[0]!=='Người dùng');const VT=visTabs();if(!VT.includes(rtab))rtab=VT.find(k=>k!=='Tệp')||'Tệp';{const ps=$('ptype');if(ps)ps.value=ptypeOf()}$('tabs').innerHTML=VT.map(k=>`<button role="tab" class="${k===rtab?'on':''}" data-tab="${esc(k)}">${esc(k)}</button>`).join('');
- $('ribbon').innerHTML=RIB[rtab].map(([g,bs])=>`<div class="grp"><div class="btns">${bs.map(([a,l,i])=>(a==='furshow'&&(l=S.furHide?'Nội thất: đang ẩn':'Nội thất: đang hiện'),a==='bpshow'&&(l=S.bpHide?'Biện pháp: đang ẩn':'Biện pháp: đang hiện'),a==='furcost'&&(l=S.furNoCost?'Không tính dự toán':'Tính vào dự toán'),`<button class="rb ${isOn(a)?'on':''}" data-a="${a}" title="${esc(l)}">${svg(i)}<span>${esc(l)}</span></button>`)).join('')}</div><div class="gl">${esc(g)}</div></div>`).join('')}
+ $('ribbon').innerHTML=RIB[rtab].map(([g,bs])=>`<div class="grp"><div class="btns">${bs.map(([a,l,i])=>(a==='furshow'&&(l=S.furHide?'Nội thất: đang ẩn':'Nội thất: đang hiện'),a==='bpshow'&&(l=S.bpHide?'Biện pháp: đang ẩn':'Biện pháp: đang hiện'),a==='furcost'&&(l=S.furNoCost?'Không tính dự toán':'Tính vào dự toán'),`<button class="rb ${isOn(a)?'on':''}${RO()&&!roOK(a)?' lk':''}" data-a="${a}" title="${esc(l)}${RO()&&!roOK(a)?' (chỉ xem: cần chủ phần mềm duyệt)':''}">${svg(i)}<span>${esc(l)}</span></button>`)).join('')}</div><div class="gl">${esc(g)}</div></div>`).join('')}
 function isOn(a){if(a==='zoneshow')return!S.zoneHide;if(a==='furshow')return!S.furHide;if(a==='bpshow')return!S.bpHide&&S.els.some(e=>e.t==='bptc');if(a==='furcost')return!S.furNoCost;if(a.startsWith('r3:'))return R?.mode===a.slice(3);if(a.startsWith('t:'))return tool===a.slice(2);if(a.startsWith('v:'))return view===a.slice(2);if(a.startsWith('b:'))return btab===a.slice(2);return a==='grid'?showGrid:a==='dims'?showDims:a==='ortho'?ortho:a==='mic'?listening:a==='play'?!!playT:false}
 
 /* ========== hành động ========== */
 function act(a){
+ if(RO()&&!roOK(a))return roMsg();
  if(a.startsWith('t:'))return setTool(a.slice(2));
  if(a.startsWith('v:'))return setView(a.slice(2));
  if(a.startsWith('b:'))return setB(a.slice(2),true);
@@ -3797,11 +3807,11 @@ function act(a){
   case'dxf':exportSheets({fmt:'dxf'});break;case'sheets':showSheetExport();break;case'roadset':showRoadSet();break;case'basement':showBasement();break;case'autograde':{const r=(elOf(sel)?.t==='road'?elOf(sel):null)||S.els.find(e=>e.t==='road');if(!r){toast('Chưa có tuyến đường');break}mut(()=>autoGrade(r),'Đã tính lại đường đỏ theo cao độ tự nhiên và tĩnh không cầu');break}case'autoroad':{const r=S.els.find(e=>e.t==='road');if(!r){toast('Chưa có tuyến đường');break}let n=0;mut(()=>{n=autoRoadCore(r)},'');log(`Đã bố trí ${n} cống ngang tại các điểm trũng; biển báo, vạch sơn, hộ lan, cọc tiêu tính tự động theo tuyến (QCVN 41:2024/BGTVT)`,'ok');break}case'cuts':showCuts();break;case'jpgset':exportSheets({fmt:'jpg'});break;case'dxf3':exportDXF(true);break;
   case'pdf':exportSheets({fmt:'pdf'});break;case'png':exportPNG();break;
   case'automong':autoMong();break;case'autofur':autoFur();break;case'furshow':furToggle();break;case'zoneshow':S.zoneHide=!S.zoneHide;persist();drawPlan();renderRibbon();log(S.zoneHide?'Đã ẩn tên phòng':'Đang hiện tên phòng, diện tích','ok');break;case'furcost':furCost();break;case'r3:real':setR3('real');break;case'r3:white':setR3('white');break;case'r3:color':setR3('color');break;case'tpllib':showTplLib();break;case'autosite':autoSite();break;case'siteset':showSiteSet();break;case'matlib':showMatLib();break;case'autome':autoME();break;case'mongset':showMongSet();break;case'dmlib':showDmLib();break;case'bptc':showBPTC();break;case'vebptc':vebptc();break;case'bp3d':bpView();break;case'bpshow':bpToggle();break;case'ttbb':showContract('bb');break;case'hdtc':showContract('hd');break;
-  case'accounts':showAccounts();break;case'stdlib':showStdLib();break;case'logout':logout();break;
+  case'accounts':showAccounts();break;case'approve':showApprove();break;case'stdlib':showStdLib();break;case'logout':logout();break;
  }
  renderRibbon()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){e.preventDefault();act(b.dataset.a)}const t=e.target.closest('[data-tab]');if(t){rtab=t.dataset.tab;renderRibbon()}});
-function setTool(t){tool=t;draw0=null;mpts=[];$('stTool').textContent='Công cụ: '+TOOLN[t]+(t==='wall'?' · nhấp điểm đầu, điểm cuối; gõ số để nhập chiều dài; Esc để dừng':'');if(t!=='select'&&view==='3d')setView('split');renderRibbon();drawPlan()}
+function setTool(t){if(t!=='select'&&RO())return roMsg();tool=t;draw0=null;mpts=[];$('stTool').textContent='Công cụ: '+TOOLN[t]+(t==='wall'?' · nhấp điểm đầu, điểm cuối; gõ số để nhập chiều dài; Esc để dừng':'');if(t!=='select'&&view==='3d')setView('split');renderRibbon();drawPlan()}
 function setView(v){view=v;$('views').className='m-'+v;renderRibbon();requestAnimationFrame(()=>{resizePlan();resize3D()})}
 function setB(b,open){btab=b;if(open)$('bottom').classList.remove('closed');document.querySelectorAll('#btabs [data-b]').forEach(x=>x.classList.toggle('on',x.dataset.b===b));if(b==='4d'&&!d4on){d4on=true;dirty3=true;if(view==='plan')setView('split')}renderBottom();renderRibbon()}
 const fname=ext=>norm(S.info.name).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.'+ext;
@@ -3982,7 +3992,7 @@ cv.addEventListener('pointerdown',e=>{if(ptrs.size>1)return;cv.setPointerCapture
  if(sel){sel=null;renderTree();renderProps();dirty3=true}drag={k:'pan',s,v:{...PV},click:true};drawPlan()});
 cv.addEventListener('pointermove',e=>{const s=[e.offsetX,e.offsetY],w=s2w(...s);
  if(drag?.k==='pan'){PV.x=drag.v.x-(s[0]-drag.s[0])/PV.sc;PV.y=drag.v.y+(s[1]-drag.s[1])/PV.sc;drawPlan();return}
- if(drag&&(drag.k==='move'||drag.k==='grip')){const el=elOf(drag.id);if(!el)return;if(!drag.pushed){undoS.push(JSON.stringify(S));redoS=[];drag.pushed=true}
+ if(drag&&(drag.k==='move'||drag.k==='grip')){if(RO())return;const el=elOf(drag.id);if(!el)return;if(!drag.pushed){undoS.push(JSON.stringify(S));redoS=[];drag.pushed=true}
   if(drag.k==='grip'){const p=snap(w);if(drag.i===1){el.x1=p[0];el.y1=p[1]}else{el.x2=p[0];el.y2=p[1]}}
   else{const o=drag.orig,sp=snap(w),d=[sp[0]-snap(drag.w0)[0],sp[1]-snap(drag.w0)[1]];
    if(el.host){const h=elOf(el.host),g=geo(h);const[,t]=segDist(w[0],w[1],h.x1,h.y1,h.x2,h.y2);el.off=Math.max(el.w/2+0.05,Math.min(g.L-el.w/2-0.05,r3(t*g.L)))}
@@ -4237,7 +4247,7 @@ function renderProps(){const e=elOf(sel);let h='';
 const sec=t=>`<tr class="sec"><td colspan="2">${esc(t)}</td></tr>`;
 const ro=(l,v)=>`<tr><td>${esc(l)}</td><td class="ro">${esc(v)}</td></tr>`;
 const inp=(l,k,v,t)=>`<tr><td><label for="p_${k}">${esc(l)}</label></td><td><input id="p_${k}" data-k="${k}" type="${t==='t'?'text':t==='date'?'date':'number'}" ${t?'':'step="0.01"'} value="${esc(v??'')}"></td></tr>`;
-$('props').addEventListener('change',ev=>{const k=ev.target.dataset.k;if(!k)return;const[sc,f]=k.split(':');let v=ev.target.value;const num=ev.target.type==='number';if(num)v=parseFloat(v)||0;
+$('props').addEventListener('change',ev=>{const k=ev.target.dataset.k;if(!k)return;if(RO()){roMsg();renderProps();return}const[sc,f]=k.split(':');let v=ev.target.value;const num=ev.target.type==='number';if(num)v=parseFloat(v)||0;
  mut(()=>{if(sc==='i')S.info[f]=v;else if(sc==='l'){const l=lvOf(curLv);l[f]=v;if(f==='h'||f==='elev'){/*giữ nguyên*/}}else if(sc==='d')S.def[f]=v;else if(sc==='u'){const u=S.under[curLv];if(f==='w'){u.h=r3(u.h*v/u.w)}u[f]=v}else if(sc==='s'){S.sched.start=v;autoSchedule()}
   else{const e=elOf(sel);if(!e)return;if(sc==='a'){e.a=e.a||{};e.a[f]=v}else if(f==='flip')e.flip=v==='1';else{e[f]=v;if(e.t==='pcap'&&/^(n|D|pk)$/.test(f))fitCap(e)}}})});
 
@@ -4339,7 +4349,7 @@ function wordNums(s){s=s.replace(/\bba chieu\b/g,'3d').replace(/\bhai chieu\b/g,
   if(on){end();out.push(' ')}out.push(w)}
  end();return out.join('').replace(/\s+/g,' ').trim()}
 function findLevel(s){const m=s.match(/tang\s*(\d+)/);if(m){const n=+m[1];return S.levels.find(l=>norm(l.name)==='tang '+n)||lvSorted()[n-1]}if(/mai/.test(s))return S.levels.find(l=>/mai/.test(norm(l.name)));return null}
-function runCmd(raw,src){const s0=String(raw||'').trim();if(!s0)return;log((src==='voice'?'🎙 ':src==='ai'?'🤖 ':'')+s0,'u');const s=wordNums(norm(s0).replace(/[.;!?…]+$/,'').replace(/[.?!]\s+/g,' '));const n=nums(s).map(mm);let r='';
+function runCmd(raw,src){const s0=String(raw||'').trim();if(!s0)return;if(RO())return roMsg();log((src==='voice'?'🎙 ':src==='ai'?'🤖 ':'')+s0,'u');const s=wordNums(norm(s0).replace(/[.;!?…]+$/,'').replace(/[.?!]\s+/g,' '));const n=nums(s).map(mm);let r='';
  try{
  if((tool==='wall'||tool==='beam')&&draw0&&/^-?\d+([.,]\d+)?$/.test(s.trim())){const L=n[0];const m=mouse?.w||[draw0[0]+1,draw0[1]];let dx=m[0]-draw0[0],dy=m[1]-draw0[1],d=Math.hypot(dx,dy)||1;place([r3(draw0[0]+dx/d*L),r3(draw0[1]+dy/d*L)]);drawPlan();return log('Đã vẽ đoạn dài '+fmt(L)+' m','ok')}
  if(/hoan tac|undo|quay lai/.test(s)){undo();r='Đã hoàn tác'}
@@ -5413,66 +5423,161 @@ $('sideTgl').onclick=()=>$('side').classList.toggle('open');
 new ResizeObserver(()=>{resizePlan();resize3D()}).observe($('views'));
 const mq=matchMedia('(prefers-color-scheme: dark)');const recolor=()=>{readColors();drawPlan();if(R){const dk=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&mq.matches);R.scene.background=skyTex(dk)}};
 mq.addEventListener('change',recolor);new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-/* ========== tài khoản, đăng nhập ========== */
-const ACCK='tuna-acc-v1';let ACC={mode:'local',list:[]},DB=null;
+/* ========== tài khoản, đăng nhập, phân quyền (16/12/2026) ==========
+ Chủ phần mềm: bản trên claude.ai là người sở hữu ứng dụng (isOwner); bản GitHub Pages và bản cài đặt là người giữ "mã chủ" (khóa ECDSA, chỉ khóa công khai nằm trong mã).
+ Người đăng ký mới chỉ được xem; chủ duyệt (bản claude.ai: duyệt trực tiếp; bản khác: duyệt trên cùng máy hoặc cấp mã duyệt có chữ ký). */
+const ACCK='tuna-acc-v1',CODEK='tuna-codes-v1';let ACC={mode:'local',list:[]},DB=null,UC=null,MYUID=null,AMOWNER=false,OKEY=null,LM='in';
+const OWNER_PUB={kty:'EC',crv:'P-256',x:'poyXBgUJWzgyiNlec_2emhikyBEHqkj48_5hbWv3cdQ',y:'2pxahDL-AaxfpuUBYEdetroPC7tTHMItkVYp720DET4'};
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function pbk(pass,salt){const enc=new TextEncoder();const k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
+const enc8=s=>new TextEncoder().encode(s);
+async function pbk(pass,salt){const k=await crypto.subtle.importKey('raw',enc8(pass),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc8(salt),iterations:150000,hash:'SHA-256'},k,256))}
 const rnd=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
 const uKey=u=>norm(u).replace(/[^a-z0-9._-]/g,'');
 const wait=(ms,v)=>new Promise(r=>setTimeout(()=>r(v),ms));
+const b64u=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const today8=()=>today().replace(/-/g,'');
+const d8=s=>s&&s!=='0'?s.slice(6,8)+'/'+s.slice(4,6)+'/'+s.slice(0,4):'không thời hạn';
+const normRole=r=>r==='admin'?'owner':r==='user'?'editor':(r==='owner'||r==='editor')?r:'viewer';
+const ROLEN={owner:'Chủ phần mềm',editor:'Được thao tác',viewer:'Chỉ xem'};
+/* --- khóa chủ, mã duyệt --- */
+const EC={name:'ECDSA',namedCurve:'P-256'},ES={name:'ECDSA',hash:'SHA-256'};
+const ownerPriv=d=>crypto.subtle.importKey('jwk',{...OWNER_PUB,d:String(d).trim(),ext:true},EC,false,['sign']);
+const ownerPub=()=>crypto.subtle.importKey('jwk',{...OWNER_PUB,ext:true},EC,false,['verify']);
+async function checkOwnerKey(d){try{if(!/^[A-Za-z0-9_-]{43}$/.test(String(d).trim()))return false;const m=enc8('kt'+rnd());const s=await crypto.subtle.sign(ES,await ownerPriv(d),m);return await crypto.subtle.verify(ES,await ownerPub(),s,m)}catch(e){return false}}
+async function signCode(d,user,exp){const s=await crypto.subtle.sign(ES,await ownerPriv(d),enc8('tuna1|'+uKey(user)+'|'+exp));return exp+'.'+b64u(new Uint8Array(s))}
+async function verifyCode(user,code){const m=String(code||'').replace(/\s+/g,'').match(/^(\d{1,8})\.([A-Za-z0-9_-]{80,90})$/);if(!m)return null;
+ try{return await crypto.subtle.verify(ES,await ownerPub(),ub64(m[2]),enc8('tuna1|'+uKey(user)+'|'+m[1]))?m[1]:null}catch(e){return null}}
+async function aesKey(pass,salt){const k=await crypto.subtle.importKey('raw',enc8(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc8(salt+'|k'),iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function sealKey(d,pass,salt){const iv=crypto.getRandomValues(new Uint8Array(12));return b64u(iv)+'.'+b64u(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(pass,salt),enc8(d))))}
+async function openKey(box,pass,salt){try{const[a,b]=String(box).split('.');return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(a)},await aesKey(pass,salt),ub64(b)))}catch(e){return null}}
+const codes=()=>{try{return JSON.parse(localStorage.getItem(CODEK)||'{}')}catch(e){return{}}};
+const setCode=(u,c)=>{const m=codes();if(c)m[u]=c;else delete m[u];try{localStorage.setItem(CODEK,JSON.stringify(m))}catch(e){}};
+/* --- quyền --- */
+const dbAcc=a=>ACC.mode==='db'&&!a.req&&!a.local;
+const RO=()=>REQUIRE_LOGIN&&!(me&&(me.role==='owner'||me.role==='editor'));
+const isOwnerMe=()=>!REQUIRE_LOGIN||me?.role==='owner';
+async function effRole(a){let r=normRole(a.role);if(r==='editor'&&a.exp&&a.exp!=='0'&&a.exp<today8())r='viewer';
+ if(r==='viewer'&&!dbAcc(a)){const c=codes()[a.id];const e=c&&await verifyCode(a.id,c);if(e&&(e==='0'||e>=today8()))r='editor'}return r}
+const RO_OK=new Set(['t:select','fit','grid','dims','zoneshow','accounts','logout','help','stdlib','approve']);
+const roOK=a=>RO_OK.has(a)||/^(v:|b:|r3:)/.test(a);
+let roT=0;function roMsg(){const n=Date.now();if(n-roT<1500)return;roT=n;toast('Tài khoản đang ở chế độ chỉ xem. Cần chủ phần mềm duyệt mới được thao tác.')}
+function applyRO(){const ro=RO();document.body.classList.toggle('ro',ro);const c=$('cmd');if(c){c.disabled=ro;c.placeholder=ro?'Chế độ chỉ xem: cần chủ phần mềm duyệt để ra lệnh, vẽ, sửa':c.dataset.ph||c.placeholder;if(!c.dataset.ph&&!ro)c.dataset.ph=c.placeholder}
+ const p=$('ptype');if(p)p.disabled=ro;const b=$('roBtn');if(b)b.hidden=!(REQUIRE_LOGIN&&me&&ro);if(ro&&tool!=='select'){tool='select';draw0=null;mpts=[]}renderRibbon();if(ro)closeChatIfOpen()}
+function closeChatIfOpen(){const c=$('chat');if(c&&!c.hidden)c.hidden=true}
+/* --- kho tài khoản --- */
 async function loadAccounts(){
- if(cl){DB=await Promise.race([cl.use('db').catch(()=>null),wait(8000,null)])}
+ if(cl){[DB,UC]=await Promise.all([Promise.race([cl.use('db').catch(()=>null),wait(8000,null)]),Promise.race([cl.use('user').catch(()=>null),wait(8000,null)])]);
+  if(UC){try{AMOWNER=!!(await UC.isOwner())}catch(e){}try{MYUID=await UC.id()}catch(e){}}}
  if(DB){try{let snap=await DB.collection('accounts').get();if(!snap.docs.length&&snap.metadata?.fromCache){await wait(1500);snap=await DB.collection('accounts').get()}
-   ACC={mode:'db',list:snap.docs.map(d=>({...d.data(),id:d.id}))};return}catch(e){DB=null}}
- try{ACC={mode:'local',list:JSON.parse(localStorage.getItem(ACCK)||'[]')}}catch(e){ACC={mode:'local',list:[]}}}
-async function saveAccount(a){if(ACC.mode==='db'){await DB.doc('accounts/'+a.id).set({user:a.user,name:a.name,role:a.role,salt:a.salt,hash:a.hash,created:a.created})}
- else{const i=ACC.list.findIndex(x=>x.id===a.id);if(i<0)ACC.list.push(a);else ACC.list[i]=a;localStorage.setItem(ACCK,JSON.stringify(ACC.list))}
+   const list=snap.docs.map(d=>({...d.data(),id:d.id,role:normRole(d.data().role)}));
+   if(MYUID){try{const r=await DB.doc('requests/'+MYUID).get();if(r.exists){const q=r.data();if(q.id&&!list.find(a=>a.id===q.id))list.push({...q,role:'viewer',req:true})}}catch(e){}}
+   for(const a of localList())if(!list.find(x=>x.id===a.id))list.push({...a,role:'viewer',local:true});
+   ACC={mode:'db',list};return}catch(e){DB=null}}
+ ACC={mode:'local',list:localList()}}
+function localList(){try{return JSON.parse(localStorage.getItem(ACCK)||'[]').map(a=>({...a,role:normRole(a.role)}))}catch(e){return[]}}
+function saveLocal(a){const L=localList().filter(x=>x.id!==a.id);if(a)L.push(a);localStorage.setItem(ACCK,JSON.stringify(L))}
+const clean=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==undefined&&!['req','local','keybox'].includes(k)));
+async function saveAccount(a){
+ if(ACC.mode==='db'&&!a.local){if(a.req){await DB.doc('requests/'+a.uid).set(clean(a))}else await DB.doc('accounts/'+a.id).set(clean({...a,uid:a.uid||null}))}
+ else saveLocal(a);
  const i=ACC.list.findIndex(x=>x.id===a.id);if(i<0)ACC.list.push(a);else ACC.list[i]=a}
-async function removeAccount(id){if(ACC.mode==='db')await DB.doc('accounts/'+id).delete();ACC.list=ACC.list.filter(a=>a.id!==id);if(ACC.mode==='local')localStorage.setItem(ACCK,JSON.stringify(ACC.list))}
+async function removeAccount(a){if(ACC.mode==='db'&&!a.local){if(a.req)await DB.doc('requests/'+a.uid).delete();else await DB.doc('accounts/'+a.id).delete()}
+ else{const L=localList().filter(x=>x.id!==a.id);localStorage.setItem(ACCK,JSON.stringify(L))}
+ setCode(a.id,null);ACC.list=ACC.list.filter(x=>x!==a&&!(x.id===a.id&&!!x.req===!!a.req))}
 async function makeAccount(user,name,pass,role){const salt=rnd();return{id:uKey(user),user:String(user).trim(),name:String(name||user).trim(),role,salt,hash:await pbk(pass,salt),created:today()}}
-function loginMode(){const first=!ACC.list.length;$('lnew').hidden=!first;$('lnew2').hidden=!first;$('lgo').textContent=first?'Tạo tài khoản và vào phần mềm':'Đăng nhập';
- $('lpass').autocomplete=first?'new-password':'current-password';
- $('lnote').textContent=ACC.mode==='db'?'Tài khoản dùng chung cho mọi người được anh chia sẻ ứng dụng.':'Tài khoản lưu trên trình duyệt của máy này.';}
+const hasOwner=()=>ACC.list.some(a=>a.role==='owner'&&!a.local&&!a.req);
+/* --- màn hình đăng nhập --- */
+function loginMode(m){const own=ACC.mode==='db'?(AMOWNER&&!hasOwner()):!hasOwner();
+ if(m)LM=m;else LM=own&&ACC.mode==='db'?'own':'in';if(LM==='own'&&!own)LM='in';
+ $('ltOwn').hidden=!own;$('ltOwn').textContent=ACC.mode==='db'?'Tài khoản chủ':'Kích hoạt chủ';
+ document.querySelectorAll('#ltabs [data-lm]').forEach(b=>b.classList.toggle('on',b.dataset.lm===LM));
+ const nw=LM!=='in';$('lnameW').hidden=!nw;$('lnew2').hidden=!nw;$('lkeyW').hidden=!(LM==='own'&&ACC.mode!=='db');
+ $('lgo').textContent=LM==='in'?'Đăng nhập':LM==='reg'?'Đăng ký (chỉ xem, chờ duyệt)':'Tạo tài khoản chủ và vào phần mềm';
+ $('lpass').autocomplete=nw?'new-password':'current-password';$('lerr').textContent='';
+ $('lhint').textContent=LM==='reg'?'Tài khoản mới chỉ được xem. Chủ phần mềm duyệt xong mới được dùng các thanh công cụ.':LM==='own'?(ACC.mode==='db'?'Anh đang mở bằng tài khoản claude.ai sở hữu phần mềm, nên chỉ Anh tạo được tài khoản chủ.':'Nhập mã chủ (43 ký tự) để nhận quyền chủ trên trình duyệt này.'):'';
+ $('lnote').textContent=ACC.mode==='db'?'Tài khoản dùng chung cho những người được chia sẻ phần mềm trên claude.ai.'+(hasOwner()?'':' Chủ phần mềm chưa tạo tài khoản chủ.'):'Bản chạy trên trình duyệt: tài khoản lưu trên máy này. Muốn thao tác cần chủ phần mềm duyệt hoặc cấp mã duyệt.';}
+$('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(b){e.preventDefault();loginMode(b.dataset.lm);$(LM==='in'?'luser':'lname').focus()}});
 $('lcard').addEventListener('submit',async e=>{e.preventDefault();const u=$('luser').value.trim(),p=$('lpass').value,err=$('lerr');err.textContent='';
  if(!crypto?.subtle){err.textContent='Trình duyệt không hỗ trợ mã hóa mật khẩu';return}
  if(!uKey(u)){err.textContent='Nhập tên tài khoản (chữ, số)';return}
  $('lgo').disabled=true;try{
- if(!ACC.list.length){if(p.length<6)throw'Mật khẩu cần ít nhất 6 ký tự';if(p!==$('lpass2').value)throw'Hai lần nhập mật khẩu chưa khớp';
-  const a=await makeAccount(u,$('lname').value,p,'admin');try{await saveAccount(a)}catch(x){throw'Chỉ chủ sở hữu ứng dụng mới tạo được tài khoản quản trị đầu tiên'}
-  return unlock(a)}
+ if(LM!=='in'){if(p.length<6)throw'Mật khẩu cần ít nhất 6 ký tự';if(p!==$('lpass2').value)throw'Hai lần nhập mật khẩu chưa khớp';
+  if(ACC.list.find(x=>x.id===uKey(u)))throw'Tên tài khoản này đã có, chọn tên khác';
+  if(LM==='own'){let key=null;
+   if(ACC.mode==='db'){if(!AMOWNER||hasOwner())throw'Chỉ người sở hữu phần mềm trên claude.ai mới tạo được tài khoản chủ'}
+   else{if(hasOwner())throw'Trình duyệt này đã có tài khoản chủ';key=$('lkey').value.trim();if(!await checkOwnerKey(key)){await wait(600);throw'Mã chủ không đúng'}}
+   const a=await makeAccount(u,$('lname').value,p,'owner');if(key){a.keybox=await sealKey(key,p,a.salt);OKEY=key}
+   try{await saveAccount(a)}catch(x){throw'Không lưu được tài khoản chủ: '+(x.message||x)}
+   $('lkey').value='';return unlock(a)}
+  const a=await makeAccount(u,$('lname').value,p,'viewer');let note='';
+  if(ACC.mode==='db'&&MYUID){try{a.req=true;a.uid=MYUID;await saveAccount(a)}catch(x){delete a.req;delete a.uid;a.local=true;saveLocal(a);ACC.list.push(a);note=' Chưa gửi được yêu cầu lên kho chung (anh/chị đang có quyền Xem trên claude.ai), tài khoản lưu trên máy này.'}}
+  else if(ACC.mode==='db'){a.local=true;saveLocal(a);ACC.list.push(a);note=' Tài khoản lưu trên máy này.'}
+  else await saveAccount(a);
+  await unlock(a);toast('Đã đăng ký. Tài khoản đang ở chế độ chỉ xem, chờ chủ phần mềm duyệt.'+note);return}
  const a=ACC.list.find(x=>x.id===uKey(u));if(!a||await pbk(p,a.salt)!==a.hash){await wait(600);throw'Sai tài khoản hoặc mật khẩu'}
- unlock(a)}catch(x){err.textContent=String(x.message||x)}finally{$('lgo').disabled=false}});
-function unlock(a){me={user:a.id,name:a.name,role:a.role};try{sessionStorage.setItem('tuna-me',a.id)}catch(e){}
- locked=false;$('login').classList.add('off');$('lpass').value='';$('userBox').textContent=(a.name||a.user)+(a.role==='admin'?' · quản trị':'');
+ if(a.keybox)OKEY=await openKey(a.keybox,p,a.salt);
+ await unlock(a)}catch(x){err.textContent=String(x.message||x)}finally{$('lgo').disabled=false}});
+async function unlock(a){const role=REQUIRE_LOGIN?await effRole(a):'owner';me={user:a.id,name:a.name,role,acc:a};try{sessionStorage.setItem('tuna-me',a.id)}catch(e){}
+ locked=false;$('login').classList.add('off');$('lpass').value='';$('lpass2').value='';
+ $('userBox').textContent=(a.name||a.user)+(REQUIRE_LOGIN?' · '+(role==='viewer'?'chỉ xem, chờ duyệt':role==='owner'?'chủ phần mềm':'được thao tác'):'');
  let s=null;try{s=localStorage.getItem(LSK+':'+me.user)}catch(e){}
  undoS=[];redoS=[];if(s){try{S=Object.assign(blank(),JSON.parse(s))}catch(e){sample()}}else sample();curLv=(baseLv()||lvSorted()[0]).id;sel=null;
+ applyRO();
  if(R&&R.ctr)R.ctr.autoRotate=false;if(R)R.fitted=false;dirty3=true;setView(innerWidth<700?'3d':'split');changed();requestAnimationFrame(()=>{fitPlan();fit3D()});
- log('Chào '+(a.name||a.user)+'. Đang mở dự án “'+S.info.name+'”. Gõ hoặc bấm Giọng nói để ra lệnh.','ok')}
-function logout(){try{sessionStorage.removeItem('tuna-me')}catch(e){}persist();me=null;locked=true;sample();sel=null;dirty3=true;setView('3d');if(R&&R.ctr)R.ctr.autoRotate=true;$('userBox').textContent='';$('login').classList.remove('off');loginMode();$('luser').focus()}
-function showAccounts(){if(!me)return;const adm=me.role==='admin';
- const rows=ACC.list.map(a=>`<tr><td>${esc(a.user)}</td><td>${esc(a.name)}</td><td>${a.role==='admin'?'Quản trị':'Người dùng'}</td><td>${esc(vnD(a.created))}</td><td>${adm&&a.id!==me.user?`<button class="btn" data-del="${esc(a.id)}">Xóa</button>`:''}</td></tr>`).join('');
- modal('Tài khoản',`<p class="note">${ACC.mode==='db'?'Danh sách dùng chung, lưu cùng ứng dụng. Chỉ chủ sở hữu ứng dụng trên claude.ai thêm, xóa được tài khoản.':'Danh sách lưu trên trình duyệt của máy này.'}</p>
+ log('Chào '+(a.name||a.user)+'. Đang mở dự án “'+S.info.name+'”.'+(RO()?' Tài khoản đang ở chế độ chỉ xem: xem được mặt bằng, 3D và các bảng; thanh công cụ bị khóa cho đến khi chủ phần mềm duyệt.':' Gõ hoặc bấm Giọng nói để ra lệnh.'),'ok')}
+function logout(){try{sessionStorage.removeItem('tuna-me')}catch(e){}persist();me=null;LOG.length=0;OKEY=null;locked=true;sample();sel=null;dirty3=true;document.body.classList.remove('ro');$('roBtn').hidden=true;setView('3d');if(R&&R.ctr)R.ctr.autoRotate=true;$('userBox').textContent='';$('login').classList.remove('off');loginMode('in');$('luser').focus()}
+/* --- người chỉ xem: trạng thái, nhập mã duyệt --- */
+function showApprove(){if(!me)return;const a=me.acc||{};
+ modal('Quyền thao tác',`<p>Tài khoản <b>${esc(a.user||me.user)}</b> đang ở chế độ <b>${RO()?'chỉ xem':'được thao tác'}</b>.</p>
+ ${a.req?'<p class="note">Yêu cầu đăng ký đã gửi tới chủ phần mềm. Khi chủ duyệt, anh/chị đăng xuất rồi đăng nhập lại là dùng được thanh công cụ.</p>':''}
+ ${dbAcc(a)?'<p class="note">Chủ phần mềm quản lý quyền của tài khoản này trên kho chung.</p>':`<h3>Nhập mã duyệt</h3><p class="note">Chủ phần mềm cấp mã duyệt riêng cho tên tài khoản <b>${esc(me.user)}</b>. Dán mã vào ô dưới.</p>
+ <form id="apF" class="row"><input id="apC" class="btn" placeholder="Mã duyệt" autocomplete="off" style="flex:1;min-width:240px"><button class="btn pri">Xác nhận</button></form>`}`);
+ const f=$('apF');if(f)f.onsubmit=async e=>{e.preventDefault();const c=$('apC').value.replace(/\s+/g,'');const ex=await verifyCode(me.user,c);
+  if(!ex)return toast('Mã duyệt không đúng hoặc không dành cho tài khoản này');if(ex!=='0'&&ex<today8())return toast('Mã duyệt đã hết hạn ngày '+d8(ex));
+  setCode(me.user,c);me.role='editor';$('userBox').textContent=(a.name||a.user)+' · được thao tác';applyRO();closeModal();toast('Đã nhận quyền thao tác'+(ex!=='0'?' đến hết ngày '+d8(ex):''))}}
+/* --- trang quản lý tài khoản --- */
+async function showAccounts(){if(!me)return;const own=isOwnerMe();
+ let reqs=[];if(own&&ACC.mode==='db'&&DB){try{const s=await DB.collection('requests').get();reqs=s.docs.map(d=>({...d.data(),uid:d.id,role:'viewer',req:true}))}catch(e){}}
+ const list=[...ACC.list.filter(a=>!a.req||!reqs.find(r=>r.uid===a.uid)),...reqs].filter(a=>own||a.id===me.user);
+ const cx=a=>{if(dbAcc(a))return null;const c=codes()[a.id];const e=c&&c.split('.')[0];return e&&(e==='0'||e>=today8())?e:null};
+ const ed=a=>a.role==='editor'&&!(a.exp&&a.exp!=='0'&&a.exp<today8())||a.role==='viewer'&&!!cx(a);
+ const st=a=>a.role==='owner'?'Chủ phần mềm':a.req?'Chờ duyệt (đăng ký mới)':ed(a)?'Được thao tác'+(a.role==='viewer'?' (mã duyệt, '+d8(cx(a))+')':a.exp&&a.exp!=='0'?' đến '+d8(a.exp):''):'Chỉ xem';
+ const rows=list.map((a,i)=>`<tr><td>${esc(a.user)}</td><td>${esc(a.name)}</td><td>${esc(st(a))}${a.local&&ACC.mode==='db'?' · lưu trên máy này':''}</td><td>${esc(vnD(a.created))}</td><td>${own&&a.role!=='owner'?
+  (ed(a)?`<button class="btn" data-ac="rv" data-i="${i}">Thu hồi quyền</button>`:`<button class="btn pri" data-ac="ok" data-i="${i}">Duyệt cho thao tác</button>`)+` <button class="btn" data-ac="del" data-i="${i}">Xóa</button>`:''}</td></tr>`).join('');
+ const nPend=list.filter(a=>a.role==='viewer'&&!ed(a)).length;
+ modal(own?'Quản lý tài khoản':'Tài khoản',`<p class="note">${ACC.mode==='db'?'Kho tài khoản dùng chung trên claude.ai. Chỉ chủ phần mềm duyệt, thu hồi, xóa được.':'Bản chạy trên trình duyệt: danh sách dưới là tài khoản trên máy này. Người dùng ở máy khác được duyệt bằng mã duyệt.'}${own&&nPend?' Có <b>'+nPend+'</b> tài khoản đang chỉ xem.':''}</p>
  <table class="tbl"><thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Quyền</th><th>Ngày tạo</th><th></th></tr></thead><tbody>${rows}</tbody></table>
- ${adm?`<h3>Thêm tài khoản</h3><form id="accF" class="row"><input id="aU" class="btn" placeholder="Tài khoản" required autocomplete="off"><input id="aN" class="btn" placeholder="Họ tên"><input id="aP" class="btn" type="password" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="new-password" required><select id="aR" class="btn"><option value="user">Người dùng</option><option value="admin">Quản trị</option></select><button class="btn pri">Thêm</button></form>`:''}
- <h3>Đổi mật khẩu của tôi</h3><form id="pwF" class="row"><input id="pO" class="btn" type="password" placeholder="Mật khẩu cũ" autocomplete="current-password" required><input id="pN" class="btn" type="password" placeholder="Mật khẩu mới" autocomplete="new-password" required><button class="btn pri">Đổi</button></form>
- <p class="note">Mật khẩu được băm PBKDF2 (150.000 vòng), không lưu dạng chữ thường.</p>`);
- const fail=x=>toast(ACC.mode==='db'?'Không lưu được. Chỉ chủ sở hữu ứng dụng mới thay đổi được tài khoản.':'Không lưu được: '+(x.message||x));
- $('mcont').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{await removeAccount(b.dataset.del);showAccounts();toast('Đã xóa tài khoản')}catch(x){fail(x)}});
+ ${own?`<h3>Thêm tài khoản</h3><form id="accF" class="row"><input id="aU" class="btn" placeholder="Tài khoản" required autocomplete="off"><input id="aN" class="btn" placeholder="Họ tên"><input id="aP" class="btn" type="password" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="new-password" required><select id="aR" class="btn"><option value="editor">Được thao tác</option><option value="viewer">Chỉ xem</option></select><button class="btn pri">Thêm</button></form>
+ <h3>Cấp mã duyệt (bản GitHub Pages, bản cài đặt trên máy khác)</h3><p class="note">Người dùng đăng ký trên máy của họ, báo anh tên tài khoản; anh cấp mã rồi gửi họ dán vào nút “Nhập mã duyệt”.</p>
+ <form id="cdF" class="row"><input id="cU" class="btn" placeholder="Tên tài khoản của người dùng" required autocomplete="off"><select id="cT" class="btn"><option value="6">6 tháng</option><option value="12" selected>12 tháng</option><option value="24">24 tháng</option><option value="0">Không thời hạn</option></select>${OKEY?'':'<input id="cK" class="btn" type="password" placeholder="Mã chủ (43 ký tự)" autocomplete="off" required>'}<button class="btn pri">Cấp mã</button></form><div id="cOut"></div>`:`<p>Quyền hiện tại: <b>${RO()?'chỉ xem':'được thao tác'}</b>. <button class="btn" data-a="approve">Nhập mã duyệt</button></p>`}
+ ${me.acc&&dbAcc(me.acc)&&!own?'<p class="note">Muốn đổi mật khẩu, nhờ chủ phần mềm xóa và tạo lại tài khoản.</p>':`<h3>Đổi mật khẩu của tôi</h3><form id="pwF" class="row"><input id="pO" class="btn" type="password" placeholder="Mật khẩu cũ" autocomplete="current-password" required><input id="pN" class="btn" type="password" placeholder="Mật khẩu mới" autocomplete="new-password" required><button class="btn pri">Đổi</button></form>`}
+ <p class="note">Mật khẩu được băm PBKDF2 (150.000 vòng). Phân quyền chạy trên trình duyệt nên chỉ để quản lý người dùng, không thay cho bảo mật máy chủ.</p>`);
+ const fail=x=>toast('Không lưu được: '+(x.message||x));
+ $('mcont').querySelectorAll('[data-ac]').forEach(b=>b.onclick=async()=>{const a=list[+b.dataset.i];if(!a)return;b.disabled=true;try{
+  if(b.dataset.ac==='del'){if(b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Bấm lần nữa để xóa';return}await removeAccount(a);toast('Đã xóa tài khoản '+a.user)}
+  else if(b.dataset.ac==='ok'){const n={...a,role:'editor',exp:'0'};if(a.req&&ACC.mode==='db'){delete n.req;n.uid=a.uid;if(ACC.list.find(x=>x.id===a.id&&!x.req))throw'Tên tài khoản trùng với tài khoản đã có';await DB.doc('accounts/'+a.id).set(clean(n));await DB.doc('requests/'+a.uid).delete();ACC.list=ACC.list.filter(x=>!(x.req&&x.uid===a.uid));ACC.list.push(n)}else await saveAccount(n);toast('Đã cho phép '+a.user+' thao tác')}
+  else{await saveAccount({...a,role:'viewer',exp:undefined});setCode(a.id,null);toast('Đã thu hồi quyền thao tác của '+a.user)}
+  showAccounts()}catch(x){fail(x)}finally{b.disabled=false}});
  const af=$('accF');if(af)af.onsubmit=async e=>{e.preventDefault();const u=$('aU').value,p=$('aP').value;if(!uKey(u))return toast('Tên tài khoản chưa hợp lệ');if(p.length<6)return toast('Mật khẩu cần ít nhất 6 ký tự');if(ACC.list.find(a=>a.id===uKey(u)))return toast('Tài khoản đã có');
-  try{await saveAccount(await makeAccount(u,$('aN').value,p,$('aR').value));showAccounts();toast('Đã thêm tài khoản '+u)}catch(x){fail(x)}};
- $('pwF').onsubmit=async e=>{e.preventDefault();const a=ACC.list.find(x=>x.id===me.user);if(!a||await pbk($('pO').value,a.salt)!==a.hash)return toast('Mật khẩu cũ chưa đúng');if($('pN').value.length<6)return toast('Mật khẩu mới cần ít nhất 6 ký tự');
-  try{const salt=rnd();await saveAccount({...a,salt,hash:await pbk($('pN').value,salt)});toast('Đã đổi mật khẩu');closeModal()}catch(x){fail(x)}}}
+  try{const n=await makeAccount(u,$('aN').value,p,$('aR').value);if($('aR').value==='editor')n.exp='0';await saveAccount(n);showAccounts();toast('Đã thêm tài khoản '+u)}catch(x){fail(x)}};
+ const cf=$('cdF');if(cf)cf.onsubmit=async e=>{e.preventDefault();const u=uKey($('cU').value);if(!u)return toast('Nhập tên tài khoản');const key=OKEY||$('cK').value.trim();
+  if(!await checkOwnerKey(key))return toast('Mã chủ không đúng');if(!OKEY&&ACC.mode!=='db')OKEY=key;const t=+$('cT').value;let ex='0';if(t){const d=new Date();d.setMonth(d.getMonth()+t);ex=iso(d).replace(/-/g,'')}
+  const c=await signCode(key,u,ex);$('cOut').innerHTML=`<p>Mã duyệt cho <b>${esc(u)}</b> (${esc(d8(ex))}):</p><textarea class="btn" readonly rows="3" style="width:100%;font-family:monospace">${esc(c)}</textarea><button class="btn" id="cCp">Chép mã</button>`;
+  $('cCp').onclick=()=>{navigator.clipboard?.writeText(c).then(()=>toast('Đã chép mã duyệt'),()=>toast('Bôi đen mã rồi chép'))}};
+ const pf=$('pwF');if(pf)pf.onsubmit=async e=>{e.preventDefault();const a=me.acc&&ACC.list.find(x=>x.id===me.user);if(!a||await pbk($('pO').value,a.salt)!==a.hash)return toast('Mật khẩu cũ chưa đúng');const np=$('pN').value;if(np.length<6)return toast('Mật khẩu mới cần ít nhất 6 ký tự');
+  try{const salt=rnd();const n={...a,salt,hash:await pbk(np,salt)};if(a.keybox){const k=OKEY||await openKey(a.keybox,$('pO').value,a.salt);if(k)n.keybox=await sealKey(k,np,salt)}await saveAccount(n);me.acc=n;toast('Đã đổi mật khẩu');closeModal()}catch(x){fail(x)}}}
 /* cài thành ứng dụng máy tính */
 if(cl)cl.use('desktop').then(async d=>{if(!d||d.fs||!d.install)return;const st=await d.install.state();const b=$('installBtn');
  if(st==='available'){b.style.display='inline-block';b.onclick=()=>d.install.request().catch(()=>toast('Chưa cài được'))}else if(st==='installed'&&d.install.open){b.textContent='Mở ứng dụng';b.style.display='inline-block';b.onclick=()=>d.install.open()}}).catch(()=>{});
 
-/* khởi động. Tạm tắt đăng nhập theo yêu cầu của Anh (15/12/2026): đổi REQUIRE_LOGIN=true để bật lại */
-const REQUIRE_LOGIN=false;
+/* khởi động. Bật đăng nhập và phân quyền theo yêu cầu của Anh (16/12/2026); đổi REQUIRE_LOGIN=false để tắt */
+const REQUIRE_LOGIN=true;
 sample();view='3d';
 renderRibbon();setTool('select');init3D();recolor();changed();setView('3d');if(R&&R.ctr){R.ctr.autoRotate=true;R.ctr.autoRotateSpeed=0.8}
 requestAnimationFrame(()=>{resizePlan();resize3D();fitPlan();fit3D()});
-if(!REQUIRE_LOGIN){$('login').classList.add('off');document.querySelectorAll('#top [data-a="logout"]').forEach(b=>b.style.display='none');unlock({id:'khach',name:'Khách',user:'khach',role:'admin'});$('userBox').textContent='Chế độ xem thử'}
-else{$('login').classList.remove('off');loadAccounts().then(async()=>{let sv=null;try{sv=sessionStorage.getItem('tuna-me')}catch(e){}const a=sv&&ACC.list.find(x=>x.id===sv);if(a)return unlock(a);loginMode();$('luser').focus()})}
+if(!REQUIRE_LOGIN){$('login').classList.add('off');document.querySelectorAll('#top [data-a="logout"]').forEach(b=>b.style.display='none');unlock({id:'khach',name:'Khách',user:'khach',role:'owner'});$('userBox').textContent='Chế độ xem thử'}
+else{$('login').classList.remove('off');loadAccounts().then(async()=>{let sv=null;try{sv=sessionStorage.getItem('tuna-me')}catch(e){}const a=sv&&ACC.list.find(x=>x.id===sv);if(a&&!a.keybox)return unlock(a);loginMode();$('luser').focus()})}
 }
 </script>
 </body>
