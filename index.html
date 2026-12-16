@@ -36,7 +36,7 @@ button{cursor:pointer}
 #micTop{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#ffb43a,#f08a00);box-shadow:0 2px 0 #a85f00;color:#fff;border:0;border-radius:18px;padding:0 14px;height:30px;font-weight:600}
 #micTop.on{animation:pulse 1s infinite alternate}
 #cmd.vpart{color:#e07800;font-style:italic}
-#cube .cutL{grid-column:1/-1;display:flex;flex-direction:column;font-size:11px;background:light-dark(#ffffffd9,#0f1e2cd9);border-radius:6px;padding:3px 6px;gap:2px}#cube .cutL input{width:100%}
+#secBox{grid-column:1/-1;display:flex;flex-direction:column;font-size:11px;background:light-dark(#fffffff0,#0f1e2cf0);color:light-dark(#111,#e8eef4);border-radius:6px;padding:4px 6px;gap:1px;box-shadow:0 4px 12px #0003;max-height:60vh;overflow:auto}#secBox[hidden]{display:none}#secBox .secR{display:flex;align-items:center;gap:3px;margin-top:3px}#secBox .secR label{flex:1;display:flex;align-items:center;gap:3px;font-weight:600;cursor:pointer}#secBox .secR button{height:22px;min-width:24px;padding:0 4px;font-size:11px;box-shadow:none;border-radius:4px}#secBox input[type=range]{width:100%;margin:0}#secBox .secV{font-size:10.5px;opacity:.8;margin-bottom:2px}#cube .cutL{grid-column:1/-1;display:flex;flex-direction:column;font-size:11px;background:light-dark(#ffffffd9,#0f1e2cd9);border-radius:6px;padding:3px 6px;gap:2px}#cube .cutL input{width:100%}
 .phf input[type=checkbox]{width:auto;vertical-align:middle}.phf input[type=color]{width:40px;height:26px;padding:0;vertical-align:middle}.phf input[type=number]{width:96px}.phf label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.phf .tbl td{white-space:normal}
 .pubw{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.4fr);gap:14px}@media(max-width:760px){.pubw{grid-template-columns:1fr}}.publ{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 8px}.pubg{margin-bottom:6px}.pubg b{display:block;color:#1688d8;margin:4px 0 2px}.pubg label{display:flex;gap:6px;align-items:center;padding:2px 0}.pubg a{color:inherit;text-decoration:none}.pubg a:hover{text-decoration:underline;color:#1688d8}.pubcv{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:6px}
 #ptype{background:#ffffff1f;color:#fff;border:1px solid #ffffff55;border-radius:4px;height:26px;padding:0 6px;font:inherit}#ptype option{color:#111}.tplh{grid-column:1/-1;margin:6px 0 0;color:#0f5f9e;border-bottom:2px solid #1688d8;padding-bottom:3px}.tplg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.tplc{border:1px solid #b3cfe6;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;background:light-dark(#fff,#162a3c)}.tplc .btn{margin-top:auto}.tplsvg{border-radius:6px;overflow:hidden}.tpld{font-size:12.5px;opacity:.85}
@@ -234,7 +234,14 @@ button{cursor:pointer}
   <div id="views" class="m-split">
    <div class="vw" id="vp"><span class="cap" id="planCap">Mặt bằng</span><canvas id="plan"></canvas></div>
    <div class="vw" id="v3"><span class="cap">Phối cảnh 3D</span><span id="d4"></span><div id="c3"></div>
-    <div id="cube"><button data-cam="top">Trên</button><button data-cam="front">Trước</button><button data-cam="right">Phải</button><button data-cam="iso" class="wide">Phối cảnh</button><button id="furTg" class="wide" type="button">Ẩn nội thất</button><label class="wide cutL" title="Mặt cắt 3D theo cao độ: kéo xuống để xem bên trong từng tầng"><span id="cutV">Không cắt</span><input type="range" id="cut3" min="0" max="30" step="0.1" value="30"></label></div></div>
+    <div id="cube"><button data-cam="top">Trên</button><button data-cam="front">Trước</button><button data-cam="right">Phải</button><button data-cam="iso" class="wide">Phối cảnh</button><button id="furTg" class="wide" type="button">Ẩn nội thất</button><button id="secTg" class="wide" type="button" title="Chọn mặt cắt ngang, dọc, đứng để xem bên trong công trình">✂ Mặt cắt ▸</button><div id="secBox" class="wide" hidden>
+<div class="secR"><label title="Cắt đứng theo cao độ: mặt phẳng nằm ngang cắt qua tầng, nhìn từ trên xuống thấy mặt bằng tầng"><input type="checkbox" id="secZ"> Cắt đứng (cao độ)</label><button type="button" data-sl="z" title="Nhìn từ trên xuống">👁</button></div>
+<input type="range" id="cut3" min="0" max="30" step="0.1" value="30"><span id="cutV" class="secV">Không cắt</span>
+<div class="secR"><label title="Mặt cắt ngang: vuông góc với chiều dài công trình (với đường là trắc ngang tại lý trình)"><input type="checkbox" id="secX"> Cắt ngang</label><button type="button" data-fl="x" title="Đảo phía giữ lại">⇄</button><button type="button" data-sl="x" title="Nhìn thẳng vào mặt cắt">👁</button></div>
+<input type="range" id="secXr" min="0" max="1000" step="1" value="500"><span id="secXv" class="secV">Tắt</span>
+<div class="secR"><label title="Mặt cắt dọc: song song với chiều dài công trình"><input type="checkbox" id="secY"> Cắt dọc</label><button type="button" data-fl="y" title="Đảo phía giữ lại">⇄</button><button type="button" data-sl="y" title="Nhìn thẳng vào mặt cắt">👁</button></div>
+<input type="range" id="secYr" min="0" max="1000" step="1" value="500"><span id="secYv" class="secV">Tắt</span>
+<div class="secR"><label title="Tô kín phần tường, sàn bị cắt (xem rõ hơn)"><input type="checkbox" id="secFill" checked> Tô mặt bị cắt</label><button type="button" id="secOff" title="Bỏ tất cả mặt cắt">Bỏ cắt</button></div></div></div></div>
   </div>
  </div>
  <div id="bottom">
@@ -3620,7 +3627,7 @@ function init3D(){if(!window.THREE){$('c3').innerHTML='<p style="padding:40px 16
  const CATC={wall:0xf1d3ae,clad:0xf1d3ae,col:0xe06666,beam:0xf6b26b,slab:0x9fb3c4,roof:0x7f93a6,fnd:0xa1887f,lot:0xbcaaa4,door:0x8d6e63,win:0x7fd0f5,frame:0x546e7a,stair:0xb67fd0,lift:0x4fc3f7,me_dien:0xffd54f,me_nuoc:0x42a5f5,me_dh:0x26c6da,me_pccc:0xef5350,trim:0x78909c,fur:0xd09a5b,sill:0xcfd8dc,canopy:0x607d8b,rail:0x455a64};
  const cmats={};for(const[k,c]of Object.entries(CATC))cmats[k]=k==='win'||k==='lift'?new T.MeshStandardMaterial({color:c,transparent:true,opacity:0.55,roughness:0.3}):M({color:c,roughness:0.7,envMapIntensity:0.3});for(const m of Object.values(cmats))m.color.convertSRGBToLinear();
  const group=new T.Group();scene.add(group);
- R={T,renderer,scene,cam,ctr,mats,edge,group,grid,dl,ground,pad,TX,wmat,wglass,cmats,mode:(()=>{try{return localStorage.getItem('tuna-r3')||'real'}catch(e){return'real'}})(),clip:new T.Plane(new T.Vector3(0,-1,0),1e4)};renderer.localClippingEnabled=true;for(const m of[...Object.entries(mats).filter(([k])=>!k.startsWith('site_')).map(x=>x[1]),wmat,wglass,...Object.values(cmats),edge])m.clippingPlanes=[R.clip];
+ R={T,renderer,scene,cam,ctr,mats,edge,group,grid,dl,ground,pad,TX,wmat,wglass,cmats,mode:(()=>{try{return localStorage.getItem('tuna-r3')||'real'}catch(e){return'real'}})(),clip:new T.Plane(new T.Vector3(0,-1,0),1e4),clipX:new T.Plane(new T.Vector3(1,0,0),1e4),clipY:new T.Plane(new T.Vector3(0,0,1),1e4)};R.cpAll=[R.clip,R.clipX,R.clipY];R.cpSite=[R.clipX,R.clipY];R.sec={x:{on:false,t:0.5,sg:1},y:{on:false,t:0.5,sg:1}};renderer.localClippingEnabled=true;for(const m of[...Object.entries(mats).filter(([k])=>!k.startsWith('site_')).map(x=>x[1]),wmat,wglass,...Object.values(cmats),edge])m.clippingPlanes=R.cpAll;for(const[k,m]of Object.entries(mats))if(k.startsWith('site_'))m.clippingPlanes=R.cpSite;
  renderer.domElement.addEventListener('pointerdown',e=>{R.down=[e.clientX,e.clientY]});
  renderer.domElement.addEventListener('pointerup',e=>{if(!R.down||Math.hypot(e.clientX-R.down[0],e.clientY-R.down[1])>4)return;const r=renderer.domElement.getBoundingClientRect();
   const v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const rc=new T.Raycaster();rc.setFromCamera(v,cam);
@@ -3697,13 +3704,57 @@ function build3D(){if(!R)return;const T=R.T;try{applyLook()}catch(e){console.war
   else if(e.t==='beam'){const g=geo(e),H=l.h,c=[(e.x1+e.x2)/2,(e.y1+e.y2)/2];box(g.L,e.d,e.b,R.mats.beam,e.id,c[0],z0+H-e.d/2,-c[1],Math.atan2(g.uy,g.ux),'beam')}
   else if(e.t==='slab'){if(e.ton)continue;const sh=new T.Shape(e.pts.map(p=>new T.Vector2(p[0],p[1])));const g=new T.ExtrudeGeometry(sh,{depth:e.th,bevelEnabled:false});const rk=/mai/.test(norm(l.name))?'roof':'slab';const m=new T.Mesh(g,R.mats[rk]);m.rotation.x=-Math.PI/2;m.position.y=z0-e.th;m.userData={id:e.id,key:rk};m.castShadow=true;m.receiveShadow=true;m.add(new T.LineSegments(new T.EdgesGeometry(g),R.edge));R.group.add(m)}}
  try{arch3D()}catch(err){console.warn(err)}{const fb=$('furTg');if(fb){fb.textContent=S.furHide?'Hiện nội thất':'Ẩn nội thất';fb.hidden=!S.els.some(e=>e.t==='fur')}}
- {const rd=S.els.some(e=>e.t==='road');if(R.pad)R.pad.visible=!rd&&!S.els.some(e=>e.t==='site'&&e.k==='sannen');if(R.ground)R.ground.visible=!rd;if(R.grid&&rd)R.grid.visible=false}{const top=Math.max(...S.levels.map(l=>l.elev+l.h),3),sl=$('cut3');if(sl){sl.max=top.toFixed(1);sl.min=Math.min(0,...S.levels.filter(l=>!isMongLv(l)).map(l=>l.elev)).toFixed(1);if(+sl.value>top||R.clip.constant>1e3)sl.value=top.toFixed(1)}}if(!R.fitted){fit3D();R.fitted=true}applyStates()}
+ {const rd=S.els.some(e=>e.t==='road');if(R.pad)R.pad.visible=!rd&&!S.els.some(e=>e.t==='site'&&e.k==='sannen');if(R.ground)R.ground.visible=!rd;if(R.grid&&rd)R.grid.visible=false}{const top=Math.max(...S.levels.map(l=>l.elev+l.h),3),sl=$('cut3');if(sl){sl.max=top.toFixed(1);sl.min=Math.min(0,...S.levels.filter(l=>!isMongLv(l)).map(l=>l.elev)).toFixed(1);if(+sl.value>top||R.clip.constant>1e3)sl.value=top.toFixed(1)}}if(!R.fitted){fit3D();R.fitted=true}applyStates();try{secAfterBuild()}catch(e){console.warn(e)}}
 function mOf(key){const m=R.mats[key];if(!R||R.mode==='real'||!m)return m;if(key.startsWith('fur_'))return R.mode==='white'?R.wmat:R.cmats.fur||m;if(key.startsWith('site_'))return R.mode==='white'&&!/co|leaf|shrub|water/.test(key)?R.wmat:m;
  if(R.mode==='white')return key==='win'||key==='lift'?R.wglass:R.wmat;return R.cmats[key]||m}
 function setR3(m){if(!R)return;R.mode=m;try{localStorage.setItem('tuna-r3',m)}catch(e){}applyStates();renderRibbon();log({real:'Hiển thị thực tế',white:'Hiển thị kiến trúc trắng (viền nét)',color:'Tô màu theo hạng mục (kiểu BIM)'}[m],'ok')}
 function isExtW(e){const hb=houseBox(e.lv);if(!hb)return false;const on=(a,b)=>Math.abs(a-b)<0.05;return(on(e.x1,e.x2)&&(on(e.x1,hb.x0)||on(e.x1,hb.x1)))||(on(e.y1,e.y2)&&(on(e.y1,hb.y0)||on(e.y1,hb.y1)))}
-$('cut3').addEventListener('input',e=>setCut(+e.target.value));$('furTg').addEventListener('click',()=>furToggle());
+$('cut3').addEventListener('input',e=>{setCut(+e.target.value);$('secZ').checked=R&&R.clip.constant<1e3;secFX()});secInitUI();$('furTg').addEventListener('click',()=>furToggle());
 function setCut(v){if(!R)return;R.clip.normal.set(0,-1,0);const top=Math.max(...S.levels.map(l=>l.elev+l.h),3);R.clip.constant=v>=top-0.01?1e4:v;{const rd=S.els.some(e=>e.t==='road'),ug=v<-0.05;if(R.ground)R.ground.visible=!rd&&!ug;if(R.pad)R.pad.visible=!rd&&!ug&&!S.els.some(e=>e.t==='site'&&e.k==='sannen');if(R.grid&&ug)R.grid.visible=false;if(ug!==!!R.ugHid){R.ugHid=ug;R.group.traverse(o=>{const e=o.userData&&o.userData.id&&elOf(o.userData.id);if(e&&e.t==='site')o.visible=!ug})}}R.dl.castShadow=v>=top-0.01;$('cutV').textContent=v>=top-0.01?'Không cắt':'Cắt ở cao độ '+fmt(v)+' m'}
+/* Mặt cắt 3D chọn được: đứng (cao độ, R.clip), ngang (R.clipX), dọc (R.clipY) */
+function secGeo(){const b=bboxLv(null);if(!(b.x1>b.x0)&&!(b.y1>b.y0))return null;const W=Math.max(b.x1-b.x0,0.1),H=Math.max(b.y1-b.y0,0.1);let rd=null,L=0;
+ for(const e of S.els)if(e.t==='road'&&e.pts&&e.pts.length>1&&e.cls!=='nhanh'){const p=roadPath(e);if(p.L>L){L=p.L;rd=e}}
+ return{b,W,H,lx:W>=H,rd,L,ctr:[(b.x0+b.x1)/2,(b.y0+b.y1)/2]}}
+function secPl(k,g){const t=R.sec[k].t;if(k==='x'&&g.rd){const p=roadPath(g.rd).at(t*g.L);return{q:p.p,u:p.d,span:Math.min(140,Math.max(40,(g.rd.B||10)*4)),lab:'Trắc ngang tại '+kmName(t*g.L)}}
+ const alongX=(k==='x')===g.lx,len=alongX?g.W:g.H,o=alongX?g.b.x0:g.b.y0,v=o+t*len;
+ return{q:alongX?[v,g.ctr[1]]:[g.ctr[0],v],u:alongX?[1,0]:[0,1],span:(alongX?g.H:g.W)+6,lab:'Cách mép '+fmt(t*len)+' / '+fmt(len)+' m'}}
+function secApply(){if(!R)return;const g=secGeo();R.secG=g;
+ for(const k of['x','y']){const P=k==='x'?R.clipX:R.clipY,st=R.sec[k],el=$('sec'+k.toUpperCase()+'v');
+  if(!st.on||!g){P.normal.set(1,0,0);P.constant=1e4;st.pl=null;if(el)el.textContent='Tắt';continue}
+  const pl=secPl(k,g),kk=[pl.u[0]*st.sg,pl.u[1]*st.sg];P.normal.set(kk[0],0,-kk[1]);P.constant=-(kk[0]*pl.q[0]+kk[1]*pl.q[1]);st.pl={...pl,k:kk};if(el)el.textContent=pl.lab}
+ secFX();secHelp()}
+function secZDefault(){const ls=lvSorted().filter(l=>!isMongLv(l));const l=ls.find(l=>l.elev>=-0.01)||ls[0];return l?l.elev+Math.min(1.5,l.h*0.45):1.5}
+function secOn(k,on){if(!R)return;const top=Math.max(...S.levels.map(l=>l.elev+l.h),3);
+ if(k==='z'){const sl=$('cut3');let v=top;if(on){v=R.clip.constant<1e3&&Math.abs(R.clip.normal.y+1)<1e-6?R.clip.constant:secZDefault()}if(sl)sl.value=(+v).toFixed(1);setCut(v);$('secZ').checked=on&&v<top-0.01;secFX();return}
+ const st=R.sec[k];st.on=on;$('sec'+k.toUpperCase()).checked=on;
+ if(on){const g=secGeo();if(g){const pl=secPl(k,g),cp=[R.cam.position.x,-R.cam.position.z];st.sg=((cp[0]-pl.q[0])*pl.u[0]+(cp[1]-pl.q[1])*pl.u[1])>0?-1:1}}
+ secApply();log(on?{x:'Bật mặt cắt ngang 3D: kéo thanh để dời vị trí, ⇄ để đảo phía giữ lại.',y:'Bật mặt cắt dọc 3D: kéo thanh để dời vị trí, ⇄ để đảo phía giữ lại.'}[k]:'Tắt '+(k==='x'?'mặt cắt ngang':'mặt cắt dọc'),'ok')}
+function secFlip(k){if(!R)return;const st=R.sec[k];if(!st.on)return secOn(k,true);st.sg*=-1;secApply()}
+function secOffAll(){if(!R)return;R.sec.x.on=R.sec.y.on=false;['secX','secY'].forEach(i=>{const c=$(i);if(c)c.checked=false});secOn('z',false);secApply()}
+function secLook(k){if(!R)return;if(!R.center)fit3D();const bb=R.secBB,top=secTop(),bot=Math.min(0,...S.levels.filter(l=>!isMongLv(l)).map(l=>l.elev));
+ if(k==='z'){const c=R.center,r=R.rad*1.1;R.cam.position.set(c[0]+r*0.35,c[1]+r*1.35,c[2]+r*0.55);R.ctr.target.set(c[0],Math.max(bot,R.clip.constant<1e3?R.clip.constant-1.5:c[1]*0.5),c[2]);R.ctr.update();return}
+ const st=R.sec[k];if(!st.on)secOn(k,true);const pl=st.pl;if(!pl)return;const g=R.secG,kk=pl.k,c=g.rd&&k==='x'?pl.q:g.ctr,d0=(c[0]-pl.q[0])*kk[0]+(c[1]-pl.q[1])*kk[1],mid=[c[0]-kk[0]*d0,c[1]-kk[1]*d0],w=[-kk[1],kk[0]];
+ let h=top-bot,ym=bot+h*0.5,dist=Math.max(pl.span*0.5,h*0.95)+3;if(g.rd&&k==='x'){const s=R.sec.x.t*g.L;ym=zTK(g.rd,s);dist=Math.max(22,(g.rd.B||9)*1.7)}
+ R.cam.position.set(mid[0]-kk[0]*dist+w[0]*dist*0.18,ym+dist*0.22,-(mid[1]-kk[1]*dist+w[1]*dist*0.18));R.ctr.target.set(mid[0]+kk[0]*1.5,ym,-(mid[1]+kk[1]*1.5));R.ctr.update()}
+function secFX(){if(!R)return;const T=R.T,any=R.clip.constant<1e3||R.sec.x.on||R.sec.y.on,dbl=any&&(!$('secFill')||$('secFill').checked);R.dl.castShadow=!any;
+ const done=new Set();R.group.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(!m||done.has(m)||m.transparent)continue;done.add(m);if(m.userData.s0===undefined)m.userData.s0=m.side;const want=dbl?T.DoubleSide:m.userData.s0;if(m.side!==want){m.side=want;m.needsUpdate=true}}});
+ for(const m of[...Object.values(R.mats),R.wmat,...Object.values(R.cmats)]){if(!m||done.has(m)||m.transparent)continue;if(m.userData.s0===undefined)m.userData.s0=m.side;const want=dbl?T.DoubleSide:m.userData.s0;if(m.side!==want){m.side=want;m.needsUpdate=true}}}
+function secHelp(){if(!R)return;const T=R.T;if(R.secH){R.scene.remove(R.secH);R.secH.traverse(o=>{o.geometry&&o.geometry.dispose()});R.secH=null}
+ const on=['x','y'].filter(k=>R.sec[k].on&&R.sec[k].pl);if(!on.length)return;const bb=R.secBB,y0=(bb&&!bb.isEmpty()?bb.min.y:0)-0.5,y1=secTop()+0.8,G=new T.Group();
+ R.secHM=R.secHM||{f:new T.MeshBasicMaterial({color:0xff8a00,transparent:true,opacity:0.07,side:T.DoubleSide,depthWrite:false}),l:new T.LineBasicMaterial({color:0xff7a00})};
+ for(const k of on){const pl=R.sec[k].pl,g=R.secG,w=[-pl.k[1],pl.k[0]],c=g.rd&&k==='x'?pl.q:g.ctr,d0=(c[0]-pl.q[0])*pl.k[0]+(c[1]-pl.q[1])*pl.k[1],m=[c[0]-pl.k[0]*d0,c[1]-pl.k[1]*d0],hs=pl.span/2;
+  const P=[[m[0]-w[0]*hs,y0,-(m[1]-w[1]*hs)],[m[0]+w[0]*hs,y0,-(m[1]+w[1]*hs)],[m[0]+w[0]*hs,y1,-(m[1]+w[1]*hs)],[m[0]-w[0]*hs,y1,-(m[1]-w[1]*hs)]];
+  const gl=new T.BufferGeometry();gl.setAttribute('position',new T.Float32BufferAttribute(P.flat(),3));G.add(new T.LineLoop(gl,R.secHM.l));
+  const gf=new T.BufferGeometry();gf.setAttribute('position',new T.Float32BufferAttribute([...P[0],...P[1],...P[2],...P[0],...P[2],...P[3]],3));const mf=new T.Mesh(gf,R.secHM.f);mf.renderOrder=5;G.add(mf)}
+ G.traverse(o=>{o.raycast=()=>{}});R.secH=G;R.scene.add(G)}
+function secTop(){const bb=R.secBB,rd=S.els.some(e=>e.t==='road'||e.t==='bridge');if(!bb||bb.isEmpty())return lvTop();return rd?bb.max.y:Math.min(bb.max.y,lvTop()+1.5)}
+function secAfterBuild(){if(!R)return;const T=R.T;R.secBB=new T.Box3().setFromObject(R.group);
+ R.group.traverse(o=>{if(!o.material)return;for(const m of[].concat(o.material)){if(m&&(!m.clippingPlanes||!m.clippingPlanes.length)){m.clippingPlanes=R.cpSite;m.needsUpdate=true}}});secApply()}
+function secInitUI(){const tg=$('secTg'),bx=$('secBox');if(!tg||!bx)return;tg.onclick=()=>{bx.hidden=!bx.hidden;tg.textContent=bx.hidden?'✂ Mặt cắt ▸':'✂ Mặt cắt ▾'};
+ $('secZ').onchange=e=>secOn('z',e.target.checked);$('secX').onchange=e=>secOn('x',e.target.checked);$('secY').onchange=e=>secOn('y',e.target.checked);
+ for(const k of['x','y'])$('sec'+k.toUpperCase()+'r').addEventListener('input',e=>{if(!R)return;R.sec[k].t=+e.target.value/1000;if(!R.sec[k].on)secOn(k,true);else secApply()});
+ bx.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>secFlip(b.dataset.fl));bx.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const k=b.dataset.sl;if(k==='z'&&!$('secZ').checked)secOn('z',true);secLook(k)});
+ $('secFill').onchange=()=>secFX();$('secOff').onclick=()=>secOffAll()}
 function applyStates(){if(!R)return;const date=curDate();let doing=0;
  for(const m of R.group.children){const id=m.userData.id,e=elOf(id);if(!e)continue;const st=d4on?stateOf(e,date):'done';m.visible=st!=='todo';if(st==='doing')doing++;
   m.material=id===sel?R.mats.sel:st==='doing'?R.mats.doing:mOf(m.userData.key)}
@@ -3874,6 +3925,7 @@ function runCmd(raw,src){const s0=String(raw||'').trim();if(!s0)return;log((src=
  else if(/(dung|ve|tao).*(tu|theo) (anh|hinh)/.test(s)&&!/ban ve/.test(s)){openImport('photo');r='Mở mục dựng mô hình từ ảnh nhà'}
  else if(/xuat|in|tao/.test(s)&&/ban ve|ho so/.test(s)&&!/dxf|cad|pdf|anh|jpg|png/.test(s)){showSheetExport();r='Mở mục Xuất bản vẽ'}
  else if(/xuat|in ra|luu/.test(s)&&/dxf|cad/.test(s)){if(/3d|ba chieu/.test(s))exportDXF(true);else exportSheets({fmt:'dxf'});r='Đang xuất DXF'}
+ else if(/(^| )(bo|tat|huy) (mat )?cat|(mat )?cat (ngang|doc|dung)/.test(s)&&!/xuat|ve |them/.test(s)){setView(view==='plan'?'split':view);if(/(^| )(bo|tat|huy) /.test(s)){secOffAll();r='Đã bỏ các mặt cắt 3D'}else{const k=/ngang/.test(s)?'x':/doc/.test(s)?'y':'z';secOn(k,true);secLook(k);r='Đang xem '+{x:'mặt cắt ngang',y:'mặt cắt dọc',z:'mặt cắt đứng theo cao độ'}[k]+'; kéo thanh trong ô Mặt cắt để dời vị trí'}}
  else if(/mat cat/.test(s)&&!/xuat/.test(s)){if(/ve|them|dat/.test(s)){setTool('cut');r='Nhấp điểm đầu, điểm cuối đường cắt trên mặt bằng'}else{showCuts();r='Mở danh sách mặt cắt'}}
  else if(/xuat|in ra/.test(s)&&/pdf/.test(s)){exportSheets({fmt:'pdf'});r='Đang xuất bộ bản vẽ PDF'}
  else if(/xuat/.test(s)&&/ban ve/.test(s)&&/jpg|anh/.test(s)){exportSheets({fmt:'jpg'});r='Đang xuất bản vẽ ra ảnh'}
