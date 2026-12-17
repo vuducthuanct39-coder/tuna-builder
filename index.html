@@ -3855,7 +3855,7 @@ function act(a){
   case'dxf':exportSheets({fmt:'dxf'});break;case'sheets':HCMODE=false;showSheetExport();break;case'roadset':showRoadSet();break;case'basement':showBasement();break;case'autograde':{const r=(elOf(sel)?.t==='road'?elOf(sel):null)||S.els.find(e=>e.t==='road');if(!r){toast('Chưa có tuyến đường');break}mut(()=>autoGrade(r),'Đã tính lại đường đỏ theo cao độ tự nhiên và tĩnh không cầu');break}case'autoroad':{const r=S.els.find(e=>e.t==='road');if(!r){toast('Chưa có tuyến đường');break}let n=0;mut(()=>{n=autoRoadCore(r)},'');log(`Đã bố trí ${n} cống ngang tại các điểm trũng; biển báo, vạch sơn, hộ lan, cọc tiêu tính tự động theo tuyến (QCVN 41:2024/BGTVT)`,'ok');break}case'cuts':showCuts();break;case'jpgset':exportSheets({fmt:'jpg'});break;case'dxf3':exportDXF(true);break;
   case'pdf':exportSheets({fmt:'pdf'});break;case'png':exportPNG();break;
   case'automong':autoMong();break;case'autofur':autoFur();break;case'furshow':furToggle();break;case'zoneshow':S.zoneHide=!S.zoneHide;persist();drawPlan();renderRibbon();log(S.zoneHide?'Đã ẩn tên phòng':'Đang hiện tên phòng, diện tích','ok');break;case'furcost':furCost();break;case'r3:real':setR3('real');break;case'r3:white':setR3('white');break;case'r3:color':setR3('color');break;case'tpllib':showTplLib();break;case'autosite':autoSite();break;case'siteset':showSiteSet();break;case'matlib':showMatLib();break;case'autome':autoME();break;case'mongset':showMongSet();break;case'dmlib':showDmLib();break;case'bptc':showBPTC();break;case'vebptc':vebptc();break;case'bp3d':bpView();break;case'bpshow':bpToggle();break;case'ttbb':showContract('bb');break;case'tcpn':case'tcpx':showTC('kho');break;case'tcnxt':showTC('nxt');break;case'tckk':showTC('kk');break;case'tcvon':case'tctu':case'tctt':showTC('von');break;case'tcq':showTC('q');break;case'tchd':showTC('hd');break;case'tcso':tcXlsx();break;case'tczip':tcZipAll();break;case'tclaw':modal('Căn cứ pháp lý tài chính, kho, chứng từ (cập nhật 12/2026)',tcLawHtml(),true);break;case'ttdt':showTTDT('tt');break;case'ttdtx':ttXlsx();break;case'ttct':showTTDT('hs',TTD().nguon==='dtc'?'tt_qdct':'tt_ct');break;case'ttnckt':showTTDT('hs',ttCls().cqcm?'tt_tdcm':'tt_qddt');break;case'ttvon':showTTDT('hs',TTD().nguon==='dtc'?'tt_von':'tt_bc');break;case'tttk':showTTDT('hs',ttCls().ktkt?'tt_qddt':'tt_tk');break;case'ttkc':showTTDT('hs','tt_kc');break;case'ttbc':showTTDT('hs','tt_bc');break;case'ttzip':ttZipAll();break;case'ttlaw':modal('Căn cứ pháp lý về thủ tục đầu tư (cập nhật 12/2026)',ttLawHtml(),true);break;case'qlcl':showQLCL('tt');break;case'qlreg':showQLCL('reg');break;case'nkct':showQLCL('form');break;case'hoancong':showHoanCong();break;case'bgsd':case'qtoan':showQLCL('qt');break;case'dtkh':showDauThau('dt_kh');break;case'dthsmt':showDauThau('dt_hsmt');break;case'dtttqd':showDauThau('dt_ttqd');break;case'dthsdt':showDauThau('dt_hsdt');break;case'dtbc':showDauThau('dt_bc');break;case'dtqd':showDauThau('dt_qd');break;case'dtset':showDauThau();break;case'dtkl':dtXlsx('kl');break;case'dtgia':dtXlsx('gia');break;case'dtzip':dtZipAll();break;case'dtlaw':showDtLaw();break;case'hdtc':showContract('hd');break;
-  case'accounts':showAccounts();break;case'approve':showApprove();break;case'ownerkey':showOwnerKey();break;case'stdlib':showStdLib();break;case'logout':logout();break;
+  case'accounts':showAccounts();break;case'drv':showDrive();break;case'drvopen':showDrive('open');break;case'drvsave':drvSave(false);break;case'approve':showApprove();break;case'ownerkey':showOwnerKey();break;case'stdlib':showStdLib();break;case'logout':logout();break;
  }
  renderRibbon()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){e.preventDefault();act(b.dataset.a)}const t=e.target.closest('[data-tab]');if(t){rtab=t.dataset.tab;renderRibbon()}});
@@ -4823,6 +4823,7 @@ function runCmd(raw,src){const s0=String(raw||'').trim();if(!s0)return;if(RO())r
  else if(/xuat|chup/.test(s)&&/png|anh|hinh/.test(s)){const hq=/net cao|do phan giai cao|in an|kho lon/.test(s);if(hq&&/mat bang|2d/.test(s))exportPlanHQ(3);else if(hq&&R){if(view==='plan')setView('split');requestAnimationFrame(()=>export3DHQ(/kho lon|in an/.test(s)?4:3))}else exportPNG();r=hq?'Đang xuất ảnh nét cao':'Đang xuất ảnh'}
  else if(/vat tu|vat lieu/.test(s)&&/phan tich|tong hop|nhu cau|chenh lech|bu gia/.test(s)){if(/xuat/.test(s)){vtExport();r='Đang xuất Excel phân tích vật tư'}else{vtTab=/chenh lech|bu gia/.test(s)?'cl':/nhu cau|tien do|thang|tuan/.test(s)?'td':/tang/.test(s)?'lv':/hang muc/.test(s)?'hm':/tong hop/.test(s)?'th':'pt';setB('vt',true);r='Mở phân tích vật tư'}}
  else if(/xuat|luu/.test(s)&&/excel|bang tinh|xlsx/.test(s)){exportXlsx();r='Đang xuất Excel'}
+ else if(/drive|dam may/.test(s)&&/luu|mo|kho/.test(s)){if(/^mo|mo du an/.test(s)){act('drvopen');r='Mở kho Google Drive'}else{act('drvsave');r='Đang lưu dự án lên Google Drive'}}
  else if(/^luu|luu du an/.test(s)){act('savejson');r='Đang lưu dự án'}
  else if(/(tien do|gantt).*(project|gantt|duong gang)|ms project|so do ngang|bieu do ngang/.test(s)&&!/xuat/.test(s)){mspOpen();r='Mở tiến độ kiểu MS Project'}
  else if(/mo phong|tien do|4d/.test(s)&&!/xuat/.test(s)){setB('4d',true);if(/phat|chay|mo phong/.test(s))play();r='Mở tiến độ 4D'}
@@ -8041,14 +8042,15 @@ $('lcard').addEventListener('submit',async e=>{e.preventDefault();const u=$('lus
    else{if(hasOwner())throw'Trình duyệt này đã có tài khoản chủ';key=$('lkey').value.trim();if(!await checkOwnerKey(key)){await wait(600);throw'Mã chủ không đúng'}}
    const a=await makeAccount(u,$('lname').value,p,'owner');if(key){a.keybox=await sealKey(key,p,a.salt);OKEY=key}
    try{await saveAccount(a)}catch(x){throw'Không lưu được tài khoản chủ: '+(x.message||x)}
-   $('lkey').value='';return unlock(a)}
+   $('lkey').value='';drvRemember(a.id,p);return unlock(a)}
   const a=await makeAccount(u,$('lname').value,p,'viewer');let note='';
   if(ACC.mode==='db'&&MYUID){try{a.req=true;a.uid=MYUID;await saveAccount(a)}catch(x){delete a.req;delete a.uid;a.local=true;saveLocal(a);ACC.list.push(a);note=' Chưa gửi được yêu cầu lên kho chung (anh/chị đang có quyền Xem trên claude.ai), tài khoản lưu trên máy này.'}}
   else if(ACC.mode==='db'){a.local=true;saveLocal(a);ACC.list.push(a);note=' Tài khoản lưu trên máy này.'}
   else await saveAccount(a);
-  await unlock(a);toast('Đã đăng ký. Tài khoản đang ở chế độ chỉ xem, chờ chủ phần mềm duyệt.'+note);return}
+  drvRemember(a.id,p);await unlock(a);toast('Đã đăng ký. Tài khoản đang ở chế độ chỉ xem, chờ chủ phần mềm duyệt.'+note);return}
  const a=ACC.list.find(x=>x.id===uKey(u));if(!a||await pbk(p,a.salt)!==a.hash){await wait(600);throw'Sai tài khoản hoặc mật khẩu'}
  if(a.keybox)OKEY=await openKey(a.keybox,p,a.salt);
+ drvRemember(a.id,p);
  await unlock(a)}catch(x){err.textContent=String(x.message||x)}finally{$('lgo').disabled=false}});
 async function unlock(a){const role=REQUIRE_LOGIN?await effRole(a):'owner';me={user:a.id,name:a.name,role,acc:a};try{sessionStorage.setItem('tuna-me',a.id)}catch(e){}
  locked=false;$('login').classList.add('off');$('lpass').value='';$('lpass2').value='';
@@ -8058,7 +8060,7 @@ async function unlock(a){const role=REQUIRE_LOGIN?await effRole(a):'owner';me={u
  applyRO();
  if(R&&R.ctr)R.ctr.autoRotate=false;if(R)R.fitted=false;dirty3=true;setView(innerWidth<700?'3d':'split');changed();requestAnimationFrame(()=>{fitPlan();fit3D()});
  log('Chào '+(a.name||a.user)+'. Đang mở dự án “'+S.info.name+'”.'+(RO()?' Tài khoản đang ở chế độ chỉ xem: xem được mặt bằng, 3D và các bảng; thanh công cụ bị khóa cho đến khi chủ phần mềm duyệt.':' Gõ hoặc bấm Giọng nói để ra lệnh.'),'ok')}
-function logout(){try{sessionStorage.removeItem('tuna-me')}catch(e){}persist();me=null;LOG.length=0;OKEY=null;locked=true;sample();sel=null;dirty3=true;document.body.classList.remove('ro');$('roBtn').hidden=true;setView('3d');if(R&&R.ctr)R.ctr.autoRotate=true;$('userBox').textContent='';$('login').classList.remove('off');loginMode('in');$('luser').focus()}
+function logout(){try{sessionStorage.removeItem('tuna-me')}catch(e){}persist();DRV.ok=false;DRV.vt='';DRV.lastTxt='';me=null;LOG.length=0;OKEY=null;locked=true;sample();sel=null;dirty3=true;document.body.classList.remove('ro');$('roBtn').hidden=true;setView('3d');if(R&&R.ctr)R.ctr.autoRotate=true;$('userBox').textContent='';$('login').classList.remove('off');loginMode('in');$('luser').focus()}
 /* --- người chỉ xem: trạng thái, nhập mã duyệt --- */
 function showOwnerKey(){if(!isOwnerMe())return toast('Chỉ chủ phần mềm dùng được mục này');
  if(ACC.mode!=='db')return modal('Mã chủ',`<p>Mã chủ được tạo ở bản TUNA BUILDER ALL IN ONE trên Claude (claude.ai), mục Tệp > Mã chủ.</p><p class="note">${PUB()?'Bản này đã cài khóa chủ.':'Bản này chưa cài khóa chủ.'}</p>`);
@@ -8110,6 +8112,127 @@ async function showAccounts(){if(!me)return;const own=isOwnerMe();
 /* cài thành ứng dụng máy tính */
 if(cl)cl.use('desktop').then(async d=>{if(!d||d.fs||!d.install)return;const st=await d.install.state();const b=$('installBtn');
  if(st==='available'){b.style.display='inline-block';b.onclick=()=>d.install.request().catch(()=>toast('Chưa cài được'))}else if(st==='installed'&&d.install.open){b.textContent='Mở ứng dụng';b.style.display='inline-block';b.onclick=()=>d.install.open()}}).catch(()=>{});
+
+/* ===== kho dữ liệu trên Google Drive của chủ phần mềm (17/12/2026) =====
+ Bố cục: <Kho>/<tài khoản>/<tên dự án>/<yyyyMMdd-HHmmss>.json, mỗi lần lưu là một phiên bản, giữ 30 phiên bản gần nhất.
+ Bản GitHub Pages và bản cài đặt: gửi qua máy chủ Apps Script chạy bằng tài khoản Google của chủ (DRV_URL).
+ Bản claude.ai: chủ phần mềm lưu thẳng bằng trình kết nối Google Drive của mình (capability mcp). */
+const DRV_URL='';
+const DRV_ROOT='1qOHyguPT8hFtnR8IxbfG2SPfbglwYhgW';
+IC.cloud='<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.6 1.6A3.3 3.3 0 007 18z"/>';
+IC.cloudup='<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.6 1.6A3.3 3.3 0 007 18z"/><path d="M12 16v-5M9.5 13l2.5-2.5 2.5 2.5"/>';
+IC.clouddn='<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.6 1.6A3.3 3.3 0 007 18z"/><path d="M12 10v5M9.5 12.5l2.5 2.5 2.5-2.5"/>';
+{const g=RIB['Tệp'],i=g.findIndex(x=>x[0]==='Lịch sử');g.splice(i<0?1:i,0,['Google Drive',[['drvsave','Lưu lên Drive','cloudup'],['drvopen','Mở từ Drive','clouddn'],['drv','Kho Drive','cloud']]])}
+['drv','drvopen'].forEach(a=>RO_OK.add(a));
+const DRV={mcp:undefined,ok:false,vt:'',busy:false,lastTxt:'',lastAt:0,err:''};
+const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const lsS=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+const drvMode=()=>ACC.mode==='db'?'mcp':'gas';
+const drvUrl=()=>lsG('tuna-drv-url','')||DRV_URL;
+const drvKey=()=>me?lsG('tuna-drv-k:'+me.user,''):'';
+const drvAuto=()=>lsG('tuna-drv-auto','1')==='1';
+function drvRemember(user,pass){pbk(pass,'tuna-drive|'+uKey(user)).then(k=>lsS('tuna-drv-k:'+uKey(user),k)).catch(()=>{})}
+const ts2vn=t=>{const m=String(t||'').match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/);return m?`${m[4]}:${m[5]} ${m[3]}/${m[2]}/${m[1]}`:String(t||'')};
+const nowTs=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const projName=()=>String(S.info?.name||'Du an').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'Du an';
+/* --- máy chủ Apps Script --- */
+async function gas(op,o={}){const url=drvUrl();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url))throw new Error('Chưa cài địa chỉ máy chủ kho Drive');
+ const key=drvKey();if(!key)throw new Error('Cần đăng xuất rồi đăng nhập lại phần mềm một lần để tạo khóa kết nối kho');
+ let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op,u:me.user,key,...o}),redirect:'follow'})}catch(e){throw new Error('Không gửi được tới máy chủ kho Drive (mất mạng hoặc địa chỉ sai)')}
+ let j;try{j=await r.json()}catch(e){throw new Error('Máy chủ kho Drive trả lời không đúng. Kiểm tra lại địa chỉ, quyền truy cập "Bất kỳ ai"')}
+ if(!j.ok)throw new Error(j.loi||'Máy chủ kho Drive báo lỗi');return j}
+/* --- trình kết nối Google Drive (bản claude.ai) --- */
+const MCPMSG={needs_reauth:'Kết nối Google Drive đã hết hạn. Anh vào claude.ai, Cài đặt, Trình kết nối và kết nối lại Google Drive.',server_not_connected:'Tài khoản claude.ai này chưa kết nối Google Drive (Cài đặt, Trình kết nối).',selection_required:'Có hơn một kết nối Google Drive, anh chọn một kết nối trong hộp thoại của claude.ai.',not_in_manifest:'Phần mềm chưa được cho phép dùng Google Drive. Bấm lại và chọn Cho phép.',approval_required:'Cần cho phép phần mềm dùng Google Drive. Bấm lại và chọn Cho phép.',blocked_by_policy:'Google Drive chưa dùng được ở chế độ xem này.',held_export:'Google Drive chưa dùng được ở chế độ xem này.',not_granted:'Chế độ xem này chưa nối được Google Drive.',capability_disabled:'Chế độ xem này chưa nối được Google Drive.',response_too_large:'Tệp quá lớn để tải qua trình kết nối.',server_unavailable:'Google Drive đang không trả lời, thử lại sau ít phút.'};
+async function gmcp(){if(DRV.mcp!==undefined)return DRV.mcp;DRV.mcp=cl?await Promise.race([cl.use('mcp').catch(()=>null),wait(15000,null)]):null;return DRV.mcp}
+async function gd(tool,input){const m=await gmcp();if(!m)throw new Error(MCPMSG.not_granted);
+ try{return await m.callTool('Google Drive',tool,input)}catch(e){throw new Error(MCPMSG[e?.code]||e?.message||String(e))}}
+const pay=r=>r&&r.payload!==undefined?r.payload:r;
+const qs=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+async function gdFiles(q){const out=[];let tok;for(let i=0;i<20;i++){const p=pay(await gd('search_files',{query:q,excludeContentSnippets:true,pageSize:100,...(tok?{pageToken:tok}:{})}))||{};(p.files||[]).forEach(f=>out.push(f));tok=p.nextPageToken;if(!tok||!(p.files||[]).length)break}
+ const seen=new Set();return out.filter(f=>!seen.has(f.id)&&seen.add(f.id))}
+async function gdFolder(name,parent){const f=(await gdFiles(`parentId = '${qs(parent)}' and title = '${qs(name)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`))[0];if(f)return f.id;
+ const c=pay(await gd('create_file',{title:name,parentId:parent,contentMimeType:'application/vnd.google-apps.folder'}));if(!c?.id)throw new Error('Không tạo được thư mục trên Drive');return c.id}
+const u8s=b64=>new TextDecoder().decode(Uint8Array.from(atob(String(b64).replace(/\s+/g,'')),c=>c.charCodeAt(0)));
+function gdText(r){for(const b of r?.content||[]){if(b.type==='resource'&&b.resource){if(typeof b.resource.text==='string')return b.resource.text;if(b.resource.blob)return u8s(b.resource.blob)}}
+ const p=pay(r);if(p&&typeof p.content==='string'&&!/sent separately/.test(p.content)){try{return u8s(p.content)}catch(e){return p.content}}
+ for(const b of r?.content||[])if(b.type==='text'&&/^\s*\{/.test(b.text)&&/"levels"/.test(b.text))return b.text;
+ throw new Error('Không đọc được nội dung tệp từ Drive')}
+/* --- giao diện chung cho hai đường lưu --- */
+const B={
+ async hello(maKho){if(drvMode()==='mcp'){if(!isOwnerMe())throw new Error('Trên bản claude.ai chỉ chủ phần mềm lưu được lên Drive của chủ. Người dùng khác lưu bằng bản web (GitHub Pages) hoặc gửi tệp JSON cho chủ.');
+   await gd('get_file_metadata',{fileId:DRV_ROOT,excludeContentSnippets:true});DRV.vt='chu';DRV.ok=true;if(!DRV.lastTxt)DRV.lastTxt=JSON.stringify(S);return{vt:'chu'}}
+  const j=await gas('dangky',{ten:me.name||me.user,...(maKho?{maKho}:{})});DRV.vt=j.vt;DRV.ok=true;if(!DRV.lastTxt)DRV.lastTxt=JSON.stringify(S);DRV.duyetTruoc=j.duyetTruoc;return j},
+ async save(p,txt,ghi){if(drvMode()==='gas')return gas('luu',{p,data:txt,ghi});
+  const fu=await gdFolder(me.user,DRV_ROOT),fp=await gdFolder(p,fu),ts=nowTs(),bytes=new TextEncoder().encode(txt);
+  let fa=false;try{fa=!!(await (await gmcp()).listTools())?.fileArgs}catch(e){}
+  const inp={title:ts+'.json',parentId:fp,contentMimeType:'application/json',disableConversionToGoogleType:true};
+  if(fa)inp.base64Content={$file:{data:new Blob([bytes],{type:'application/json'}),name:'du_an.json',type:'application/json'}};
+  else{if(bytes.length>900000)throw new Error('Dự án lớn hơn 0,9 MB, bản claude.ai chưa gửi được. Anh dùng nút Lưu dự án (tệp JSON).');inp.textContent=txt}
+  const f=pay(await gd('create_file',inp));
+  try{const L=(await gdFiles(`parentId = '${qs(fp)}' and trashed = false`)).filter(x=>/\.json$/.test(x.title||'')).sort((a,b)=>a.title<b.title?1:-1);for(const x of L.slice(30))await gd('trash_file',{fileId:x.id}).catch(()=>{})}catch(e){}
+  return{ok:true,id:f?.id,ts,size:bytes.length}},
+ async list(all){if(drvMode()==='gas')return(await gas('ds',all?{of:'*'}:{})).ds;
+  let base=DRV_ROOT;if(!all){const u=(await gdFiles(`parentId = '${qs(DRV_ROOT)}' and title = '${qs(me.user)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`))[0];if(!u)return[];base=u.id}
+  const [folders,files]=await Promise.all([gdFiles(`'${qs(base)}' in ancestors and mimeType = 'application/vnd.google-apps.folder' and trashed = false`),gdFiles(`'${qs(base)}' in ancestors and mimeType = 'application/json' and trashed = false`)]);
+  const F=new Map(folders.map(f=>[f.id,f]));if(!all)F.set(base,{id:base,title:me.user,parentId:DRV_ROOT});const P=new Map();
+  for(const f of files){const fp=F.get(f.parentId);if(!fp)continue;const fu=fp.parentId===DRV_ROOT?null:F.get(fp.parentId);if(!fu||fu.parentId!==DRV_ROOT)continue;
+   const k=fu.title+'\u0001'+fp.title;const o=P.get(k)||{u:fu.title,ten:fu.title,p:fp.title,n:0,last:'',fid:fp.id};o.n++;const t=String(f.title).replace(/\.json$/,'');if(t>o.last)o.last=t;P.set(k,o)}
+  return[...P.values()]},
+ async vers(u,p,fid){if(drvMode()==='gas')return(await gas('pb',{of:u,p})).ds;
+  return(await gdFiles(`parentId = '${qs(fid)}' and mimeType = 'application/json' and trashed = false`)).map(f=>({id:f.id,ts:String(f.title).replace(/\.json$/,''),size:+f.fileSize||0})).sort((a,b)=>a.ts<b.ts?1:-1)},
+ async load(id){if(drvMode()==='gas')return(await gas('mo',{id})).data;return gdText(await gd('download_file_content',{fileId:id}))}
+};
+/* --- lưu, mở --- */
+async function drvSave(quiet){if(!me)return;if(RO()){if(!quiet)roMsg();return}if(DRV.busy){if(!quiet)toast('Đang lưu lên Drive, chờ chút');return}
+ const txt=JSON.stringify(S);DRV.busy=true;drvBadge('Đang lưu lên Drive…');
+ try{if(!DRV.ok)await B.hello();const r=await B.save(projName(),txt);DRV.lastTxt=txt;DRV.lastAt=Date.now();DRV.err='';drvBadge('Đã lưu lên Drive lúc '+ts2vn(r.ts).slice(0,5));
+  if(!quiet){toast('Đã lưu “'+projName()+'” lên Google Drive ('+kb(r.size||txt.length)+')');log('Đã lưu dự án lên kho Google Drive, phiên bản '+ts2vn(r.ts)+'.','ok')}}
+ catch(e){DRV.err=e.message;drvBadge('Chưa lưu được lên Drive');if(!quiet)toast(e.message)}finally{DRV.busy=false}}
+function drvApply(txt,label){let d;try{d=JSON.parse(txt)}catch(e){return toast('Tệp trên Drive không đúng định dạng dự án')}
+ if(!d.levels||!d.els)return toast('Không phải tệp dự án TUNA BUILDER ALL IN ONE');
+ mut(()=>{S=Object.assign(blank(),d);curLv=lvSorted()[0].id;sel=null},'Đã mở '+label+' từ Google Drive');DRV.lastTxt=JSON.stringify(S);fitPlan();if(R)R.fitted=false;$('modal').classList.remove('on')}
+function drvBadge(t){const b=$('userBox');if(!b)return;b.title=t||''}
+/* tự lưu: 3 phút một lần khi dự án có thay đổi, chỉ sau khi đã nối kho trong phiên này */
+setInterval(()=>{if(!drvAuto()||!DRV.ok||DRV.busy||!me||RO()||locked)return;if(Date.now()-DRV.lastAt<180000)return;const t=JSON.stringify(S);if(t===DRV.lastTxt)return;drvSave(true)},30000);
+/* --- hộp thoại Kho Google Drive --- */
+async function showDrive(focus){if(!me)return;const own=isOwnerMe(),gasM=drvMode()==='gas';
+ const where=gasM?'máy chủ kho đặt trên Google Drive của chủ phần mềm':'Google Drive của chủ phần mềm, qua trình kết nối Google Drive trên claude.ai';
+ modal('Kho dữ liệu Google Drive',`<p>Dự án được lưu vào <b>${where}</b>: mỗi tài khoản một thư mục, mỗi lần lưu là một phiên bản (giữ 30 phiên bản gần nhất). Đăng nhập trên máy nào cũng mở lại được.</p>
+ ${gasM?`<details ${drvUrl()?'':'open'}><summary>Địa chỉ máy chủ kho</summary><div class="row"><input id="dvU" class="btn" style="flex:1;min-width:260px" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(drvUrl())}"><button class="btn" id="dvUs">Lưu địa chỉ</button></div><p class="note">Chủ phần mềm dựng máy chủ một lần theo hướng dẫn trong thư mục <code>may-chu-drive</code> của phần mềm, rồi dán địa chỉ ở đây.</p></details>`:''}
+ <div class="row" style="align-items:center;gap:8px;margin:8px 0"><button class="btn pri" id="dvC">${DRV.ok?'Kiểm tra lại kết nối':'Kết nối kho'}</button><span id="dvSt" class="note">${DRV.ok?'Đã kết nối. Vai trò trên kho: '+esc({chu:'chủ kho',nd:'người dùng',cho:'chờ duyệt',khoa:'bị khóa'}[DRV.vt]||DRV.vt):DRV.err?esc(DRV.err):'Chưa kết nối trong phiên này.'}</span></div>
+ ${gasM&&own&&DRV.vt!=='chu'?`<details><summary>Nhận quyền chủ kho</summary><div class="row"><input id="dvK" class="btn" style="flex:1;min-width:200px" placeholder="Mã kho (in ra khi chạy hàm caiDat)" autocomplete="off"><button class="btn" id="dvKs">Nhận quyền chủ kho</button></div></details>`:''}
+ <div class="row" style="gap:8px;margin:8px 0">${RO()?'':`<button class="btn pri" id="dvS">Lưu dự án đang mở lên Drive</button>`}<label class="note"><input type="checkbox" id="dvA" ${drvAuto()?'checked':''}> Tự lưu lên Drive 3 phút một lần khi có thay đổi</label></div>
+ <h3>${own?'Dự án trên kho':'Dự án của tôi trên kho'}</h3>${own?'<div class="row" style="gap:6px"><button class="btn" id="dvMe">Của tôi</button><button class="btn" id="dvAll">Của mọi người</button></div>':''}<div id="dvL" class="note">Bấm Kết nối kho để xem danh sách.</div>
+ ${own&&gasM?'<h3>Người dùng trên kho</h3><div id="dvN" class="note">Kết nối kho để xem.</div>':''}`,true);
+ const st=$('dvSt'),setSt=(t,bad)=>{st.textContent=t;st.style.color=bad?'#c0392b':''};
+ const us=$('dvUs');if(us)us.onclick=()=>{const v=$('dvU').value.trim();if(v&&!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(v))return toast('Địa chỉ cần dạng https://script.google.com/macros/s/…/exec');lsS('tuna-drv-url',v||null);DRV.ok=false;toast('Đã lưu địa chỉ máy chủ kho')};
+ $('dvA').onchange=e=>lsS('tuna-drv-auto',e.target.checked?'1':'0');
+ const sv=$('dvS');if(sv)sv.onclick=async()=>{sv.disabled=true;await drvSave(false);sv.disabled=false;if(DRV.ok)loadList(scope)};
+ let scope=own?'*':'me';
+ async function connect(maKho){setSt('Đang kết nối…');try{const j=await B.hello(maKho);setSt('Đã kết nối. Vai trò trên kho: '+({chu:'chủ kho',nd:'người dùng',cho:'chờ chủ duyệt',khoa:'bị khóa'}[j.vt]||j.vt));$('dvC').textContent='Kiểm tra lại kết nối';if(j.vt==='chu'){const k=$('dvK');if(k)k.closest('details').remove()}await loadList(scope);if(own&&gasM&&j.vt==='chu')loadUsers()}catch(e){DRV.ok=false;DRV.err=e.message;setSt(e.message,true)}}
+ $('dvC').onclick=()=>connect();
+ const ks=$('dvKs');if(ks)ks.onclick=()=>{const k=$('dvK').value.trim();if(!k)return toast('Nhập mã kho');connect(k)};
+ const bm=$('dvMe'),ba=$('dvAll');if(bm)bm.onclick=()=>loadList('me');if(ba)ba.onclick=()=>loadList('*');
+ async function loadList(sc){scope=sc;const L=$('dvL');if(!L)return;L.textContent='Đang tải danh sách…';
+  try{const ds=(await B.list(sc==='*'&&own)).sort((a,b)=>a.last<b.last?1:-1);
+   if(!ds.length){L.textContent='Chưa có dự án nào trên kho.';return}
+   L.innerHTML=`<table class="tbl"><thead><tr>${sc==='*'?'<th>Tài khoản</th>':''}<th>Dự án</th><th>Số phiên bản</th><th>Lưu gần nhất</th><th></th></tr></thead><tbody>${ds.map((d,i)=>`<tr>${sc==='*'?`<td>${esc(d.ten&&d.ten!==d.u?d.ten+' ('+d.u+')':d.u)}</td>`:''}<td>${esc(d.p)}</td><td>${d.n}</td><td>${esc(ts2vn(d.last))}</td><td><button class="btn" data-dv="${i}">Phiên bản…</button></td></tr><tr hidden id="dvV${i}"><td colspan="5"></td></tr>`).join('')}</tbody></table>`;
+   L.querySelectorAll('[data-dv]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.dv,d=ds[i],row=$('dvV'+i),td=row.firstElementChild;row.hidden=!row.hidden;if(row.hidden)return;td.textContent='Đang tải…';
+    try{const V=await B.vers(d.u,d.p,d.fid);td.innerHTML=V.length?V.map((v,j)=>`<div class="row" style="gap:8px;align-items:center"><span>${esc(ts2vn(v.ts))}${v.size?' · '+kb(v.size):''}${j===0?' · mới nhất':''}</span><button class="btn" data-vo="${j}">Mở</button></div>`).join(''):'Không có phiên bản.';
+     td.querySelectorAll('[data-vo]').forEach(x=>x.onclick=async()=>{const v=V[+x.dataset.vo];if(RO())return roMsg();x.disabled=true;x.textContent='Đang tải…';
+      try{const t=await B.load(v.id);drvApply(t,'dự án “'+d.p+'”'+(d.u!==me.user?' của tài khoản '+d.u:'')+' (bản '+ts2vn(v.ts)+')')}catch(e){toast(e.message);x.disabled=false;x.textContent='Mở'}})}
+    catch(e){td.textContent=e.message}})}
+  catch(e){L.textContent=e.message}}
+ async function loadUsers(){const N=$('dvN');if(!N)return;N.textContent='Đang tải…';
+  try{const j=await gas('nd');const VT={chu:'Chủ kho',nd:'Người dùng',cho:'Chờ duyệt',khoa:'Bị khóa'};
+   N.innerHTML=`<p class="note">Thư mục kho trên Drive: ${/^https:\/\//.test(j.url||'')?`<a href="${esc(j.url)}" target="_blank" rel="noopener">mở thư mục</a>`:''}</p><label class="note"><input type="checkbox" id="dvDT" ${j.duyetTruoc?'checked':''}> Người đăng ký mới phải chờ chủ duyệt mới lưu được</label>
+   <table class="tbl"><thead><tr><th>Tài khoản</th><th>Tên</th><th>Vai trò</th><th>Lần cuối</th><th></th></tr></thead><tbody>${j.ds.map(u=>`<tr><td>${esc(u.id)}</td><td>${esc(u.ten)}</td><td>${esc(VT[u.vt]||u.vt)}</td><td>${esc(String(u.cuoi||'').slice(0,10).split('-').reverse().join('/'))}</td><td>${u.vt==='chu'?'':`${u.vt!=='nd'?`<button class="btn" data-vt="nd" data-u="${esc(u.id)}">Cho lưu</button>`:''}${u.vt!=='khoa'?`<button class="btn" data-vt="khoa" data-u="${esc(u.id)}">Khóa</button>`:''}<button class="btn" data-vt="xoa" data-u="${esc(u.id)}">Xóa tài khoản kho</button>`}</td></tr>`).join('')}</tbody></table><p class="note">Xóa tài khoản kho không xóa dự án đã lưu; người đó kết nối lại sẽ được tạo tài khoản kho mới.</p>`;
+   $('dvDT').onchange=async e=>{try{await gas('duyettruoc',{bat:e.target.checked});toast('Đã cập nhật')}catch(x){toast(x.message)}};
+   N.querySelectorAll('[data-vt]').forEach(b=>b.onclick=async()=>{if(b.dataset.vt==='xoa'&&b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Bấm lần nữa để xóa';return}
+    try{await gas('vt',{of:b.dataset.u,vt:b.dataset.vt});loadUsers()}catch(x){toast(x.message)}})}
+  catch(e){N.textContent=e.message}}
+ if(DRV.ok){loadList(scope);if(own&&gasM&&DRV.vt==='chu')loadUsers()}else if(focus==='open'||(gasM&&drvUrl()&&drvKey())||(!gasM&&own))connect()}
 
 /* khởi động. Bật đăng nhập và phân quyền theo yêu cầu của Anh (16/12/2026); đổi REQUIRE_LOGIN=false để tắt */
 const REQUIRE_LOGIN=true;
