@@ -191,6 +191,7 @@ button{cursor:pointer}
 /* đăng nhập */
 #login{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 30% 20%,#1688d822,transparent 55%),linear-gradient(160deg,#06213daa,#0b3c6b77 60%,#06213dcc);backdrop-filter:blur(2px)}
 #login.off{display:none}
+#lcontact{margin-top:14px;padding:10px 12px;border-radius:10px;background:#ff8a00;color:#fff;font-weight:600;text-align:center;line-height:1.45}#lcontact a{color:#fff;text-decoration:underline}#lcontact b{font-size:1.15em;letter-spacing:.02em}
 #lcard{width:min(400px,100%);background:linear-gradient(180deg,#0f2f4ef2,#0a2038f2);color:#eef2f5;border:1px solid #ffffff1f;border-radius:14px;padding:26px 24px;box-shadow:0 30px 60px #000a,inset 0 1px 0 #ffffff22;transform:perspective(900px) rotateX(2deg)}
 #lcard h1{font:700 26px/1.1 'Inter Tight',sans-serif;margin:10px 0 2px;display:flex;align-items:center;gap:10px}
 #lcard h1 i{width:34px;height:34px;display:block;background:linear-gradient(135deg,#5cc4ff,#0b5fa5);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
@@ -303,6 +304,7 @@ body.ro #ptype,body.ro #cmd{opacity:.6}body.ro #micTop,body.ro #aiTop,body.ro #t
  <button class="go" id="lgo">Đăng nhập</button>
  <div id="lerr" role="alert"></div>
  <div class="small" id="lnote">Đang kiểm tra kho tài khoản…</div>
+ <div id="lcontact">Liên hệ xem và dùng thử:<br><a href="tel:0984518224">Điện thoại</a> / <a href="https://zalo.me/0984518224" target="_blank" rel="noopener">Zalo</a> <b>0984 518 224</b></div>
 </form></div>
 <input type="file" id="fileIn" hidden accept=".csv,.xlsx,.xls,.txt,.tsv,.dxf,.pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.json">
 <input type="file" id="dmIn" accept=".xlsx,.xls,.csv" hidden><input type="file" id="jsonIn" hidden accept=".json">
@@ -6296,7 +6298,7 @@ function loginMode(m){const own=ACC.mode==='db'?(AMOWNER&&!hasOwner()):(!hasOwne
  const nw=LM!=='in';$('lnameW').hidden=!nw;$('lnew2').hidden=!nw;$('lkeyW').hidden=!(LM==='own'&&ACC.mode!=='db');
  $('lgo').textContent=LM==='in'?'Đăng nhập':LM==='reg'?'Đăng ký (chỉ xem, chờ duyệt)':'Tạo tài khoản chủ và vào phần mềm';
  $('lpass').autocomplete=nw?'new-password':'current-password';$('lerr').textContent='';
- $('lhint').textContent=LM==='reg'?'Tài khoản mới chỉ được xem. Chủ phần mềm duyệt xong mới được dùng các thanh công cụ.':LM==='own'?(ACC.mode==='db'?'Anh đang mở bằng tài khoản claude.ai sở hữu phần mềm, nên chỉ Anh tạo được tài khoản chủ.':'Nhập mã chủ (43 ký tự) để nhận quyền chủ trên trình duyệt này.'):'';
+ $('lhint').textContent=LM==='reg'?'Tài khoản mới chỉ được xem. Chủ phần mềm duyệt xong mới được dùng các thanh công cụ. Liên hệ Điện thoại/Zalo 0984 518 224 để được duyệt dùng thử.':LM==='own'?(ACC.mode==='db'?'Anh đang mở bằng tài khoản claude.ai sở hữu phần mềm, nên chỉ Anh tạo được tài khoản chủ.':'Nhập mã chủ (43 ký tự) để nhận quyền chủ trên trình duyệt này.'):'';
  $('lnote').textContent=ACC.mode==='db'?'Tài khoản dùng chung cho những người được chia sẻ phần mềm trên claude.ai.'+(hasOwner()?'':' Chủ phần mềm chưa tạo tài khoản chủ.'):'Bản chạy trên trình duyệt: tài khoản lưu trên máy này. Muốn thao tác cần chủ phần mềm duyệt hoặc cấp mã duyệt.'+(PUB()?'':' (Bản này chưa cài khóa chủ.)');}
 $('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(b){e.preventDefault();loginMode(b.dataset.lm);$(LM==='in'?'luser':'lname').focus()}});
 $('lcard').addEventListener('submit',async e=>{e.preventDefault();const u=$('luser').value.trim(),p=$('lpass').value,err=$('lerr');err.textContent='';
