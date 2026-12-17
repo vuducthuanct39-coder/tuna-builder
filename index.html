@@ -3111,7 +3111,7 @@ function tplInfo(){if(TPLINFO)return TPLINFO;const keep=JSON.stringify(S),kl=cur
  for(const T of TPLS){try{genHouse(T);const fa=T.ind?S.els.filter(e=>e.t==='slab'&&!e.ton).reduce((a,e)=>a+polyArea(e.pts),0):S.levels.filter(l=>!isMongLv(l)&&!/mai/.test(norm(l.name))).length*T.W*T.D;const E=estimate();TPLINFO[T.id]={fa,len:(()=>{const rd=S.els.find(e=>e.t==='ke')||S.els.find(e=>e.t==='road');return rd?roadPath(rd).L:0})(),tot:E.TOT,els:S.els.length,days:(()=>{const st=S.sched.start;return diffD(st,projEnd())})()}}catch(e){TPLINFO[T.id]={err:String(e.message||e)}}}
  S=JSON.parse(keep);curLv=kl;return TPLINFO}
 function showTplLib(){modal('Thư viện mẫu công trình',`<p>Chọn một mẫu, phần mềm dựng sẵn mô hình 2D, 3D gồm kết cấu, móng, cầu thang, thang máy, hệ thống ME, sân vườn, hạ tầng; bóc khối lượng, lập dự toán và tiến độ. Sau đó anh sửa kích thước, thêm bớt theo thực tế.</p><div id="tplGrid" class="tplg"><p>Đang tính chỉ tiêu các mẫu…</p></div><p class="note">Dự toán là ước tính theo đơn giá mẫu trong phần mềm, chỉ để so sánh sơ bộ giữa các phương án.</p>`,true);
- setTimeout(()=>{const I=tplInfo();$('tplGrid').innerHTML=TPLS.map((T,ix)=>{const i=I[T.id]||{};const cat=x=>x.ke?(x.cg?'cang':'ke'):x.sn?'ht':x.road?x.cat:x.ind?'cn':'dd',CN={dd:'Nhà dân dụng',cn:'Nhà công nghiệp',gt:'Công trình giao thông',ht:'Hạ tầng kỹ thuật',ke:'Kè sông, đê biển, tường chắn, kè hồ, kênh mương',cang:'Cảng · Đường thủy: bến cảng, đê chắn sóng, luồng tàu, âu tàu, ụ khô, triền đà'},hd=ix===0||cat(T)!==cat(TPLS[ix-1])?'<h4 class="tplh">'+CN[cat(T)]+'</h4>':'';return hd+`<div class="tplc"><div class="tplsvg">${tplSvg(T)}</div><b>${T.name}</b><div class="tpld">${T.desc}</div>${T.ke?`<div class="tpld">Dài ${fmt(i.len||0,0)} m · ${esc(KE_LOAI[T.loai]||"")}</div>`:T.sn?`<div class="tpld">Khu đất ${fmt(T.W,0)} × ${fmt(T.D,0)} m · lưới san nền ${T.a} m</div>`:T.road?`<div class="tpld">Dài ${fmt(i.len||0,0)} m · mặt đường ${fmt(T.B,1)} m${T.vh?" · vỉa hè 2 × "+T.vh+" m":""}</div>`:`<div class="tpld">${T.ind?(T.office?'Xưởng cao '+T.h+' m, văn phòng 2 tầng':'1 tầng, cao '+T.h+' m'):T.n+' tầng'} · sàn ${fmt(i.fa||0,0)} m² · khu đất ${fmt((T.W+2*T.site.s)*(T.D+T.site.f+T.site.b),0)} m²</div>`}<div class="tpld">Dự toán sơ bộ: <b>${i.tot?fmt(i.tot/1e9,2)+' tỷ đồng':'–'}</b> · ${i.days?i.days+' ngày':''}</div><button class="btn pri" data-tpl="${T.id}">Dùng mẫu này</button></div>`}).join('');
+ setTimeout(()=>{const I=tplInfo();$('tplGrid').innerHTML=TPLS.map((T,ix)=>{const i=I[T.id]||{};const cat=x=>x.ke?(x.cg?'cang':'ke'):x.sn?'ht':x.road?x.cat:x.ind?'cn':'dd',CN={dd:'Nhà dân dụng',cn:'Nhà công nghiệp',gt:'Công trình giao thông',ht:'Hạ tầng kỹ thuật',ke:'Kè sông, đê biển, tường chắn, kè hồ, kênh mương',cang:'Cảng · Đường thủy: bến cảng, đê chắn sóng, luồng tàu, âu tàu, ụ khô, triền đà'},hd=ix===0||cat(T)!==cat(TPLS[ix-1])?'<h4 class="tplh">'+CN[cat(T)]+'</h4>':'';return hd+`<div class="tplc"><div class="tplsvg">${tplSvg(T)}</div><b>${T.name}</b><div class="tpld">${T.desc}</div>${T.ke?`<div class="tpld">Dài ${fmt(i.len||0,0)} m · ${esc(KE_LOAI[T.loai]||"")}</div>`:T.sn?`<div class="tpld">Khu đất ${fmt(T.W,0)} × ${fmt(T.D,0)} m · ${T.cv?'hồ có kè dài '+fmt(i.len||0,0)+' m':'lưới san nền '+T.a+' m'}</div>`:T.road?`<div class="tpld">Dài ${fmt(i.len||0,0)} m · mặt đường ${fmt(T.B,1)} m${T.vh?" · vỉa hè 2 × "+T.vh+" m":""}</div>`:`<div class="tpld">${T.ind?(T.office?'Xưởng cao '+T.h+' m, văn phòng 2 tầng':'1 tầng, cao '+T.h+' m'):T.n+' tầng'} · sàn ${fmt(i.fa||0,0)} m² · khu đất ${fmt((T.W+2*T.site.s)*(T.D+T.site.f+T.site.b),0)} m²</div>`}<div class="tpld">Dự toán sơ bộ: <b>${i.tot?fmt(i.tot/1e9,2)+' tỷ đồng':'–'}</b> · ${i.days?i.days+' ngày':''}</div><button class="btn pri" data-tpl="${T.id}">Dùng mẫu này</button></div>`}).join('');
   $('tplGrid').querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>useTpl(b.dataset.tpl))},30)}
 function useTpl(id){const T=TPLS.find(x=>x.id===id);if(!T)return;closeModal();mut(()=>genHouse(T),'Đã dựng mẫu: '+T.name);dirty3=true;if(R)R.fitted=false;fitPlan();build3D&&build3D();if(R)fit3D();renderBottom&&renderBottom()}
 
@@ -7172,6 +7172,7 @@ const KE_TP={2:'Tetrapod 2 T',3:'Tetrapod 3 T',5:'Tetrapod 5 T',8:'Tetrapod 8 T'
 function keDef(l){return({song:{kt:'mai',kh:'coc',m:2,m0:1,bd:5,cb:2,tb:0.12,loc:0.1,Lc:8,ltd:6,lc:1,den:1,cay:1},
  bien:{kt:'tsc',kh:'buy',m:3,m2:2,bd:5,cb:5,hw:1,tp:3,te:1,tb:0.3,loc:0.2},
  nui:{kt:'bg',Hw:4,mt:1,mn:1.6,bc:1,bv:'luoi',rd:7},ho:{kt:'bg',bd:4,lc:1,den:1,cay:1,m:1.5,kh:'bt',tb:0.3,loc:0.1},kenh:{kt:'thang',b:2,m:1.5,tb:0.1,bd:3}})[l]||CG_DEF[l]||{}}
+const keLoopPts=e=>{const p=roadPath(e),n=Math.max(12,Math.ceil(p.L/2)),o=[];for(let i=0;i<n;i++)o.push(p.at(p.L*i/n).p.slice(0,2));return o};
 const keN=(e,k,d)=>{const v=e[k];return v===''||v==null||isNaN(+v)?d:+v};
 const keL=e=>KE_LOAI[e.loai]?e.loai:'song';
 const keKT=e=>{const t=KE_KT[keL(e)];return t[e.kt]?e.kt:Object.keys(t)[0]};
@@ -7296,7 +7297,7 @@ function kePrims(e,P,L){const p=roadPath(e),sg=keSide(e),Ls=p.L,step=Math.max(2,
  const np=C[0].c.px.length;for(let j=0;j<np;j++){let pv=null;for(const o of C){const q=W(o.a,o.c.px[j].x);if(pv)L('KE',pv,q,e.id,o.c.px[j].st==='thick'?undefined:o.c.px[j].st);pv=q}}
  for(const o of C){const r=Math.round(o.s);if(r%5)continue;for(const[xa,xb]of o.c.tk){const a=W(o.a,xa),b=W(o.a,xa+(xb-xa)*(r%10===0?1:0.5));L('SAN_NEN',a,b,e.id,'thin')}}
  const w=C.map(o=>o.c.water);if(w.every(Boolean)&&!keLoop(e)){const A=C.map(o=>W(o.a,o.c.water.x0)),B=C.map(o=>W(o.a,Math.min(o.c.water.x1,o.c.water.x0+25)));P.polys.push({ly:'HT_NUOC',pts:[...A,...B.reverse()],id:e.id,k:'site_ho'})}
- if(keLoop(e)&&e.zw!=null)P.polys.push({ly:'HT_NUOC',pts:e.pts.slice(0,-1),id:e.id,k:'site_ho'});
+ if(keLoop(e)&&e.zw!=null)P.polys.push({ly:'HT_NUOC',pts:keLoopPts(e),id:e.id,k:'site_ho'});
  for(let s=0;s<=Ls+0.01;s+=100){const a=p.at(s),x=C[0].c.ext[0]-3,c=W(a,x);P.texts.push({ly:'KICH_THUOC',p:c,s:s%1000===0?kmName(s):'H'+Math.round(s%1000/100),h:1.6,rot:Math.atan2(a.d[1],a.d[0])*180/Math.PI,id:e.id})}
  const a0=p.at(Ls*0.03),c0=W(a0,C[0].c.ext[0]-8);P.texts.push({ly:'CHU',p:c0,s:(e.name||KE_LOAI[keL(e)]).toUpperCase(),h:2.4,rot:0,id:e.id})}
 const keLoop=e=>{const P=e.pts;return P.length>3&&Math.hypot(P[0][0]-P.at(-1)[0],P[0][1]-P.at(-1)[1])<0.5};
@@ -7336,7 +7337,7 @@ function ke3D(e){keMats();if(CG_ISP(keL(e)))cgMats();const T=R.T,p=roadPath(e),L
  const zn=keZn(e);if(C.every(o=>o.c.water)&&!keLoop(e))loft('water',c=>{const z=Math.max(c.zt+0.05,Math.min(c.water.z,zn??c.water.z)),x0=c.S?(keAtZ(c.S,z)??c.water.x0):c.water.x0;return[[x0,z],[c.water.x1,z]]},false);
  if(C.every(o=>o.c.water2))loft('water',c=>[[c.water2.x0,c.water2.z],[c.water2.x1,c.water2.z]],false);
  for(const[k0,b]of Object.entries(B)){const k=k0==='terr'?'ke_co':k0;keMesh(b.p,b.u,R.mats[k]?k:'ke_bt',e.id,!/ke_co|water|ke_bed|asph/.test(k0)||k0==='ke_co'&&false)}
- if(keLoop(e)){const sh=new T.Shape(e.pts.slice(0,-1).map(q=>new T.Vector2(q[0],q[1])));for(const[z,k]of[[keZn(e)??(+e.zw||0),'water'],[Math.min(...C.map(o=>o.c.zt))-0.05,'ke_bed']]){if(k==='water'&&(e.zw==null||e.zw===''))continue;const g=new T.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.translate(0,z,0);const m=new T.Mesh(g,R.mats[k]);m.receiveShadow=true;m.userData={id:e.id,key:k};R.group.add(m)}}
+ if(keLoop(e)){const sh=new T.Shape(keLoopPts(e).map(q=>new T.Vector2(q[0],q[1])));for(const[z,k]of[[keZn(e)??(+e.zw||0),'water'],[Math.min(...C.map(o=>o.c.zt))-0.05,'ke_bed']]){if(k==='water'&&(e.zw==null||e.zw===''))continue;const g=new T.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.translate(0,z,0);const m=new T.Mesh(g,R.mats[k]);m.receiveShadow=true;m.userData={id:e.id,key:k};R.group.add(m)}}
  /* khối Tetrapod */
  const tps=[];for(let i=0;i<C.length;i++){const o=C[i],tp=o.c.tp;if(!tp||!tp.length)continue;const a=1.3*Math.cbrt(keTpV(e.tp));for(let s=o.s;s<(C[i+1]?.s??Ls+0.01);s+=a){const aa=p.at(s);for(const[x,z]of tp)tps.push(W(aa,x+(Math.random()-0.5)*0.2,z))}}
  if(tps.length){const g=keTetraGeo(keTpV(e.tp)),n=Math.min(tps.length,6000),im=new T.InstancedMesh(g,R.mats.ke_tetra,n),M4=new T.Matrix4(),q=new T.Quaternion(),eu=new T.Euler();for(let i=0;i<n;i++){eu.set(Math.random()*6.3,Math.random()*6.3,Math.random()*6.3);q.setFromEuler(eu);M4.compose(new T.Vector3(...tps[i]),q,new T.Vector3(1,1,1));im.setMatrixAt(i,M4)}im.castShadow=im.receiveShadow=true;im.userData={id:e.id,key:'ke_tetra'};R.group.add(im)}
@@ -7737,6 +7738,207 @@ const TPL_CG=[
  {id:'cg_trien',ke:true,cg:true,cat:'nn',loai:'au',name:'Triền đà hạ thủy tàu 5.000 T',rname:'Triền đà',desc:'Triền dọc dài 190 m, độ dốc 1:18, rộng 24 m, 4 dầm đường trượt BTCT trên cọc, ray QU100, tàu trên đế kê, nhà tời đầu triền; phần dưới nước tới −5,0 m',pts:[[0,0],[190,0]],R:2000,p:{kt:'trien',zw:1.2,b:24,nb:4,Lc:18,tau:1},gfn:s=>5.4-s/18,
   more:[{loai:'luong',name:'Sông trước triền',pts:[[200,-200],[200,200]],p:{zd:-6,b:90,m:4,dp:0.3,zw:1.2,tau:0},gfn:s=>-4.5}]}];
 TPLS.push(...TPL_CG);
+/* ========== CÔNG VIÊN CÂY XANH (17/12/2026): hồ có kè, lối dạo, quảng trường, đài phun nước, sân chơi, sân thể thao, chòi nghỉ, WC, đèn, ghế, cụm cây ========== */
+Object.assign(SK,{cumcay:['Cụm cây xanh','p','CANH_QUAN',{tr:[]}],choi:['Chòi nghỉ lục giác','p','CANH_QUAN',{rot:0}],wc:['Nhà vệ sinh công cộng 6 × 4 m','p','CANH_QUAN',{rot:0}],
+ ghe:['Ghế đá công viên','p','CANH_QUAN',{ds:[]}],dencv:['Đèn cột công viên cao 3,5 m','p','HT_DIEN',{ds:[]}],phun:['Đài phun nước','p','CANH_QUAN',{r:4}],
+ sanchoi:['Sân chơi trẻ em','a','CANH_QUAN',{}],santt:['Sân thể thao đa năng','a','CANH_QUAN',{}]});
+Object.assign(SFILL,{sanchoi:'#e8743b55',santt:'#3f7fbf55',phun:'#3aa0e099',choi:'#a0522d44',wc:'#99999955'});
+Object.assign(PFILL,{site_sanchoi:[246,214,196],site_santt:[200,220,240],site_phun:[190,222,245],site_choi:[230,214,200],site_wc:[225,225,225],site_ghe:[200,190,180],site_den:[255,214,90]});
+{const CW=[['cv_chong','CX.*****','Chống cây mới trồng bằng cọc gỗ 3 chân, dây buộc, bảo dưỡng ban đầu','cây',[45000,15000,0]],
+ ['cv_choi','TT','Chòi nghỉ lục giác khung BTCT giả gỗ, mái ngói, nền đá, ghế ngồi (kể cả móng)','cái',[68000000,19000000,1500000]],
+ ['cv_wc','TT','Nhà vệ sinh công cộng 1 tầng: kết cấu BTCT, xây trát, hoàn thiện, thiết bị, bể tự hoại (theo m² sàn)','m²',[6200000,2300000,150000]],
+ ['cv_ghe','TT','Ghế đá công viên đúc sẵn dài 1,6 m, tựa gỗ, lắp đặt','cái',[2800000,250000,0]],
+ ['cv_den','BA.*****','Cột đèn sân vườn công viên cao 3,5 m, đèn LED 40 W, móng, tiếp địa, đấu nối','cột',[6800000,950000,250000]],
+ ['cv_phun','TT','Đài phun nước: bể BTCT ốp đá, bơm tuần hoàn, vòi phun, đèn LED dưới nước (trọn bộ)','bộ',[260000000,55000000,8000000]],
+ ['cv_caosu','AK.*****','Thảm cao su EPDM an toàn dày 25 mm sân chơi trẻ em','m²',[520000,85000,5000]],
+ ['cv_tbchoi','TT','Thiết bị sân chơi trẻ em: cầu trượt liên hoàn, xích đu, bập bênh, thú nhún (cung cấp, lắp đặt)','bộ',[185000000,12000000,0]],
+ ['cv_acry','AK.*****','Sơn sân thể thao acrylic 5 lớp, kẻ vạch sân','m²',[210000,45000,5000]],
+ ['cv_tbtt','TT','Trụ bóng rổ, cột lưới bóng chuyền, cầu lông (cung cấp, lắp đặt)','bộ',[38000000,4500000,0]]];
+ for(const w of CW){WORKS.push(w);ALLW.push(w);WK[w[0]]=w}}
+STDLIB.push(['Công viên, cây xanh',[['TCVN 9257:2012','Quy hoạch cây xanh sử dụng công cộng trong các đô thị – Tiêu chuẩn thiết kế','Bảng B.2: công viên văn hóa nghỉ ngơi – cây xanh, mặt nước 65–75 %; đường 10–15 %; sân bãi 8–12 %; công trình 5–7 % (MĐSD < 50 người/ha)'],
+ ['QCVN 01:2021/BXD','Quy hoạch xây dựng','Chỉ tiêu đất cây xanh sử dụng công cộng trong đơn vị ở, đô thị'],
+ ['Dự thảo QCVN Công viên, cây xanh','Bộ Xây dựng lấy ý kiến 7/2026 (Cục Kết cấu hạ tầng xây dựng)','Chưa ban hành, chỉ tham khảo: chiếu sáng, camera, nhà vệ sinh, biển chỉ dẫn song ngữ, cỡ cây bóng mát trồng mới'],
+ ['TCVN 4447:2012','Công tác đất – Thi công và nghiệm thu','Đất màu, hố trồng cây']]]);
+const CV_LOAI={bui:'Cụm cây bụi, hoa'};
+function cvTreeCnt(e){const c={};for(const t of e.tr||[]){const l=t[2]||'tron';c[l]=(c[l]||0)+1}return c}
+function cvTreeName(l){return(CV_LOAI[l]||TREE_LOAI[l]||l).replace(/ \(.*$/,'')}
+/* khối lượng */
+{const _t=siteTake;siteTake=function(e,A){const k=e.k,n=v=>fmt(v,2);
+ if(k==='cumcay'){const c=cvTreeCnt(e),nb=c.bui||0,N=(e.tr||[]).length-nb;
+  if(N){const ds=Object.entries(c).filter(([l])=>l!=='bui').map(([l,v])=>v+' '+cvTreeName(l).toLowerCase()).join(', ');A('h_cay',N,`${N} cây: ${ds}`);A('h_dat',N,`Hố trồng 1 × 1 × 1 m × ${N} hố`);A('cv_chong',N,`${N} cây`)}
+  if(nb){A('h_caybui',nb*2.5,`${nb} cụm × 2,5 m²`);A('h_dat',nb*2.5*0.4,`${nb} × 2,5 m² × 0,4 m`)}return}
+ if(k==='co'&&+e.tru>0){const Ar=polyArea(e.pts),a=Math.max(0,Ar-e.tru);A('h_co',a,`${n(Ar)} − ${n(e.tru)} (trừ lối dạo, sân, bồn hoa)`);A('h_dat',a*0.1,`Đất màu dày 0,1 m: ${n(a)} × 0,1`);return}
+ if(k==='choi'){A('cv_choi',1,'1 chòi');return}
+ if(k==='wc'){A('cv_wc',24,'6 × 4 m');A('h_hoga',2,'2 hố ga thoát nước');return}
+ if(k==='ghe'){const N=(e.ds||[]).length;A('cv_ghe',N,`${N} ghế`);return}
+ if(k==='dencv'){const N=(e.ds||[]).length;A('cv_den',N,`${N} cột`);A('h_cap',N*22,`Cáp ngầm bình quân 22 m/cột × ${N}`);return}
+ if(k==='phun'){const r=+e.r||4;A('cv_phun',1,`Đài phun D = ${n(2*r)} m`);A('h_dao',Math.PI*r*r*0.8,`π × ${n(r)}² × 0,8`);return}
+ if(k==='sanchoi'){const Ar=polyArea(e.pts);A('h_cpdd',Ar*0.15,`${n(Ar)} × 0,15 m`);A('h_bt_lot',Ar*0.1,`${n(Ar)} × 0,1 m`);A('cv_caosu',Ar,`${n(Ar)} m²`);A('cv_tbchoi',1,'1 bộ');return}
+ if(k==='santt'){const Ar=polyArea(e.pts),P=perim(e.pts);A('h_cpdd',Ar*0.2,`${n(Ar)} × 0,2 m`);A('h_bt_duong',Ar*0.12,`${n(Ar)} × 0,12 m`);A('h_vk_duong',P*0.12,`${n(P)} × 0,12`);A('cv_acry',Ar,`${n(Ar)} m²`);A('cv_tbtt',1,'1 bộ');return}
+ return _t(e,A)}}
+{const _n=siteName;siteName=function(e){const K=SK[e.k];if(e.k==='cumcay'){const c=cvTreeCnt(e),nb=c.bui||0,N=(e.tr||[]).length-nb;return(e.name||K[0])+` (${N} cây`+(nb?`, ${nb} cụm bụi`:'')+')'}
+ if(e.k==='ghe'||e.k==='dencv')return K[0]+` (${(e.ds||[]).length})`;if(e.k==='phun')return K[0]+' D = '+fmt(2*(+e.r||4))+' m';return _n(e)}}
+{const _f=siteFields;siteFields=function(e){const F=_f(e);if(e.k==='choi'||e.k==='wc')F.push(['rot','Xoay (độ)']);if(e.k==='phun')F.push(['r','Bán kính bể (m)']);return F}}
+const cvMem=e=>e.k==='cumcay'?(e.tr||[]).map(t=>[e.x+t[0],e.y+t[1],t[2]==='bui'?0.9:1.6]):(e.k==='ghe'||e.k==='dencv')?(e.ds||[]).map(t=>[e.x+t[0],e.y+t[1],0.5]):null;
+{const _h=siteHit;siteHit=function(els,w,tol){for(const e of els.filter(e=>e.t==='site'&&cvMem(e)))for(const q of cvMem(e))if(Math.hypot(w[0]-q[0],w[1]-q[1])<q[2]+tol)return e.id;
+ for(const e of els.filter(e=>e.t==='site'&&(e.k==='choi'||e.k==='wc'||e.k==='phun'))){const r=e.k==='choi'?2.6:e.k==='wc'?3:(+e.r||4);if(Math.hypot(w[0]-e.x,w[1]-e.y)<r+tol)return e.id}return _h(els,w,tol)}}
+/* ký hiệu 2D */
+{const _p=sitePrims;sitePrims=function(e,P,L){const k=e.k,K=SK[k];if(K&&e.yard&&e.pts){const ly=K[2],c=e.pts.reduce((a,p)=>[a[0]+p[0]/e.pts.length,a[1]+p[1]/e.pts.length],[0,0]);P.polys.push({ly,pts:e.pts,id:e.id,k:'site_'+k});e.pts.forEach((p,i)=>L(ly,p,e.pts[(i+1)%e.pts.length],e.id));P.texts.push({ly,p:c,s:e.name||K[0],h:0.6,rot:0,id:e.id});
+  if(k==='duong'){const b=cvBox(e.pts);for(let x=b.x0+2.5;x<b.x1-0.5;x+=2.5){L(ly,[x,b.y0],[x,b.y0+5],e.id,'thin');L(ly,[x,b.y1-5],[x,b.y1],e.id,'thin')}}return}
+ if(!K||!['cumcay','choi','wc','ghe','dencv','phun','sanchoi','santt'].includes(k))return _p(e,P,L);
+ const ly=K[2],id=e.id,T=(s,p,h=0.3,rot=0)=>P.texts.push({ly,p,s,h,rot,id}),circ=(cx,cy,r,nn=16)=>Array.from({length:nn},(_,i)=>[cx+r*Math.cos(i/nn*2*Math.PI),cy+r*Math.sin(i/nn*2*Math.PI)]),ring=(q,st)=>q.forEach((p,i)=>L(ly,p,q[(i+1)%q.length],id,st)),
+  rot=(pts,a,cx,cy)=>pts.map(([x,y])=>[cx+x*Math.cos(a)-y*Math.sin(a),cy+x*Math.sin(a)+y*Math.cos(a)]),rect=(w,d,a,cx,cy)=>rot([[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]],a,cx,cy);
+ if(k==='cumcay'){for(const t of e.tr||[]){const x=e.x+t[0],y=e.y+t[1];if(t[2]==='bui'){const q=circ(x,y,0.9,10);P.polys.push({ly,pts:q,id,k:'site_bonhoa'});ring(q,'thin')}
+   else{const r=(t[2]==='sao'||t[2]==='ngoclan'?2.2:t[2]==='cau'||t[2]==='dua'?1.4:t[2]==='philao'?1.3:1.8)*(t[3]||1),q=circ(x,y,r,14);P.polys.push({ly,pts:q,id,k:'site_cay'});ring(q,'thin');L(ly,[x-0.3,y],[x+0.3,y],id);L(ly,[x,y-0.3],[x,y+0.3],id)}}return}
+ if(k==='ghe'){for(const t of e.ds||[]){const q=rect(1.6,0.5,(t[2]||0)*Math.PI/180,e.x+t[0],e.y+t[1]);P.polys.push({ly,pts:q,id,k:'site_ghe'});ring(q)}return}
+ if(k==='dencv'){for(const t of e.ds||[]){const x=e.x+t[0],y=e.y+t[1],q=circ(x,y,0.3,8);P.polys.push({ly,pts:q,id,k:'site_den'});ring(q,'thin');L(ly,[x-0.45,y],[x+0.45,y],id,'thin');L(ly,[x,y-0.45],[x,y+0.45],id,'thin')}return}
+ if(k==='choi'){const a=(+e.rot||0)*Math.PI/180,q=circ(e.x,e.y,2.9,6).map(p=>rot([[p[0]-e.x,p[1]-e.y]],a,e.x,e.y)[0]);P.polys.push({ly,pts:q,id,k:'site_choi'});ring(q);q.forEach(p=>L(ly,p,[e.x,e.y],id,'thin'));T('Chòi nghỉ',[e.x,e.y-3.6],0.45);return}
+ if(k==='wc'){const q=rect(6,4,(+e.rot||0)*Math.PI/180,e.x,e.y);P.polys.push({ly,pts:q,id,k:'site_wc'});ring(q);L(ly,q[0],q[2],id,'thin');L(ly,q[1],q[3],id,'thin');T('WC',[e.x,e.y],0.6);return}
+ if(k==='phun'){const r=+e.r||4,q=circ(e.x,e.y,r,32);P.polys.push({ly,pts:q,id,k:'site_phun'});ring(q);ring(circ(e.x,e.y,r-0.3,32),'thin');ring(circ(e.x,e.y,1.6,16));T('Đài phun nước',[e.x,e.y-r-0.8],0.45);return}
+ const pts=e.pts,c=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);P.polys.push({ly,pts,id,k:'site_'+k});ring(pts);
+ if(k==='santt'){const b=cvBox(pts),lng=b.w>=b.d,W=lng?b.w:b.d,D=lng?b.d:b.w,m=1.5,cw=W-2*m,cd=D-2*m,R=(x0,y0,x1,y1)=>lng?[[b.x0+x0,b.y0+y0],[b.x0+x1,b.y0+y0],[b.x0+x1,b.y0+y1],[b.x0+x0,b.y0+y1]]:[[b.x0+y0,b.y0+x0],[b.x0+y1,b.y0+x0],[b.x0+y1,b.y0+x1],[b.x0+y0,b.y0+x1]];
+  ring(R(m,m,m+cw,m+cd),'thin');const mid=R(W/2,m,W/2,m+cd);L(ly,mid[0],mid[2],id,'thin');ring(circ((mid[0][0]+mid[2][0])/2,(mid[0][1]+mid[2][1])/2,1.8,20),'thin');T('Sân thể thao đa năng',[c[0],c[1]+(lng?D*0.32:0)],0.5)}
+ else T('Sân chơi trẻ em',c,0.5)}}
+function cvBox(pts){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);return{x0,y0,x1:Math.max(...xs),y1:Math.max(...ys),w:Math.max(...xs)-x0,d:Math.max(...ys)-y0}}
+/* 3D */
+function cvMats(){if(R.mats.cv_wood)return;const T=R.T,M=(k,c,o={})=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.7,side:T.DoubleSide},o));m.color.convertSRGBToLinear();R.mats[k]=m};
+ M('cv_wood',0x8a5a35,{roughness:0.8});M('cv_roof',0x9c3b28,{roughness:0.75});M('cv_stone',0xcfc8b8,{roughness:0.9});M('cv_wallw',0xf1ece2,{roughness:0.85});M('cv_rubber',0xd8643a,{roughness:0.95});M('cv_rubber2',0x2f78b8,{roughness:0.95});
+ M('cv_court',0x2f7d5c,{roughness:0.8});M('cv_courtB',0x3a6fb0,{roughness:0.8});M('cv_line',0xffffff,{roughness:0.6});M('cv_metal',0x4a5058,{metalness:0.55,roughness:0.4});M('cv_yellow',0xf2c12e,{roughness:0.5});M('cv_red',0xd23b2b,{roughness:0.5});
+ M('cv_dark',0x30343a,{roughness:0.6});M('cv_jet',0xeaf6ff,{roughness:0.1,transparent:true,opacity:0.55,depthWrite:false});M('cv_water',0x4f9fd0,{roughness:0.08,metalness:0.1,transparent:true,opacity:0.88})}
+{const _s=site3D;site3D=function(e,z0){const k=e.k;if(e.yard&&k==='duong'&&e.pts){_s(e,z0);cvMats();const b=cvBox(e.pts),B=vegBatch(),yy=z0-0.19+0.05+0.004;for(let x=b.x0+2.5;x<b.x1-0.5;x+=2.5)for(const y of[b.y0+2.5,b.y1-2.5]){const g=new R.T.BoxGeometry(0.1,0.01,5);g.translate(x,yy,-y);vegPush(B,'cv_line',g)}vegFlush(B,e.id);return}if(!['cumcay','choi','wc','ghe','dencv','phun','sanchoi','santt'].includes(k))return _s(e,z0);cvMats();
+ const T=R.T,id=e.id,B=vegBatch(),y0=z0-0.17,G=(g,key,x,y,z,ry=0,rx=0,rz=0)=>{g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(1,1,1)));vegPush(B,key,g)},
+  bx=(w,h,d,key,x,y,z,ry=0,rx=0,rz=0)=>G(new T.BoxGeometry(w,h,d),key,x,y,z,ry,rx,rz),cy=(r0,r1,h,key,x,y,z,n=10,rx=0,rz=0,ry=0)=>G(new T.CylinderGeometry(r1,r0,h,n),key,x,y,z,ry,rx,rz),
+  W=(cx,cy_,a,dx,dy)=>[cx+dx*Math.cos(a)-dy*Math.sin(a),cy_+dx*Math.sin(a)+dy*Math.cos(a)],rnd0=(s,i)=>{const x=Math.sin((s+i*7.31)*12.9898+id*78.233)*43758.5453;return x-Math.floor(x)};
+ const plate=(pts,yb,th,key)=>{const g=new T.ExtrudeGeometry(new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),{depth:th,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,z0+yb,0);vegPush(B,key,g)};
+ if(k==='cumcay'){let i=0;for(const t of e.tr||[]){i++;const rnd=v=>rnd0(v,i),x=e.x+t[0],z=-(e.y+t[1]);if(t[2]==='bui')vegShrub(B,x,y0,z,0.45+rnd(5)*0.35,rnd,rnd(7)<0.45);else vegTree({id,loai:t[2]},x,y0,z,rnd,B,{s:t[3]||1,dens:0.85})}}
+ else if(k==='ghe'){for(const t of e.ds||[]){const a=(t[2]||0)*Math.PI/180,x=e.x+t[0],z=-(e.y+t[1]);for(const s of[-0.6,0.6]){const q=W(x,-z,a,s,0);bx(0.12,0.42,0.42,'cv_stone',q[0],y0+0.21,-q[1],a)}
+   bx(1.6,0.07,0.45,'cv_wood',x,y0+0.45,z,a);const b=W(x,-z,a,0,0.2);bx(1.6,0.32,0.05,'cv_wood',b[0],y0+0.72,-b[1],a,-0.15)}}
+ else if(k==='dencv'){for(const t of e.ds||[]){const x=e.x+t[0],z=-(e.y+t[1]);bx(0.3,0.25,0.3,'cv_stone',x,y0+0.12,z);cy(0.07,0.045,3.4,'cv_metal',x,y0+1.9,z,8);cy(0.22,0.12,0.12,'cv_metal',x,y0+3.66,z,10);
+   const g=new T.SphereGeometry(0.2,12,8,0,6.283,0,1.7);g.translate(x,y0+3.52,z);vegPush(B,'site_light',g)}}
+ else if(k==='choi'){const a=(+e.rot||0)*Math.PI/180;cy(2.9,2.9,0.35,'cv_stone',e.x,y0+0.175,-e.y,6,0,0,a);
+  for(let i=0;i<6;i++){const q=W(e.x,e.y,a+i*Math.PI/3,2.35,0);cy(0.13,0.13,2.6,'cv_wood',q[0],y0+0.35+1.3,-q[1],8)}
+  for(let i=0;i<6;i++){const a1=a+i*Math.PI/3,a2=a1+Math.PI/3,p1=W(e.x,e.y,a1,2.35,0),p2=W(e.x,e.y,a2,2.35,0),c=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2],ang=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);
+   bx(2.45,0.22,0.16,'cv_wood',c[0],y0+2.85,-c[1],ang);if(i!==1){const s=W(e.x,e.y,(a1+a2)/2,1.9,0);bx(1.9,0.08,0.42,'cv_wood',s[0],y0+0.8,-s[1],ang);bx(1.9,0.42,0.08,'cv_wood',W(e.x,e.y,(a1+a2)/2,2.1,0)[0],y0+0.56,-W(e.x,e.y,(a1+a2)/2,2.1,0)[1],ang)}}
+  const r=new T.ConeGeometry(3.6,1.9,6,1,false);r.rotateY(a);r.translate(e.x,y0+0.35+2.95+0.95,-e.y);vegPush(B,'cv_roof',r);cy(0.1,0.05,0.7,'cv_wood',e.x,y0+0.35+2.95+2.1,-e.y,6)}
+ else if(k==='wc'){const a=(+e.rot||0)*Math.PI/180;bx(6.4,0.3,4.4,'cv_stone',e.x,y0+0.15,-e.y,a);bx(6,2.9,4,'cv_wallw',e.x,y0+0.3+1.45,-e.y,a);bx(6.3,0.14,4.3,'cv_dark',e.x,y0+3.27,-e.y,a);
+  const r=new T.ConeGeometry(1,1.3,4,1,false);r.rotateY(Math.PI/4);r.scale(6.9/Math.SQRT2,1,4.9/Math.SQRT2);r.rotateY(a);r.translate(e.x,y0+3.34+0.65,-e.y);vegPush(B,'cv_roof',r);
+  for(const dx of[-1.9,0,1.9]){const q=W(e.x,e.y,a,dx,-2.02);bx(0.9,2.1,0.06,'cv_wood',q[0],y0+0.3+1.05,-q[1],a);const w=W(e.x,e.y,a,dx+0.95*(dx<=0?1:-1)*0,-2.02);bx(0.7,0.35,0.05,'cv_dark',w[0],y0+2.75,-w[1],a)}
+  const sg=W(e.x,e.y,a,0,-2.06);bx(1.4,0.4,0.04,'cv_courtB',sg[0],y0+2.6,-sg[1],a)}
+ else if(k==='phun'){const r=+e.r||4,x=e.x,z=-e.y;const wl=new T.CylinderGeometry(r,r,0.55,48,1,true);wl.translate(x,y0+0.27,z);vegPush(B,'cv_stone',wl);
+  const rim=new T.RingGeometry(r-0.3,r+0.05,48);rim.rotateX(-Math.PI/2);rim.translate(x,y0+0.55,z);vegPush(B,'cv_stone',rim);const wi=new T.CylinderGeometry(r-0.3,r-0.3,0.5,48,1,true);wi.translate(x,y0+0.25,z);vegPush(B,'cv_stone',wi);
+  const wt=new T.CircleGeometry(r-0.3,48);wt.rotateX(-Math.PI/2);wt.translate(x,y0+0.42,z);vegPush(B,'cv_water',wt);cy(0.5,0.35,1.1,'cv_stone',x,y0+0.9,z,16);cy(0.25,1.6,0.3,'cv_stone',x,y0+1.55,z,24);
+  const w2=new T.CircleGeometry(1.45,24);w2.rotateX(-Math.PI/2);w2.translate(x,y0+1.68,z);vegPush(B,'cv_water',w2);cy(0.08,0.22,2.8,'cv_jet',x,y0+3.1,z,10);
+  for(let i=0;i<12;i++){const a=i/12*6.283,p=[x+Math.cos(a)*(r-0.6),z+Math.sin(a)*(r-0.6)];G(new T.CylinderGeometry(0.03,0.05,1.9,6),'cv_jet',p[0]-Math.cos(a)*0.45,y0+1.25,p[1]-Math.sin(a)*0.45,0,Math.sin(a)*0.45,-Math.cos(a)*0.45*-1)}}
+ else if(k==='sanchoi'){const b=cvBox(e.pts),cx=(b.x0+b.x1)/2,cyy=(b.y0+b.y1)/2;plate(e.pts,-0.19,0.08,'cv_rubber');const ci=new T.CircleGeometry(Math.min(b.w,b.d)*0.18,32);ci.rotateX(-Math.PI/2);ci.translate(cx+b.w*0.22,z0-0.105,-(cyy-b.d*0.18));vegPush(B,'cv_rubber2',ci);
+  const yb=z0-0.11,tx=cx-b.w*0.2,tz=-(cyy+b.d*0.1);for(const[dx,dz]of[[-1,-1],[1,-1],[1,1],[-1,1]])cy(0.06,0.06,2.8,'cv_yellow',tx+dx,yb+1.4,tz+dz,8);bx(2.1,0.1,2.1,'cv_wood',tx,yb+1.4,tz);
+  const rf=new T.ConeGeometry(1.7,1.1,4);rf.rotateY(Math.PI/4);rf.translate(tx,yb+3.35,tz);vegPush(B,'cv_red',rf);const sl=Math.hypot(3.2,1.4),ang=Math.atan2(1.4,3.2);bx(sl,0.06,0.75,'cv_courtB',tx+1.05+1.6,yb+0.72,tz,0,0,-ang);
+  for(const s of[-0.4,0.4])bx(sl,0.25,0.05,'cv_courtB',tx+1.05+1.6,yb+0.85,tz+s,0,0,-ang);for(const s of[-0.35,0.35])bx(0.05,1.6,0.05,'cv_yellow',tx-1.25,yb+0.75,tz+s,0,0,0.25);for(let i=1;i<5;i++)bx(0.05,0.05,0.7,'cv_metal',tx-1.25-0.2+i*0.07*0,yb+i*0.3,tz);
+  const sx=cx+b.w*0.18,sz=-(cyy+b.d*0.18);G(new T.CylinderGeometry(0.06,0.06,3.8,8),'cv_metal',sx,yb+2.3,sz,0,0,Math.PI/2);for(const s of[-1.8,1.8])for(const d of[-0.7,0.7])bx(0.08,2.45,0.08,'cv_metal',sx+s,yb+1.15,sz+d,0,d>0?-0.3:0.3,0);
+  for(const s of[-0.8,0.8]){bx(0.5,0.05,0.25,'cv_red',sx+s,yb+0.45,sz);for(const d of[-0.2,0.2])bx(0.02,1.85,0.02,'cv_metal',sx+s+d,yb+1.38,sz)}
+  const qx=cx-b.w*0.15,qz=-(cyy-b.d*0.25);bx(0.3,0.45,0.3,'cv_metal',qx,yb+0.22,qz);bx(3.2,0.08,0.3,'cv_red',qx,yb+0.5,qz,0,0,0.12);for(const[ox,oz,c]of[[2.6,0.5,'cv_yellow'],[3.6,-0.6,'cv_red']]){cy(0.1,0.1,0.45,'cv_metal',qx+ox,yb+0.22,qz+oz,6);const sp=new T.SphereGeometry(0.32,12,10);sp.scale(1.3,0.8,0.8);sp.translate(qx+ox,yb+0.65,qz+oz);vegPush(B,c,sp)}}
+ else if(k==='santt'){const b=cvBox(e.pts),lng=b.w>=b.d,cx=(b.x0+b.x1)/2,cyy=(b.y0+b.y1)/2,Wl=lng?b.w:b.d,Dl=lng?b.d:b.w,ry=lng?0:Math.PI/2;plate(e.pts,-0.19,0.08,'cv_court');
+  const yb=z0-0.11,P=(u,v)=>lng?[cx+u,-(cyy+v)]:[cx-v,-(cyy+u)],m=1.5,cw=Wl-2*m,cd=Dl-2*m;{const q=P(0,0),g=new T.PlaneGeometry(cw,cd);g.rotateX(-Math.PI/2);g.rotateY(ry);g.translate(q[0],yb+0.004,q[1]);vegPush(B,'cv_courtB',g)}
+  const ln=(u0,v0,u1,v1)=>{const a=P(u0,v0),c=P(u1,v1),L=Math.hypot(c[0]-a[0],c[1]-a[1]);bx(L+0.06,0.01,0.06,'cv_line',(a[0]+c[0])/2,yb+0.008,(a[1]+c[1])/2,-Math.atan2(c[1]-a[1],c[0]-a[0]))};
+  ln(-cw/2,-cd/2,cw/2,-cd/2);ln(-cw/2,cd/2,cw/2,cd/2);ln(-cw/2,-cd/2,-cw/2,cd/2);ln(cw/2,-cd/2,cw/2,cd/2);ln(0,-cd/2,0,cd/2);for(const s of[-1,1]){ln(s*cw/2,-2.45,s*(cw/2-5.8),-2.45);ln(s*cw/2,2.45,s*(cw/2-5.8),2.45);ln(s*(cw/2-5.8),-2.45,s*(cw/2-5.8),2.45)}
+  {const q=P(0,0),g=new T.RingGeometry(1.75,1.81,40);g.rotateX(-Math.PI/2);g.translate(q[0],yb+0.009,q[1]);vegPush(B,'cv_line',g)}
+  for(const s of[-1,1]){const p=P(s*(cw/2+1.0),0),bb=P(s*(cw/2-1.2),0),rg=P(s*(cw/2-1.6),0);cy(0.09,0.09,3.3,'cv_metal',p[0],yb+1.65,p[1],10);bx(1.6,0.12,0.12,'cv_metal',(p[0]+bb[0])/2,yb+3.2,(p[1]+bb[1])/2,ry);
+   bx(0.06,1.05,1.8,'cv_line',bb[0],yb+3.45,bb[1],ry);const t=new T.TorusGeometry(0.23,0.02,6,20);t.rotateX(Math.PI/2);t.translate(rg[0],yb+3.05,rg[1]);vegPush(B,'cv_red',t)}
+  for(const s of[-1,1]){const c=P(0,s*(cd/2+0.5));cy(0.05,0.05,2.5,'cv_metal',c[0],yb+1.25,c[1],8)}}
+ vegFlush(B,id)}}
+/* bản vẽ mặt bằng tổng thể, thống kê cây xanh */
+{const _l=sheetList;sheetList=function(){const o=_l();const cv=S.els.find(e=>e.t==='site'&&e.k==='cumcay');if(cv)o.push({id:'cvtk',code:'CX-01',title:'MẶT BẰNG TỔNG THỂ CÔNG VIÊN, THỐNG KÊ CÂY XANH',k:'cvtk',lv:cv.lv,grp:'Công viên cây xanh'});return o}}
+{const _g=sheetGeo;sheetGeo=function(sh){if(sh.k!=='cvtk')return _g(sh);const G=planGeo({k:'tmb',lv:sh.lv}),els=S.els.filter(e=>e.lv===sh.lv),r=cvStat(els),b=r.box,h=Math.max(0.9,(b.x1-b.x0)/150);
+ let y=b.y1;const xL=b.x1+h*6,T=(s,bb,hh=h)=>{G.texts.push({ly:'CHU',p:[xL,y],s,h:hh,rot:0,al:'l',b:bb});y-=hh*1.75};
+ T('THỐNG KÊ CÂY XANH',1,h*1.25);for(const[l,v]of Object.entries(r.tree).sort((a,c)=>c[1]-a[1]))T(`${cvTreeName(l)}: ${v} ${l==='bui'?'cụm':'cây'}`);T(`Tổng cây bóng mát: ${r.N} cây; cây trên tuyến kè: ${r.keTree} cây`);y-=h;
+ T('CƠ CẤU SỬ DỤNG ĐẤT (TCVN 9257:2012, BẢNG B.2)',1,h*1.25);const pc=v=>fmt(v/r.A*100,1)+' %';
+ T(`Diện tích khu đất: ${fmt(r.A,0)} m²`);T(`Cây xanh, mặt nước: ${fmt(r.green,0)} m² = ${pc(r.green)} (tham khảo 65–75 %)`);T(`Đường dạo (kể cả ven hồ), quảng trường: ${fmt(r.road,0)} m² = ${pc(r.road)} (10–15 %)`);T(`Sân chơi, thể thao, sinh hoạt, bãi xe: ${fmt(r.yard,0)} m² = ${pc(r.yard)} (8–12 %)`);T(`Công trình (chòi, WC, đài phun): ${fmt(r.bld,0)} m² = ${pc(r.bld)} (5–7 %)`);y-=h;
+ T('TIỆN ÍCH',1,h*1.25);T(`Chòi nghỉ: ${r.choi}; nhà vệ sinh: ${r.wc}; đài phun nước: ${r.phun}`);T(`Ghế đá: ${r.ghe}; đèn cột 3,5 m: ${r.den}`);y-=h;
+ T('GHI CHÚ',1,h*1.25);for(const t of['1. Cây bóng mát trồng mới đường kính gốc ≥ 6 cm, cao ≥ 3 m, có cọc chống 3 chân; cây cách mép lối dạo ≥ 1,5 m, cách công trình 2–5 m (TCVN 9257:2012 mục 5.10).','2. Hố trồng 1 × 1 × 1 m thay đất màu; thảm cỏ trải trên lớp đất màu dày 10 cm.','3. Tỷ lệ đất tính trên mô hình, là số tham khảo; đối chiếu đồ án quy hoạch được duyệt.'])for(const ln of keWrap(t,62))T(ln);
+ G.texts.push({ly:'CHU',p:[(b.x0+b.x1)/2,b.y0-h*4],s:'MẶT BẰNG TỔNG THỂ CÔNG VIÊN CÂY XANH',h:h*1.6,rot:0,b:1});return G}}
+function cvStat(els){const tree={};let N=0,keTree=0,green=0,road=0,yard=0,bld=0,ghe=0,den=0,choi=0,wc=0,phun=0;const box={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9},bb=(x,y)=>{box.x0=Math.min(box.x0,x);box.y0=Math.min(box.y0,y);box.x1=Math.max(box.x1,x);box.y1=Math.max(box.y1,y)};
+ for(const e of els){if(e.t==='ke'){const L=roadPath(e).L;if(+e.cay)keTree+=Math.floor(L/10);road+=L*(+e.bd||0);for(const p of e.pts)bb(p[0],p[1]);if(e.pts.length>3)green+=polyArea(e.pts)}if(e.t!=='site')continue;
+  if(e.pts)e.pts.forEach(p=>bb(p[0],p[1]));const A=e.pts?polyArea(e.pts):0;
+  if(e.k==='cumcay'){const c=cvTreeCnt(e);for(const[l,v]of Object.entries(c)){tree[l]=(tree[l]||0)+v;if(l!=='bui')N+=v}}
+  else if(e.k==='co')green+=A-(+e.tru||0);else if(e.k==='bonhoa'){green+=A;road-=0}else if(e.k==='sanchoi'||e.k==='santt'||e.yard)yard+=A;else if(e.k==='san'||e.k==='duong')road+=A;
+  else if(e.k==='ghe')ghe+=(e.ds||[]).length;else if(e.k==='dencv')den+=(e.ds||[]).length;else if(e.k==='choi'){choi++;bld+=21.9}else if(e.k==='wc'){wc++;bld+=24}else if(e.k==='phun'){phun++;bld+=Math.PI*(+e.r||4)**2}}
+ const sn=els.find(e=>e.t==='site'&&e.k==='sannen'),A=sn?polyArea(sn.pts):(box.x1-box.x0)*(box.y1-box.y0);road-=bld-21.9*choi-24*wc;/* đài phun nằm trên quảng trường */
+ return{tree,N,keTree,green,road,yard,bld,ghe,den,choi,wc,phun,A,box:sn?cvBox(sn.pts):box}}
+/* ---------- mẫu ---------- */
+const TPL_CV=[{id:'cv_cvcx',sn:true,cv:true,cat:'ht',name:'Công viên cây xanh, hồ cảnh quan 3,5 ha',W:220,D:160,
+ desc:'Khu đất 220 × 160 m: hồ cảnh quan ≈ 0,4 ha có kè mái nghiêng lát đá, đường dạo quanh hồ; quảng trường cổng chính có đài phun nước, bồn hoa; vòng đường dạo 5 m, sân chơi trẻ em, sân thể thao đa năng, sân tập thể dục, sân sinh hoạt cộng đồng, bãi đỗ xe, 4 chòi nghỉ, nhà vệ sinh công cộng, đèn, ghế đá; hơn 200 cây bóng mát nhiều loài, cụm cây bụi; theo TCVN 9257:2012',
+ lake:[[78,72],[120,66],[162,74],[171,98],[150,121],[104,125],[76,110],[78,72]]}];
+function genCv(T){S=blank();S.info={name:T.name+' (mẫu)',owner:'Chủ đầu tư',author:'TUNA',addr:''};S.ptype='ht';S.est=Object.assign({},S.est||{},{type:'ht'});S.levels=[{id:'L1',name:'Mặt bằng công viên',elev:0,h:3}];S.nid=Math.max(S.nid||1,2);
+ const lv='L1',W=T.W,D=T.D,S_=(k,g)=>addSite(lv,k,g),rr=(()=>{let s=20261217;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}})();
+ const ke=NE({t:'ke',lv,name:'Kè hồ cảnh quan',loai:'ho',pts:T.lake,R:16,ws:1,...keDef('ho'),...KE_Z.ho,kt:'mai',zk:-0.1,zw:-0.9,bd:3,wx:20,gr:[]}),kp=roadPath(ke),KL=kp.L;ke.gr=genGround(KL,s=>-2.7+0.25*Math.sin(s/23));
+ const lc=T.lake.slice(0,-1).reduce((a,p,_,A)=>[a[0]+p[0]/A.length,a[1]+p[1]/A.length],[0,0]);
+ const off=(s,d)=>{const a=kp.at(s),n=[a.d[1],-a.d[0]],t=[a.p[0]+n[0],a.p[1]+n[1]],sg=Math.hypot(t[0]-lc[0],t[1]-lc[1])>Math.hypot(a.p[0]-lc[0],a.p[1]-lc[1])?1:-1;return[r3(a.p[0]+n[0]*d*sg),r3(a.p[1]+n[1]*d*sg),[n[0]*sg,n[1]*sg],a.d]};
+ const NS=96,ring=d=>Array.from({length:NS},(_,i)=>off(KL*i/NS,d));
+ const band=(pl,w)=>{const L=[],Rr=[];for(let i=0;i<pl.length;i++){const a=pl[Math.max(0,i-1)],b=pl[Math.min(pl.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;L.push([r3(pl[i][0]+nx*w/2),r3(pl[i][1]+ny*w/2)]);Rr.push([r3(pl[i][0]-nx*w/2),r3(pl[i][1]-ny*w/2)])}return L.concat(Rr.reverse())};
+ const segs=[],keep=[],path=(pl,w,k='san')=>{segs.push({pl,hw:w/2});return S_(k,{pts:band(pl,w)})},dSeg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l2));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
+ const nearPath=(x,y,m)=>segs.some(s=>s.pl.some((p,i)=>i&&dSeg(x,y,s.pl[i-1],p)<s.hw+m)),lakeD=(x,y)=>{let d=1e9;for(let i=0;i<NS;i++){const a=kp.at(KL*i/NS).p;d=Math.min(d,Math.hypot(x-a[0],y-a[1]))}return inPoly(x,y,T.lake)?-d:d};
+ /* thảm cỏ nền: nửa nam, nửa bắc ôm theo mép đường dạo ven hồ */
+ const edge=ring(3.5).map(q=>[q[0],q[1]]);let iL=0,iR=0;edge.forEach((p,i)=>{if(p[0]<edge[iL][0])iL=i;if(p[0]>edge[iR][0])iR=i});const chain=(a,b)=>{const o=[];for(let i=a;;i=(i+1)%NS){o.push(edge[i]);if(i===b)break}return o};
+ const c1=chain(iL,iR),c2=chain(iR,iL),south=(c1.reduce((a,p)=>a+p[1],0)/c1.length<(c2.reduce((a,p)=>a+p[1],0)/c2.length))?c1:c2,north=south===c1?c2:c1;
+ /* kiểm tra hướng chuỗi nam: phải đi từ phải sang trái */
+ const fixS=south[0][0]<south.at(-1)[0]?[...south].reverse():south,fixN=north[0][0]>north.at(-1)[0]?[...north].reverse():north;
+ const LS=[[0,fixS.at(-1)[1]],[0,0],[W,0],[W,fixS[0][1]],...fixS],LN=[[0,fixN[0][1]],...fixN,[W,fixN.at(-1)[1]],[W,D],[0,D]];
+ const coS=S_('co',{pts:LS,name:'Thảm cỏ khu nam'}),coN=S_('co',{pts:LN,name:'Thảm cỏ khu bắc'});
+ /* vòng đường dạo 4 m quanh hồ (chia 6 đoạn) */
+ const LR=ring(16);for(let j=0;j<6;j++){const pl=[];for(let i=j*16;i<=(j+1)*16;i++){const q=LR[i%NS];pl.push([q[0],q[1]])}path(pl,5)}
+ const loopPt=(x,y)=>{let b=LR[0];for(const q of LR)if(Math.hypot(q[0]-x,q[1]-y)<Math.hypot(b[0]-x,b[1]-y))b=q;return b};
+ /* lối nối từ vòng dạo xuống đường dạo ven hồ */
+ for(const i of[0,24,48,72]){const q=off(KL*(i+8)/NS,0);const a=off(KL*(i+8)/NS,3.3),b=off(KL*(i+8)/NS,14.2);path([[a[0],a[1]],[b[0],b[1]]],2.5)}
+ /* cổng chính, quảng trường, đài phun nước */
+ const PX=42,PY=27,PR=15;path([[PX,0],[PX,PY-PR+0.6]],6);S_('san',{pts:Array.from({length:40},(_,i)=>[r3(PX+PR*Math.cos(i/40*6.283)),r3(PY+PR*Math.sin(i/40*6.283))]),name:'Quảng trường cổng chính'});segs.push({pl:[[PX,PY],[PX,PY]],hw:PR});
+ S_('phun',{x:PX,y:PY,r:4});S_('cong',{x:PX,y:0,w:8,rot:0});
+ for(let q=0;q<4;q++){const a0=q*Math.PI/2+0.22,a1=a0+Math.PI/2-0.44,pts=[];for(let i=0;i<=8;i++){const a=a0+(a1-a0)*i/8;pts.push([r3(PX+6.3*Math.cos(a)),r3(PY+6.3*Math.sin(a))])}for(let i=8;i>=0;i--){const a=a0+(a1-a0)*i/8;pts.push([r3(PX+8.3*Math.cos(a)),r3(PY+8.3*Math.sin(a))])}S_('bonhoa',{pts,h:0.4})}
+ S_('bonhoa',{pts:rectP(PX-7,1.5,PX-3.6,9),h:0.45});S_('bonhoa',{pts:rectP(PX+3.6,1.5,PX+7,9),h:0.45});
+ {const t=loopPt(PX+4,PY+PR),a=Math.atan2(t[1]-PY,t[0]-PX);path([[r3(PX+(PR-0.5)*Math.cos(a)),r3(PY+(PR-0.5)*Math.sin(a))],[t[0],t[1]]],4)}
+ /* nhà vệ sinh cạnh quảng trường */
+ const WX=72,WY=14;path([[PX+PR-0.5,PY-3],[WX-3.2,WY+0.5]],2.5);S_('wc',{x:WX,y:WY,rot:0});keep.push([WX,WY,7]);S_('btth',{x:WX+5,y:WY-3,V:10});S_('hoga',{x:WX-4,y:WY-2.5});
+ /* cổng phụ, sân thể thao */
+ const GX=176;path([[GX,0],[GX,24]],4);{const t=loopPt(GX,24);path([[GX,24],[t[0],t[1]]],4)}S_('cong',{x:GX,y:0,w:6,rot:0});
+ S_('santt',{pts:rectP(194,8,209,36),name:'Sân thể thao đa năng 15 × 28 m'});keep.push([201.5,22,17]);path([[GX+2,20],[194,20]],3);
+ /* sân chơi trẻ em */
+ S_('sanchoi',{pts:rectP(8,110,38,132)});keep.push([23,121,15]);{const t=loopPt(38,121);path([[38,121],[t[0],t[1]]],3)}
+ S_('duong',{pts:rectP(144,4,174,20),h:0.2,yard:1,name:'Bãi đỗ xe'});keep.push([159,12,12]);S_('san',{pts:rectP(194,41,209,57),yard:1,name:'Sân tập thể dục ngoài trời'});keep.push([201.5,49,9]);path([[GX+2,48],[194,48]],2.5);
+ /* chòi nghỉ */
+ const CH=[];for(const i of[12,36,60,84]){const q=off(KL*i/NS,23.5);if(q[0]<6||q[0]>W-6||q[1]<6||q[1]>D-6)continue;CH.push(q);S_('choi',{x:q[0],y:q[1],rot:r3(Math.atan2(q[2][1],q[2][0])*180/Math.PI)});keep.push([q[0],q[1],6]);const a=off(KL*i/NS,18),b=off(KL*i/NS,20.6);path([[a[0],a[1]],[b[0],b[1]]],2)}
+ /* đường dạo phụ trong khu bắc */
+ S_('san',{pts:rectP(48,138,86,158),yard:1,name:'Sân sinh hoạt cộng đồng'});keep.push([67,148,18]);{const a=loopPt(110,160);path([[a[0],a[1]],[r3(a[0]-10),r3(a[1]+6)],[86,148]],3)}{const a=loopPt(70,160);path([[a[0],a[1]],[a[0],138]],3)}
+ /* ghế, đèn dọc vòng dạo và quảng trường */
+ const gh=[],dn=[];for(let i=0;i<NS;i+=4){const q=off(KL*i/NS,18.8),ang=Math.atan2(q[3][1],q[3][0])*180/Math.PI;if(segs.slice(6).some(s=>s.pl.some((p,j)=>j&&dSeg(q[0],q[1],s.pl[j-1],p)<s.hw+1)))continue;gh.push([q[0],q[1],r3(ang+180)])}
+ for(let i=2;i<NS;i+=5){const q=off(KL*i/NS,13.4);dn.push([q[0],q[1]])}
+ for(let i=0;i<8;i++){const a=i/8*6.283+0.39;gh.push([r3(PX+11.6*Math.cos(a)),r3(PY+11.6*Math.sin(a)),r3(a*180/Math.PI+90)]);if(i%2===0)dn.push([r3(PX+12.6*Math.cos(a+0.39)),r3(PY+12.6*Math.sin(a+0.39))])}
+ for(const y of[6,12])for(const s of[-1,1])dn.push([PX+s*3.6,y]);for(const y of[6,14,22])dn.push([GX+2.6,y]);for(const[x,y]of[[193,7],[210,7],[193,37],[210,37],[7,109],[39,133],[143,3],[143,21],[47,137],[87,159],[47,159],[87,137]])dn.push([x,y]);
+ const cen=a=>a.reduce((s,p)=>[s[0]+p[0]/a.length,s[1]+p[1]/a.length],[0,0]),gc=cen(gh).map(r3),dc=cen(dn).map(r3);
+ S_('ghe',{x:gc[0],y:gc[1],ds:gh.map(p=>[r3(p[0]-gc[0]),r3(p[1]-gc[1]),p[2]])});S_('dencv',{x:dc[0],y:dc[1],ds:dn.map(p=>[r3(p[0]-dc[0]),r3(p[1]-dc[1])])});
+ /* hạ tầng kỹ thuật */
+ S_('capd',{x1:2,y1:2,x2:W-2,y2:2});S_('ongcap',{x1:2,y1:3,x2:WX,y2:3});S_('ongcap',{x1:WX,y1:3,x2:WX,y2:WY-2});S_('capd',{x1:PX+2,y1:2,x2:PX+2,y2:PY-4.5});
+ for(const[a,b,c,d]of[[0.5,0.5,W-0.5,0.5],[W-0.5,0.5,W-0.5,D-0.5],[W-0.5,D-0.5,0.5,D-0.5],[0.5,D-0.5,0.5,0.5]])S_('muong',{x1:a,y1:b,x2:c,y2:d});for(const[x,y]of[[0.5,0.5],[W-0.5,0.5],[W-0.5,D-0.5],[0.5,D-0.5],[W/2,0.5]])S_('hoga',{x,y});
+ /* cây xanh: hàng cây viền, rừng cây theo cụm, cây bụi ven lối dạo */
+ const trees=[],ok=(x,y,m)=>x>2&&x<W-2&&y>2&&y<D-2&&lakeD(x,y)>m+4.5&&!nearPath(x,y,m)&&!keep.some(k=>Math.hypot(x-k[0],y-k[1])<k[2]+m-1)&&!trees.some(t=>Math.hypot(x-t[0],y-t[1])<(t[2]==='bui'?2.2:5.2));
+ const zone=(x,y)=>{const n=Math.sin(x/23+1.3)*Math.cos(y/19-0.4)+0.6*Math.sin((x+y)/31);return y>D*0.62?(n>0.2?'banglang':n>-0.4?'ngoclan':'sao'):x<W*0.35?(n>0.1?'cau':n>-0.5?'tron':'banglang'):x>W*0.75?(n>0?'sao':'tron'):(n>0.3?'banglang':n>-0.3?'tron':'ngoclan')};
+ const sp=['sao','tron','ngoclan','banglang'];for(let x=5;x<W-3;x+=8.5)for(const y of[4,D-4]){const xx=x+(rr()-0.5)*2,yy=y+(rr()-0.5)*1.5;if(Math.abs(xx-PX)<9||Math.abs(xx-GX)<7)continue;if(ok(xx,yy,1.5))trees.push([r3(xx),r3(yy),sp[Math.floor(rr()*4)],r3(0.95+rr()*0.25)])}
+ for(let y=12;y<D-8;y+=8.5)for(const x of[4,W-4]){const yy=y+(rr()-0.5)*2,xx=x+(rr()-0.5)*1.5;if(ok(xx,yy,1.5))trees.push([r3(xx),r3(yy),sp[Math.floor(rr()*4)],r3(0.95+rr()*0.25)])}
+ for(let k=0;k<2600&&trees.filter(t=>t[2]!=='bui').length<215;k++){const x=6+rr()*(W-12),y=6+rr()*(D-12),dens=Math.sin(x/17)*Math.cos(y/13+0.7)+0.5*Math.sin(x/9+y/11);if(dens<-0.15&&rr()<0.8)continue;if(ok(x,y,2.2)){const l=zone(x,y);trees.push([r3(x),r3(y),l,r3(l==='cau'?1:0.8+rr()*0.45)])}}
+ for(const s of segs.slice(0,6))for(let i=1;i<s.pl.length;i+=2){const a=s.pl[i],b=s.pl[i-1],dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;for(const sg of[-1,1]){if(rr()<0.45)continue;const x=a[0]-dy/l*sg*3.4,y=a[1]+dx/l*sg*3.4;if(lakeD(x,y)>6&&!keep.some(k=>Math.hypot(x-k[0],y-k[1])<k[2])&&!trees.some(t=>Math.hypot(x-t[0],y-t[1])<2.2)&&!segs.slice(6).some(q=>q.pl.some((p,j)=>j&&dSeg(x,y,q.pl[j-1],p)<q.hw+1.2)))trees.push([r3(x),r3(y),'bui',1])}}
+ const ZN=[['Cụm cây khu cổng chính',(x,y)=>x<W*0.4&&y<D*0.45],['Cụm cây khu sân thể thao',(x,y)=>x>=W*0.4&&y<D*0.45],['Cụm cây khu sân chơi',(x,y)=>x<W*0.4&&y>=D*0.45],['Cụm cây khu bắc hồ',(x,y)=>x>=W*0.4&&y>=D*0.45]];
+ for(const[nm,f]of ZN){const g=trees.filter(t=>f(t[0],t[1]));if(!g.length)continue;const c=cen(g).map(r3);S_('cumcay',{name:nm,x:c[0],y:c[1],tr:g.map(t=>[r3(t[0]-c[0]),r3(t[1]-c[1]),t[2],t[3]])})}
+ /* diện tích cỏ trừ phần lối dạo, sân, bồn hoa nằm đè lên */
+ {const ov=S.els.filter(e=>e.t==='site'&&e.pts&&['san','duong','sanchoi','santt','bonhoa'].includes(e.k)).map(e=>({p:e.pts,b:cvBox(e.pts)}));for(const co of[coS,coN]){const b=cvBox(co.pts);let n=0;
+  for(let x=b.x0+0.25;x<b.x1;x+=0.5)for(let y=b.y0+0.25;y<b.y1;y+=0.5){if(!inPoly(x,y,co.pts))continue;for(const o of ov)if(x>=o.b.x0&&x<=o.b.x1&&y>=o.b.y0&&y<=o.b.y1&&inPoly(x,y,o.p)){n++;break}}
+  const bl=S.els.filter(e=>e.t==='site'&&(e.k==='wc'||e.k==='choi')&&inPoly(e.x,e.y,co.pts)).reduce((t,e)=>t+(e.k==='wc'?24:21.9),0);co.tru=r3(n*0.25+bl)}}
+ {const f=Math.max(2,Math.min(5,W*D/7000));S.sched.crew=Object.fromEntries(Object.entries(CREW).map(([k,v])=>[k,Math.round(v*f)]))}S.sched.start=today();autoSchedule();curLv=lv;sel=null}
+function tplSvgCv(T){const sc=Math.min(204/T.W,134/T.D),X=x=>(8+x*sc).toFixed(1),Y=y=>(146-y*sc).toFixed(1),P=a=>a.map(p=>X(p[0])+','+Y(p[1])).join(' ');let s=`<rect width="220" height="150" fill="#eef3e8"/><rect x="${X(0)}" y="${Y(T.D)}" width="${(T.W*sc).toFixed(1)}" height="${(T.D*sc).toFixed(1)}" fill="#8fcf7a" stroke="#5c7a4a"/>`;
+ const c=[120,96];s+=`<ellipse cx="${X(c[0])}" cy="${Y(c[1])}" rx="${(64*sc).toFixed(1)}" ry="${(44*sc).toFixed(1)}" fill="none" stroke="#e6dccb" stroke-width="${(4*sc).toFixed(1)}"/><polygon points="${P(T.lake)}" fill="#4a9be0" stroke="#c8c2b4" stroke-width="2.4" stroke-linejoin="round"/>`;
+ s+=`<circle cx="${X(42)}" cy="${Y(27)}" r="${(15*sc).toFixed(1)}" fill="#e6dccb"/><circle cx="${X(42)}" cy="${Y(27)}" r="${(4*sc).toFixed(1)}" fill="#7cc0f0"/><rect x="${X(39)}" y="${Y(13)}" width="${(6*sc).toFixed(1)}" height="${(13*sc).toFixed(1)}" fill="#e6dccb"/><rect x="${X(194)}" y="${Y(36)}" width="${(15*sc).toFixed(1)}" height="${(28*sc).toFixed(1)}" fill="#3a6fb0"/><rect x="${X(10)}" y="${Y(132)}" width="${(26*sc).toFixed(1)}" height="${(20*sc).toFixed(1)}" fill="#e8743b"/>`;
+ let sd=7;const r=()=>{sd=(sd*9301+49297)%233280;return sd/233280};for(let i=0;i<150;i++){const x=6+r()*(T.W-12),y=6+r()*(T.D-12);if(inPoly(x,y,T.lake)||Math.hypot((x-c[0])/72,(y-c[1])/52)<1&&Math.hypot((x-c[0])/58,(y-c[1])/38)>0.95||Math.hypot(x-42,y-25)<15)continue;s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${(2+r()*1.6).toFixed(1)}" fill="${['#2f7d32','#3d9a3a','#8e5fb5','#267a3e'][i%4]}" opacity="0.9"/>`}
+ return`<svg viewBox="0 0 220 150" width="100%" height="140" role="img" aria-label="Sơ đồ ${esc(T.name)}">${s}</svg>`}
+{const _g=genHouse;genHouse=function(T){if(T.cv)return genCv(T);return _g(T)}}
+{const _v=tplSvg;tplSvg=function(T){if(T.cv)return tplSvgCv(T);return _v(T)}}
+TPLS.push(...TPL_CV);
+{const _a=secAfterBuild;secAfterBuild=function(){_a();if(R&&R.grid&&S.els.some(e=>e.t==='ke'&&keLoop(e)))R.grid.visible=false}}
 
 /* ========== phím tắt & khởi động ========== */
 document.addEventListener('keydown',e=>{if(locked)return;const tag=e.target.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'){if(e.key==='Escape')e.target.blur();return}
