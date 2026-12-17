@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TUNA BUILDER"><meta name="theme-color" content="#0b3c6b">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TUNA BUILDER ALL IN ONE"><meta name="theme-color" content="#0b3c6b">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TUNA BUILDER</title>
+<title>TUNA BUILDER ALL IN ONE</title>
 <meta name="claude:search" content="Phần mềm vẽ kỹ thuật kiểu BIM chạy trên trình duyệt: dựng tường, cửa, cột, dầm, sàn, trục trên mặt bằng 2D và xem mô hình 3D. Nhập dữ liệu từ Excel, CSV, mô tả bằng chữ hoặc ra lệnh bằng giọng nói tiếng Việt. Có tiến độ 4D, khối lượng chi phí 5D, sổ tài sản vận hành 6D; xuất DXF, PDF, PNG, Excel. Giao diện ribbon, cây dự án, bảng thuộc tính giống phần mềm CAD/BIM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -67,6 +67,30 @@ button{cursor:pointer}
 #tabs{display:flex;gap:2px;background:var(--panel);padding:4px 6px 0;overflow-x:auto;border-bottom:1px solid var(--line)}
 #tabs button{flex:none;border:1px solid transparent;border-bottom:0;background:none;padding:6px 14px;border-radius:4px 4px 0 0;white-space:nowrap;font-weight:500}
 #tabs button.on{background:var(--panel2);border-color:var(--line);font-weight:600}
+/* thanh giai đoạn dự án */
+#tabs{display:block;padding:0;overflow:visible}
+#tabs .phs{display:flex;align-items:flex-end;gap:2px;padding:4px 6px 0;overflow-x:auto;scrollbar-width:thin}
+#tabs .phs .sp{flex:1;min-width:8px}
+#tabs .phs .phg{width:1px;align-self:stretch;margin:4px 6px 0;background:var(--line)}
+#tabs .phs .pha{font-style:normal;color:var(--mute);align-self:center;padding:0 1px;flex:none}
+#tabs .ph{display:flex;align-items:center;gap:6px;padding:5px 11px 5px 7px}
+#tabs .ph b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:light-dark(#fff,#23415c);border:1.5px solid light-dark(#8db8dd,#3d6a91);box-sizing:border-box;color:light-dark(#0b4f8a,#bfe0fa);font-size:12px;font-weight:700;flex:none}
+#tabs .ph.on b{background:var(--acc);color:#fff}
+#tabs .ph.done b{background:light-dark(#7fb7e3,#2f6f9f);color:#fff}
+#tabs .ph.cur b{background:#f08a00;color:#fff;box-shadow:0 0 0 3px #f08a0040}
+#tabs .ph.cur span{color:light-dark(#b35f00,#ffb453)}
+#tabs .ph.on span{color:inherit}
+#tabs .subs{display:flex;align-items:center;gap:4px;padding:3px 8px;background:var(--panel2);border-top:1px solid var(--line);font-size:13px;overflow-x:auto;white-space:nowrap;min-height:30px;scrollbar-width:thin}
+#tabs .subs .sp{flex:1;min-width:8px}
+#tabs .subs .phl{font-weight:700;color:var(--acc);margin-right:6px}
+#tabs .subs .phd{color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+#tabs .subs button.pill{flex:none;border:1px solid var(--line);border-radius:12px;padding:2px 11px;background:var(--panel);font-weight:500}
+#tabs .subs button.pill:hover{border-color:var(--acc)}
+#tabs .subs button.pill.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+#tabs .subs button.pill.nx{border-color:#f08a00;color:light-dark(#b35f00,#ffb453)}
+#tabs .subs .stg{display:flex;align-items:center;gap:5px;color:var(--mute);margin-left:6px;flex:none}
+#tabs .subs .stg select{font-size:13px;padding:1px 4px}
+@media(max-width:900px){#tabs .ph span{display:none}#tabs .ph.on span{display:inline}#tabs .subs .phd{display:none}}
 #ribbon{background:var(--panel2);display:flex;gap:0;padding:6px 4px 2px;overflow-x:auto;border-bottom:1px solid var(--line);min-height:92px}
 .grp{display:flex;flex-direction:column;border-right:1px solid var(--line);padding:0 6px;flex:none}
 .grp .btns{display:flex;gap:2px;flex:1}
@@ -226,13 +250,14 @@ body.ro #ptype,body.ro #cmd{opacity:.6}body.ro #micTop,body.ro #aiTop,body.ro #t
 #msp .mr.sel{background:light-dark(#d4e9fb,#1d3a55)}#msp .mr.sum input{font-weight:700}#msp .mr.crit .cn input{color:#c62828}#msp .mr .tg{cursor:pointer;width:14px;flex:none;text-align:center;color:var(--mute)}#msp .mr .n{justify-content:flex-end}#msp .mr i{font-style:normal;font-size:12px}
 #msp .mf{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:4px 10px;border-top:1px solid var(--line);background:var(--panel2);font-size:12px}#msp .lg{display:inline-flex;gap:5px;align-items:center}
 @media(max-width:900px){#msp .mt{max-height:30vh;overflow:auto}}
+.aio{font-size:.62em;font-weight:700;letter-spacing:.06em;color:#ffd08a;margin-left:2px;vertical-align:middle;white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="app">
  <div id="top">
   <button class="qa" id="sideTgl" title="Cây dự án" aria-label="Cây dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  <span class="logo"><i></i>TUNA <b>BUILDER</b></span>
+  <span class="logo"><i></i>TUNA <b>BUILDER</b> <small class="aio">ALL IN ONE</small></span>
   <button class="qa" data-a="savejson" title="Lưu dự án (Ctrl+S)" aria-label="Lưu dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></button>
   <button class="qa" data-a="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
   <button class="qa" data-a="redo" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
@@ -292,7 +317,7 @@ body.ro #ptype,body.ro #cmd{opacity:.6}body.ro #micTop,body.ro #aiTop,body.ro #t
 <div id="modal" role="dialog" aria-modal="true"><div id="mbox"><header><span id="mtitle"></span><span class="sp"></span><button id="mclose" aria-label="Đóng">×</button></header><div id="mcont"></div></div></div>
 <div id="toast"></div>
 <div id="login" class="off"><form id="lcard" autocomplete="on">
- <h1><i></i><span>TUNA <b>BUILDER</b></span></h1>
+ <h1><i></i><span>TUNA <b>BUILDER</b> <small class="aio">ALL IN ONE</small></span></h1>
  <p id="lsub">Phần mềm dựng hình 2D, 3D và quản lý 4D, 5D, 6D</p>
  <div id="ltabs"><button type="button" data-lm="in" class="on">Đăng nhập</button><button type="button" data-lm="reg">Đăng ký</button><button type="button" data-lm="own" id="ltOwn" hidden>Tài khoản chủ</button></div>
  <div class="small" id="lhint"></div>
@@ -2588,7 +2613,7 @@ const ptypeOf=()=>S.ptype||(['cn','gt','ht','nn'].includes(S.est?.type)?S.est.ty
 function visTabs(){const t=ptypeOf(),all=Object.keys(RIB),g=['Tệp','Giao thông','Kè · Đê','Nhập dữ liệu','4D · 5D · 6D','Thi công · Hợp đồng','Thủ tục đầu tư','Tài chính','Đấu thầu','Tiêu chuẩn VN','Xem','Xuất file'];
  const ord=a=>a.sort((x,y)=>(x==='Tệp'?0:x===(t==='nn'?'Kè · Đê':'Giao thông')?1:2)-(y==='Tệp'?0:y===(t==='nn'?'Kè · Đê':'Giao thông')?1:2));if(t==='gt'||t==='nn')return ord(all.filter(k=>g.includes(k)));if(t==='ht')return ord(all.filter(k=>g.includes(k)||k==='Hạ tầng · Cảnh quan'));return all.filter(k=>k!=='Giao thông'&&k!=='Kè · Đê')}
 function setPtype(v){if(!PTN[v])return;mut(()=>{S.ptype=v;S.est=Object.assign({},S.est||{},{type:v})},'Loại công trình: '+PTN[v]+'. Thanh công cụ và cách lập dự toán đã chuyển theo loại công trình.');rtab=v==='nn'?'Kè · Đê':v==='gt'||v==='ht'?'Giao thông':'Kiến trúc';renderRibbon()}
-document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='ptype')setPtype(ev.target.value)});
+document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='ptype')setPtype(ev.target.value);if(ev.target&&ev.target.id==='stageSel')phSetStage(ev.target.value)});
 
 /* tầng hầm */
 /* ========== tầng hầm, bãi đỗ xe, hầm lưỡng dụng ========== */
@@ -3406,7 +3431,7 @@ function exportMSPXml(){const T=S.tasks;if(!T?.length)return toast('Chưa có ti
  const ty={FF:0,FS:1,SF:2,SS:3},res=new Map();let rid=0;const asg=[];
  T.forEach(t=>{if(t.sum||isMs(t))return;const s=resStr(t);if(!s)return;for(const part of s.split(/[;,]/)){const m=part.trim().match(/^(.*?)(?:\[(\d+(?:[.,]\d+)?)\s*%?\])?$/);const nm=(m?.[1]||'').trim();if(!nm)continue;if(!res.has(nm))res.set(nm,++rid);const u=m[2]?parseFloat(m[2].replace(',','.')):1;asg.push({t:t.uid,r:res.get(nm),u,w:t.dur*8*u})}});
  const nmP=S.info.name||'Tiến độ thi công',E=projEnd();
- let x=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project xmlns="http://schemas.microsoft.com/project"><SaveVersion>14</SaveVersion><Name>${X(fname('xml'))}</Name><Title>${X(nmP)}</Title><Company>${X(S.info.owner||'')}</Company><Author>${X(S.info.author||'TUNA BUILDER')}</Author><CreationDate>${today()}T08:00:00</CreationDate>`+
+ let x=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project xmlns="http://schemas.microsoft.com/project"><SaveVersion>14</SaveVersion><Name>${X(fname('xml'))}</Name><Title>${X(nmP)}</Title><Company>${X(S.info.owner||'')}</Company><Author>${X(S.info.author||'TUNA BUILDER ALL IN ONE')}</Author><CreationDate>${today()}T08:00:00</CreationDate>`+
  `<ScheduleFromStart>1</ScheduleFromStart><StartDate>${S.sched.start}T07:30:00</StartDate><FinishDate>${addD(E,-1)}T17:00:00</FinishDate><FYStartDate>1</FYStartDate><CriticalSlackLimit>0</CriticalSlackLimit><CurrencyDigits>0</CurrencyDigits><CurrencySymbol>₫</CurrencySymbol><CurrencyCode>VND</CurrencyCode><CurrencySymbolPosition>1</CurrencySymbolPosition><CalendarUID>1</CalendarUID>`+
  `<DefaultStartTime>07:30:00</DefaultStartTime><DefaultFinishTime>17:00:00</DefaultFinishTime><MinutesPerDay>480</MinutesPerDay><MinutesPerWeek>${480*c.wd.length}</MinutesPerWeek><DaysPerMonth>${Math.round(c.wd.length*52/12)}</DaysPerMonth><DefaultTaskType>1</DefaultTaskType><DefaultFixedCostAccrual>3</DefaultFixedCostAccrual><DefaultStandardRate>0</DefaultStandardRate><DefaultOvertimeRate>0</DefaultOvertimeRate><DurationFormat>7</DurationFormat><WorkFormat>2</WorkFormat><EditableActualCosts>0</EditableActualCosts><HonorConstraints>1</HonorConstraints><InsertedProjectsLikeSummary>1</InsertedProjectsLikeSummary><MultipleCriticalPaths>0</MultipleCriticalPaths><NewTasksEffortDriven>0</NewTasksEffortDriven><NewTasksEstimated>0</NewTasksEstimated><SplitsInProgressTasks>0</SplitsInProgressTasks><SpreadActualCost>0</SpreadActualCost><SpreadPercentComplete>0</SpreadPercentComplete><TaskUpdatesResource>1</TaskUpdatesResource><FiscalYearStart>0</FiscalYearStart><WeekStartDay>1</WeekStartDay><MoveCompletedEndsBack>0</MoveCompletedEndsBack><MoveRemainingStartsBack>0</MoveRemainingStartsBack><MoveRemainingStartsForward>0</MoveRemainingStartsForward><MoveCompletedEndsForward>0</MoveCompletedEndsForward><BaselineForEarnedValue>0</BaselineForEarnedValue><AutoAddNewResourcesAndTasks>1</AutoAddNewResourcesAndTasks><CurrentDate>${today()}T08:00:00</CurrentDate><MicrosoftProjectServerURL>1</MicrosoftProjectServerURL><Autolink>1</Autolink><NewTaskStartDate>0</NewTaskStartDate><NewTasksAreManual>0</NewTasksAreManual><DefaultTaskEVMethod>0</DefaultTaskEVMethod><ProjectExternallyEdited>0</ProjectExternallyEdited><ActualsInSync>0</ActualsInSync><RemoveFileProperties>0</RemoveFileProperties><AdminProject>0</AdminProject>`+
  `<Calendars><Calendar><UID>1</UID><Name>Lịch công trường</Name><IsBaseCalendar>1</IsBaseCalendar><BaseCalendarUID>-1</BaseCalendarUID><WeekDays>${wk}${ex}</WeekDays></Calendar></Calendars><Tasks>`+
@@ -3785,8 +3810,8 @@ const RIB={
  'Xuất file':[['Bộ bản vẽ',[['sheets','Xuất bản vẽ…','pdf']]],['Xuất nhanh cả bộ',[['pdf','PDF khổ A3','pdf'],['dxf','CAD DXF','dxf'],['jpgset','Ảnh JPG','img']]],['Khác',[['dxf3','DXF 3D','dxf'],['png','Chụp màn hình PNG','img']]],['Ảnh nét cao',[['hq3','Ảnh 3D nét cao','img'],['hq3x4','Ảnh 3D in khổ lớn (×4)','img'],['hq2','Ảnh mặt bằng nét cao','img']]],['Video',[['clipvid','Xuất video trình chiếu','video'],['clip','Clip trình chiếu…','play']]],['Dữ liệu',[['xlsx','Xuất Excel tổng hợp','sheet'],['savejson','Dự án (.json)','save']]]]};
 let rtab='Kiến trúc';
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${IC[k]||''}</svg>`;
-function renderRibbon(){if(!REQUIRE_LOGIN)RIB['Tệp']=RIB['Tệp'].filter(g=>g[0]!=='Người dùng');const _ug=RIB['Tệp'].find(g=>g[0]==='Người dùng');if(_ug){if(!_ug.all)_ug.all=_ug[1];_ug[1]=_ug.all.filter(b=>b[0]!=='ownerkey'||isOwnerMe())}const VT=visTabs();if(!VT.includes(rtab))rtab=VT.find(k=>k!=='Tệp')||'Tệp';{const ps=$('ptype');if(ps)ps.value=ptypeOf()}$('tabs').innerHTML=VT.map(k=>`<button role="tab" class="${k===rtab?'on':''}" data-tab="${esc(k)}">${esc(k)}</button>`).join('');
- $('ribbon').innerHTML=RIB[rtab].map(([g,bs])=>`<div class="grp"><div class="btns">${bs.map(([a,l,i])=>(a==='furshow'&&(l=S.furHide?'Nội thất: đang ẩn':'Nội thất: đang hiện'),a==='bpshow'&&(l=S.bpHide?'Biện pháp: đang ẩn':'Biện pháp: đang hiện'),a==='furcost'&&(l=S.furNoCost?'Không tính dự toán':'Tính vào dự toán'),`<button class="rb ${isOn(a)?'on':''}${RO()&&!roOK(a)?' lk':''}" data-a="${a}" title="${esc(l)}${RO()&&!roOK(a)?' (chỉ xem: cần chủ phần mềm duyệt)':''}">${svg(i)}<span>${esc(l)}</span></button>`)).join('')}</div><div class="gl">${esc(g)}</div></div>`).join('')}
+function renderRibbon(){if(!REQUIRE_LOGIN)RIB['Tệp']=RIB['Tệp'].filter(g=>g[0]!=='Người dùng');const _ug=RIB['Tệp'].find(g=>g[0]==='Người dùng');if(_ug){if(!_ug.all)_ug.all=_ug[1];_ug[1]=_ug.all.filter(b=>b[0]!=='ownerkey'||isOwnerMe())}const NV=phNav(),PC=phRes(NV);{const ps=$('ptype');if(ps)ps.value=ptypeOf()}$('tabs').innerHTML=phTabs(NV,PC);
+ $('ribbon').innerHTML=phGroups(PC).map(([g,bs])=>`<div class="grp"><div class="btns">${bs.map(([a,l,i])=>(a==='furshow'&&(l=S.furHide?'Nội thất: đang ẩn':'Nội thất: đang hiện'),a==='bpshow'&&(l=S.bpHide?'Biện pháp: đang ẩn':'Biện pháp: đang hiện'),a==='furcost'&&(l=S.furNoCost?'Không tính dự toán':'Tính vào dự toán'),`<button class="rb ${isOn(a)?'on':''}${RO()&&!roOK(a)?' lk':''}" data-a="${a}" title="${esc(l)}${RO()&&!roOK(a)?' (chỉ xem: cần chủ phần mềm duyệt)':''}">${svg(i)}<span>${esc(l)}</span></button>`)).join('')}</div><div class="gl">${esc(g)}</div></div>`).join('')}
 function isOn(a){if(a==='zoneshow')return!S.zoneHide;if(a==='furshow')return!S.furHide;if(a==='bpshow')return!S.bpHide&&S.els.some(e=>e.t==='bptc');if(a==='furcost')return!S.furNoCost;if(a.startsWith('r3:'))return R?.mode===a.slice(3);if(a.startsWith('q3:'))return R?.q===a.slice(3);if(a.startsWith('t:'))return tool===a.slice(2);if(a.startsWith('v:'))return view===a.slice(2);if(a.startsWith('b:'))return btab===a.slice(2);return a==='grid'?showGrid:a==='dims'?showDims:a==='ortho'?ortho:a==='mic'?listening:a==='play'?!!playT:false}
 
 /* ========== hành động ========== */
@@ -4590,7 +4615,7 @@ function clipWrap(x,s,w){const out=[];for(const para of String(s).split('\n')){l
 function clipRR(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
 function clipDraw(x,W,H,sc,lt,gp){const k=Math.min(W,H)/1080,F='"Segoe UI",Roboto,Arial,sans-serif',a=Math.max(0,Math.min(1,lt/0.6,(sc.dur-lt)/0.5));
  /* logo */
- x.save();x.globalAlpha=0.92;x.font=`700 ${26*k}px ${F}`;const tw=x.measureText('TUNA BUILDER').width;clipRR(x,28*k,26*k,tw+44*k,46*k,10*k);x.fillStyle='rgba(11,60,107,0.82)';x.fill();x.fillStyle='#fff';x.fillText('TUNA',50*k,58*k);x.fillStyle='#ffa31a';x.fillText('BUILDER',50*k+x.measureText('TUNA ').width,58*k);
+ x.save();x.globalAlpha=0.92;x.font=`700 ${26*k}px ${F}`;const tw=x.measureText('TUNA BUILDER ALL IN ONE').width;clipRR(x,28*k,26*k,tw+44*k,46*k,10*k);x.fillStyle='rgba(11,60,107,0.82)';x.fill();x.fillStyle='#fff';x.fillText('TUNA',50*k,58*k);x.fillStyle='#ffa31a';x.fillText('BUILDER',50*k+x.measureText('TUNA ').width,58*k);x.fillStyle='#fff';x.fillText('ALL IN ONE',50*k+x.measureText('TUNA '+'BUILDER ').width,58*k);
  if(!sc.card){x.font=`600 ${22*k}px ${F}`;x.fillStyle='rgba(0,0,0,0.45)';const nm=CLIP.title;x.fillText(nm,30*k+1.5*k,100*k+1.5*k);x.fillStyle='#fff';x.fillText(nm,30*k,100*k)}x.restore();
  if(sc.card==='intro'||sc.card==='outro'){x.save();x.globalAlpha=a;const g=x.createLinearGradient(0,H*0.22,0,H);g.addColorStop(0,'rgba(6,28,52,0)');g.addColorStop(0.22,'rgba(6,28,52,0.78)');g.addColorStop(1,'rgba(6,28,52,0.93)');x.fillStyle=g;x.fillRect(0,H*0.22,W,H*0.78);
   const cx=W/2;x.textAlign='center';let y=H*0.6;
@@ -4602,7 +4627,7 @@ function clipDraw(x,W,H,sc,lt,gp){const k=Math.min(W,H)/1080,F='"Segoe UI",Robot
    if(I.tot)R2.push(['Tổng mức (dự toán sơ bộ)',clipBil(I.tot)]);if(I.days)R2.push(['Thời gian thi công',I.days+' ngày ('+vnD(I.start)+' → '+vnD(I.end)+')']);
    const rh=58*k,w2=Math.min(W-120*k,1100*k),x0=cx-w2/2;let yy=H*0.42+40*k;x.textAlign='left';
    R2.forEach(([n,v],i)=>{x.fillStyle=i%2?'rgba(255,255,255,0.06)':'rgba(255,255,255,0.12)';x.fillRect(x0,yy,w2,rh-6*k);x.font=`500 ${28*k}px ${F}`;x.fillStyle='#d6e8f8';x.fillText(n,x0+22*k,yy+38*k);x.font=`800 ${32*k}px ${F}`;x.fillStyle='#ffd54a';x.textAlign='right';x.fillText(v,x0+w2-22*k,yy+39*k);x.textAlign='left';yy+=rh});
-   x.textAlign='center';x.font=`500 ${24*k}px ${F}`;x.fillStyle='#a9c4dd';x.fillText('Số liệu sơ bộ do phần mềm TUNA BUILDER tính từ mô hình, dùng để giới thiệu dự án.',cx,Math.min(H-40*k,yy+40*k))}
+   x.textAlign='center';x.font=`500 ${24*k}px ${F}`;x.fillStyle='#a9c4dd';x.fillText('Số liệu sơ bộ do phần mềm TUNA BUILDER ALL IN ONE tính từ mô hình, dùng để giới thiệu dự án.',cx,Math.min(H-40*k,yy+40*k))}
   x.restore()}
  else if(sc.title||(sc.lines&&sc.lines.some(Boolean))){x.save();x.globalAlpha=a;const mw=Math.min(W-120*k,1300*k);x.font=`800 ${44*k}px ${F}`;const tl=clipWrap(x,sc.title||'',mw-60*k);x.font=`500 ${30*k}px ${F}`;let ll=[];for(const s of sc.lines||[])if(s)ll=ll.concat(clipWrap(x,s,mw-60*k));
   x.font=`800 ${44*k}px ${F}`;let bw=Math.max(...tl.map(s=>x.measureText(s).width),0);x.font=`500 ${30*k}px ${F}`;bw=Math.max(bw,...ll.map(s=>x.measureText(s).width))+60*k;
@@ -4693,6 +4718,63 @@ function clipStop(why){if(!CLIP)return;const C0=CLIP;CLIP=null;const sc=C0.SC&&C
    log(`Đã xuất video ${nm} (${C0.W}×${C0.H}, ${(b.size/1048576).toFixed(1)} MB${why==='cut'?', Anh dừng giữa chừng nên video ngắn hơn clip':''}).`,'ok')};try{mr.stop()}catch(e){fin()}}
  else{fin();log('Đã kết thúc trình chiếu clip công trình','ok')}}
 
+/* ========== ribbon theo trình tự dự án ========== */
+const PHFIX=['Tệp','Xem','Xuất file'];
+const PHX=[
+ {k:'p1',no:1,n:'Chuẩn bị đầu tư',d:'Chủ trương đầu tư, báo cáo nghiên cứu khả thi, thẩm định, phê duyệt dự án, kế hoạch vốn',sub:[{n:'Thủ tục đầu tư',src:'Thủ tục đầu tư',g:[['Thủ tục đầu tư','*'],{g:'Sơ bộ quy mô, chi phí',b:[['tpllib','Thư viện mẫu công trình','house'],['b:5d','Sơ bộ tổng mức đầu tư','cost']]}]}]},
+ {k:'p2',no:2,n:'Thiết kế',d:'Nhập dữ liệu, dựng mô hình 2D/3D kiến trúc, kết cấu, ME, hạ tầng, giao thông; lập và thẩm định hồ sơ thiết kế',sub:[
+  {n:'Nhập dữ liệu',src:'Nhập dữ liệu',g:[['Nhập dữ liệu','Nguồn dữ liệu'],['Nhập dữ liệu','Giọng nói · AI'],['Nhập dữ liệu','Đo bóc trên bản vẽ']]},
+  {n:'Kiến trúc',src:'Kiến trúc',g:[['Kiến trúc','*']]},
+  {n:'Kết cấu',src:'Kết cấu',g:[['Kết cấu','*']]},
+  {n:'Hoàn thiện · ME',src:'Hoàn thiện · ME',g:[['Hoàn thiện · ME','*']]},
+  {n:'Hạ tầng · Cảnh quan',src:'Hạ tầng · Cảnh quan',g:[['Hạ tầng · Cảnh quan','*']]},
+  {n:'Giao thông',src:'Giao thông',g:[['Giao thông','*']]},
+  {n:'Kè · Đê',src:'Kè · Đê',g:[['Kè · Đê','*']]},
+  {n:'Hồ sơ thiết kế',src:'Tiêu chuẩn VN',g:[{g:'Bản vẽ thiết kế',b:[['sheets','Xuất bộ bản vẽ…','pdf'],['cuts','Danh sách mặt cắt','sheet']]},['Tiêu chuẩn VN','*'],{g:'Thẩm định, phê duyệt',b:[['tttk','Phê duyệt thiết kế, dự toán','check']]}]}]},
+ {k:'p3',no:3,n:'Dự toán',d:'Đo bóc khối lượng, định mức, đơn giá, dự toán xây dựng, phân tích vật tư',sub:[{n:'Dự toán',g:[['Nhập dữ liệu','Đo bóc trên bản vẽ'],['4D · 5D · 6D','Khối lượng, chi phí 5D'],['Thi công · Hợp đồng','Định mức'],{g:'Phê duyệt',b:[['tttk','Phê duyệt thiết kế, dự toán','check']]},{g:'Xuất',b:[['xlsx','Xuất Excel tổng hợp','sheet']]}]}]},
+ {k:'p4',no:4,n:'Đấu thầu',d:'Kế hoạch lựa chọn nhà thầu, hồ sơ mời thầu, hồ sơ dự thầu, đánh giá, kết quả',sub:[{n:'Đấu thầu',src:'Đấu thầu',g:[['Đấu thầu','*']]}]},
+ {k:'p5',no:5,n:'Hợp đồng',d:'Thương thảo, ký kết hợp đồng thi công, kế hoạch vốn cho hợp đồng',sub:[{n:'Hợp đồng',g:[{g:'Căn cứ ký kết',b:[['dtqd','Quyết định trúng thầu','sign'],['dtgia','Giá dự thầu','cost']]},['Thi công · Hợp đồng','Hợp đồng'],{g:'Vốn',b:[['ttvon','Kế hoạch vốn','cost']]}]}]},
+ {k:'p6',no:6,n:'Thi công',d:'Khởi công, tiến độ, biện pháp thi công, vật tư, quản lý chất lượng, nghiệm thu, nhật ký',sub:[{n:'Thi công',g:[{g:'Khởi công',b:[['ttkc','Giấy phép, khởi công','helmet']]},['Thi công · Hợp đồng','Tiến độ thi công'],['4D · 5D · 6D','Tiến độ 4D'],['Thi công · Hợp đồng','Biện pháp'],{g:'Vật tư',b:[['b:vt','Phân tích vật tư','sheet'],['b:dm','Định mức TT 38/2026','book']]},['Thi công · Hợp đồng','Chất lượng · Nghiệm thu'],{g:'Báo cáo',b:[['ttbc','Báo cáo giám sát, đánh giá','book']]},['Thi công · Hợp đồng','Xuất'],['4D · 5D · 6D','Xuất']]}]},
+ {k:'p7',no:7,n:'Hoàn thành · Bàn giao',d:'Nghiệm thu hoàn thành, hồ sơ hoàn công, bàn giao đưa vào sử dụng, bảo hành, vận hành',sub:[{n:'Hoàn thành · Bàn giao',g:[{g:'Nghiệm thu hoàn thành',b:[['qlcl','Hồ sơ nghiệm thu hoàn thành','check'],['hoancong','Bản vẽ hoàn công','sign']]},{g:'Bàn giao, bảo hành',b:[['bgsd','Bàn giao, bảo hành','hand']]},['4D · 5D · 6D','Vận hành 6D'],{g:'Giới thiệu công trình',b:[['clip','Clip trình chiếu công trình','play']]}]}]},
+ {k:'p8',no:8,n:'Thanh quyết toán',d:'Thanh toán, quyết toán hợp đồng, thanh lý hợp đồng, quyết toán dự án hoàn thành',sub:[{n:'Thanh quyết toán',g:[['Thi công · Hợp đồng','Hoàn thành · Quyết toán'],{g:'Thanh toán theo hợp đồng',b:[['tctu','Tạm ứng hợp đồng','cost'],['tctt','Thanh toán khối lượng','cost']]},{g:'Dự án hoàn thành (chủ đầu tư)',b:[['qtoan','Quyết toán dự án','cost'],['ttbc','Báo cáo giám sát, đánh giá','book']]},['Thủ tục đầu tư','Kết thúc'],{g:'Xuất',b:[['xlsx','Xuất Excel tổng hợp','sheet']]}]}]},
+ {k:'p9',no:9,n:'Tài chính',d:'Tài chính dự án: vốn, thu chi, kho, chứng từ',sub:[{n:'Tài chính',src:'Tài chính',g:[['Tài chính','*']]},{n:'Tài chính',ph:1,g:[{g:'Vốn, thanh toán',b:[['ttvon','Kế hoạch vốn','cost'],['qtoan','Thanh toán, quyết toán','cost'],['xlsx','Xuất Excel tổng hợp','sheet']]}]}]}];
+const PHTAB={'Kiến trúc':'p2','Kết cấu':'p2','Hoàn thiện · ME':'p2','Giao thông':'p2','Kè · Đê':'p2','Hạ tầng · Cảnh quan':'p2','Nhập dữ liệu':'p2','Tiêu chuẩn VN':'p2','4D · 5D · 6D':'p6','Thi công · Hợp đồng':'p6','Thủ tục đầu tư':'p1','Đấu thầu':'p4','Tài chính':'p9'};
+const PHPREF={dd:'Kiến trúc',cn:'Kết cấu',gt:'Giao thông',ht:'Giao thông',nn:'Kè · Đê'};
+const PHLAST={};
+function phGuess(name){const s=norm(name);return/tai chinh|ke toan|chung tu|thu chi|(^| )kho( |$)|ngan sach|dong tien|cong no|ngan hang|thue/.test(s)?'p9':/quyet toan|thanh toan|tam ung|thanh ly/.test(s)?'p8':/ban giao|bao hanh|van hanh|hoan thanh/.test(s)?'p7':/nghiem thu|chat luong|tien do|bien phap|nhat ky|khoi cong|thi cong/.test(s)?'p6':/hop dong|thuong thao|bao lanh/.test(s)?'p5':/dau thau|nha thau|moi thau|du thau/.test(s)?'p4':/du toan|dinh muc|don gia|khoi luong|do boc|tong muc/.test(s)?'p3':/chu truong|kha thi|thu tuc dau tu|ke hoach von/.test(s)?'p1':''}
+function phNav(){let vt=[];try{vt=visTabs()}catch(e){vt=Object.keys(RIB)}const hid=new Set(Object.keys(RIB).filter(t=>!vt.includes(t)&&!PHFIX.includes(t)&&(PHTAB[t]||phGuess(t)||'p2')==='p2')),used=new Set(),K=(t,g)=>t+'\u0001'+g,grpOf=(t,g)=>(RIB[t]||[]).filter(x=>g==='*'||x[0]===g);
+ PHX.forEach(p=>p.sub.forEach(s=>s.g.forEach(r=>{if(Array.isArray(r))grpOf(r[0],r[1]).forEach(x=>used.add(K(r[0],x[0])))})));
+ const P=PHX.map(p=>Object.assign({},p,{sub:p.sub.map(s=>Object.assign({},s,{G:[]}))}));
+ P.forEach(p=>p.sub.forEach(s=>{if(s.src&&hid.has(s.src))return;s.g.forEach(r=>{if(Array.isArray(r)){if(!hid.has(r[0]))grpOf(r[0],r[1]).forEach(x=>s.G.push(x))}else s.G.push([r.g,r.b])})}));
+ Object.keys(RIB).forEach(t=>{if(PHFIX.includes(t)||hid.has(t))return;const known=!!PHTAB[t];(RIB[t]||[]).forEach(x=>{if(used.has(K(t,x[0])))return;const pk=known?(phGuess(x[0])||PHTAB[t]):(phGuess(t)||'p2'),p=P.find(q=>q.k===pk);
+  if(p.sub.length&&p.sub[0].ph)p.sub.splice(0,1);
+  let s=p.sub.find(q=>q.src===t);if(!s&&(p.k==='p2'||!known||!p.sub.length)){s={n:t,src:t,G:[]};const hi=p.sub.findIndex(q=>q.n==='Hồ sơ thiết kế');if(hi>=0)p.sub.splice(hi,0,s);else p.sub.push(s)}if(!s)s=p.sub[0];s.G.push(x)})});
+ P.forEach(p=>{p.sub=p.sub.filter(s=>s.G.length);if(p.sub.some(s=>!s.ph))p.sub=p.sub.filter(s=>!s.ph)});return P}
+function phDefSub(p){const L=PHLAST[p.k],pt=ptypeOf();return p.sub.find(s=>s.n===L)||(p.k==='p2'&&p.sub.find(s=>s.n===PHPREF[pt]))||p.sub[0]}
+function phRes(P){let t=String(rtab||'');if(PHFIX.includes(t)&&RIB[t])return{fix:t};
+ let p,s;const m=/^(p\d)(?:\|(.*))?$/.exec(t);
+ if(m){p=P.find(q=>q.k===m[1]);if(p)s=p.sub.find(q=>q.n===m[2])}
+ else{for(const q of P){const f=q.sub.find(x=>x.src===t||x.n===t);if(f){p=q;s=f;break}}if(!p)p=P.find(q=>q.k===(PHTAB[t]||phGuess(t)||'p2'))}
+ if(!p||!p.sub.length)p=P.find(q=>q.k==='p2'&&q.sub.length)||P.find(q=>q.sub.length);
+ if(!s)s=phDefSub(p);rtab=p.k+'|'+s.n;PHLAST[p.k]=s.n;return{p,s}}
+function phTabs(P,c){const st=+S.stage||0,cp=c.p?.k,fx=k=>`<button role="tab" class="fx ${c.fix===k?'on':''}" data-tab="${esc(k)}">${esc(k)}</button>`;
+ const steps=P.map((p,i)=>`${i?'<i class="pha" aria-hidden="true">›</i>':''}<button role="tab" class="ph${p.k===cp?' on':''}${st===p.no?' cur':''}${st>p.no?' done':''}" data-tab="${p.k}" title="Giai đoạn ${p.no}: ${esc(p.n)}. ${esc(p.d)}${st===p.no?' (dự án đang ở giai đoạn này)':''}"><b>${st>p.no?'✓':p.no}</b><span>${esc(p.n)}</span></button>`).join('');
+ let sub='';if(c.p){const p=c.p,nx=P.find(q=>q.no===p.no+1);sub=`<span class="phl">${p.no}. ${esc(p.n)}</span>`+(p.sub.length>1?p.sub.map(s=>`<button class="pill${s===c.s?' on':''}" data-tab="${esc(p.k+'|'+s.n)}">${esc(s.n)}</button>`).join(''):`<span class="phd">${esc(p.d)}</span>`)+`<span class="sp"></span>`+(nx?`<button class="pill nx" data-tab="${nx.k}" title="Sang giai đoạn tiếp theo">Tiếp: ${nx.no}. ${esc(nx.n)} ›</button>`:'')}
+ else sub=`<span class="phl">${esc(c.fix)}</span><span class="phd">Các giai đoạn 1 → 9 sắp theo trình tự một dự án đầu tư xây dựng. Bấm vào từng giai đoạn để mở công cụ tương ứng.</span><span class="sp"></span>`;
+ sub+=`<label class="stg" title="Đánh dấu dự án đang ở giai đoạn nào; các giai đoạn trước được đánh dấu đã xong">Dự án đang ở <select id="stageSel"${RO()?' disabled':''}><option value="0">— chưa đặt —</option>${P.map(p=>`<option value="${p.no}"${st===p.no?' selected':''}>${p.no}. ${esc(p.n)}</option>`).join('')}</select></label>`;
+ return`<div class="phs">${fx('Tệp')}<i class="phg" aria-hidden="true"></i>${steps}<span class="sp"></span>${fx('Xem')}${fx('Xuất file')}</div><div class="subs">${sub}</div>`}
+function phGroups(c){if(c.fix)return RIB[c.fix];const seen=new Set();return c.s.G.map(([g,bs])=>[g,bs.filter(b=>!seen.has(b[0])&&seen.add(b[0]))]).filter(g=>g[1].length)}
+function phSetStage(n){n=Math.max(0,Math.min(9,+n||0));if(RO())return roMsg();mut(()=>{S.stage=n},n?'Dự án đang ở giai đoạn '+n+'. '+PHX[n-1].n:'Đã bỏ đánh dấu giai đoạn dự án');renderRibbon()}
+function phGo(no){const p=PHX.find(q=>q.no===no);if(!p)return'';rtab=p.k;renderRibbon();return'Mở giai đoạn '+p.no+'. '+p.n}
+const PHVOI=[[1,/chuan bi( dau tu)?|^dau tu$|thu tuc dau tu/],[2,/thiet ke/],[3,/du toan/],[4,/dau thau/],[5,/hop dong/],[6,/thi cong/],[7,/hoan thanh|ban giao|bao hanh/],[8,/quyet toan|thanh toan/],[9,/tai chinh/]];
+function phNo(t){t=t.trim();const d=/^(so )?(\d)\b/.exec(t);if(d)return+d[2];const f=PHVOI.find(([,re])=>re.test(t));return f?f[0]:0}
+function navCmd(s){let m;
+ if((m=/^(du an )?(dang o|hien (dang )?o)( giai doan)? (.+)$/.exec(s))||(m=/^(dat|danh dau) (giai doan|buoc) hien tai( la| thanh)? ?(.*)$/.exec(s))){const t=m[m.length-1]||'',no=t?phNo(t):(+String(rtab).replace(/^p(\d).*/,'$1')||0);if(no){phSetStage(no);return'Đặt giai đoạn hiện tại của dự án: '+no+'. '+PHX[no-1].n}}
+ if(/^(sang |den |qua )?(giai doan|buoc) (tiep( theo)?|sau)$/.test(s)){const c=+String(rtab).replace(/^p(\d).*/,'$1')||0;return phGo(Math.min(9,c+1))}
+ if(/^(sang |den |qua )?(giai doan|buoc) truoc$/.test(s)){const c=+String(rtab).replace(/^p(\d).*/,'$1')||2;return phGo(Math.max(1,c-1))}
+ if((m=/^(mo |xem |chuyen (sang |den )?|sang |den |ve |qua )?(giai doan|buoc) (.+)$/.exec(s))){const no=phNo(m[4]);if(no)return phGo(no)}
+ return''}
+
 /* ========== lệnh chữ / giọng nói ========== */
 const NUMW={khong:0,mot:1,hai:2,ba:3,bon:4,tu:4,nam:5,lam:5,sau:6,bay:7,tam:8,chin:9,muoi:10};
 function nums(s){s=s.replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/(\d)\s*phay\s*(\d)/g,'$1.$2').replace(/\bam\s+(\d)/g,'-$1');
@@ -4714,7 +4796,8 @@ function findLevel(s){const m=s.match(/tang\s*(\d+)/);if(m){const n=+m[1];return
 function runCmd(raw,src){const s0=String(raw||'').trim();if(!s0)return;if(RO())return roMsg();log((src==='voice'?'🎙 ':src==='ai'?'🤖 ':'')+s0,'u');const s=wordNums(norm(s0).replace(/[.;!?…]+$/,'').replace(/[.?!]\s+/g,' '));const n=nums(s).map(mm);let r='';
  try{
  if((tool==='wall'||tool==='beam')&&draw0&&/^-?\d+([.,]\d+)?$/.test(s.trim())){const L=n[0];const m=mouse?.w||[draw0[0]+1,draw0[1]];let dx=m[0]-draw0[0],dy=m[1]-draw0[1],d=Math.hypot(dx,dy)||1;place([r3(draw0[0]+dx/d*L),r3(draw0[1]+dy/d*L)]);drawPlan();return log('Đã vẽ đoạn dài '+fmt(L)+' m','ok')}
- if(/hoan tac|undo|quay lai/.test(s)){undo();r='Đã hoàn tác'}
+ if((r=navCmd(s))){}
+ else if(/hoan tac|undo|quay lai/.test(s)){undo();r='Đã hoàn tác'}
  else if(/lam lai|redo/.test(s)){redo();r='Đã làm lại'}
  else if(/tro giup|huong dan|danh sach lenh|^lenh$/.test(s)){showHelp();r='Mở danh sách lệnh'}
  else if(/(dung|ve|tao).*(tu|theo) (anh|hinh)/.test(s)&&!/ban ve/.test(s)){openImport('photo');r='Mở mục dựng mô hình từ ảnh nhà'}
@@ -4782,7 +4865,7 @@ function runCmd(raw,src){const s0=String(raw||'').trim();if(!s0)return;if(RO())r
  if(r)log(r,'ok')}
 $('cmdbar').addEventListener('submit',e=>{e.preventDefault();const v=$('cmd').value;$('cmd').value='';runCmd(v)});
 function showHelp(){modal('Danh sách lệnh (gõ hoặc nói)',`<p>Đơn vị mặc định là mét; số từ 50 trở lên hiểu là milimét (ví dụ 220 = 0,22 m). Có thể nói “3 phẩy 5” cho 3,5.</p>
-<table class="tbl"><tbody>${[['vẽ nhà 12 x 9','Nhà có tường bao, cửa, cột góc, sàn'],['vẽ phòng 4 x 5 tại 12 0','Phòng chữ nhật tại tọa độ'],['tường 0 0 10 0','Tường từ (0;0) đến (10;0)'],['tường dày 220','Đặt chiều dày tường'],['cột 5 5','Cột tại (5;5)'],['lưới cột 4 3 bước 5 4','Lưới 4×3 cột, bước 5 m và 4 m'],['cửa đi 0.9','Cửa đi trên tường đang chọn hoặc tường còn trống'],['cửa sổ 1.4','Cửa sổ'],['dầm 0 0 12 0','Dầm'],['sàn','Sàn phủ kín mặt bằng tầng'],['tạo trục','Lưới trục tự động'],['cột tại giao trục','Đặt cột tại giao điểm trục'],['thêm tầng 3.3','Thêm tầng cao 3,3 m'],['sao chép tầng 1','Nhân bản tầng'],['chuyển tầng 2','Làm việc ở tầng 2'],['xem 3D · mặt bằng · chia đôi','Đổi khung nhìn'],['mô phỏng tiến độ','Phát 4D'],['chi phí · tài sản','Mở bảng 5D, 6D'],['xuất PDF · xuất DXF · xuất DXF 3D · xuất ảnh · xuất Excel','Xuất tệp'],['xóa · hoàn tác · làm lại','Sửa']].map(([a,b])=>`<tr><td><code>${a}</code></td><td>${b}</td></tr>`).join('')}</tbody></table>
+<table class="tbl"><tbody>${[['vẽ nhà 12 x 9','Nhà có tường bao, cửa, cột góc, sàn'],['vẽ phòng 4 x 5 tại 12 0','Phòng chữ nhật tại tọa độ'],['tường 0 0 10 0','Tường từ (0;0) đến (10;0)'],['tường dày 220','Đặt chiều dày tường'],['cột 5 5','Cột tại (5;5)'],['lưới cột 4 3 bước 5 4','Lưới 4×3 cột, bước 5 m và 4 m'],['cửa đi 0.9','Cửa đi trên tường đang chọn hoặc tường còn trống'],['cửa sổ 1.4','Cửa sổ'],['dầm 0 0 12 0','Dầm'],['sàn','Sàn phủ kín mặt bằng tầng'],['tạo trục','Lưới trục tự động'],['cột tại giao trục','Đặt cột tại giao điểm trục'],['thêm tầng 3.3','Thêm tầng cao 3,3 m'],['sao chép tầng 1','Nhân bản tầng'],['chuyển tầng 2','Làm việc ở tầng 2'],['xem 3D · mặt bằng · chia đôi','Đổi khung nhìn'],['mô phỏng tiến độ','Phát 4D'],['chi phí · tài sản','Mở bảng 5D, 6D'],['xuất PDF · xuất DXF · xuất DXF 3D · xuất ảnh · xuất Excel','Xuất tệp'],['xóa · hoàn tác · làm lại','Sửa'],['giai đoạn 4 · giai đoạn thi công · bước tiếp · bước trước','Chuyển giữa các giai đoạn dự án trên thanh công cụ'],['dự án đang ở giai đoạn thi công · đặt giai đoạn hiện tại','Đánh dấu giai đoạn hiện tại của dự án']].map(([a,b])=>`<tr><td><code>${a}</code></td><td>${b}</td></tr>`).join('')}</tbody></table>
 <p class="note">Phím tắt: W tường, C cột, D cửa đi, N cửa sổ, S sàn, R phòng, B dầm, Esc chọn, Delete xóa, Ctrl+Z hoàn tác, F vừa màn hình.</p>`)}
 
 /* giọng nói */
@@ -4823,7 +4906,7 @@ function chatOpen(on){const c=$('chat');on=on??c.hidden;c.hidden=!on;$('aiTop').
   if(!cl)$('chatSt').textContent='Trợ lý AI chỉ chạy khi mở phần mềm trên Claude.';
   if(!CH.length)chatWelcome();if(!isTouch())$('chatIn').focus()}else if(listening&&vTarget==='chat')toggleMic()}
 const CSUG=['Hướng dẫn tôi dùng phần mềm','Tổng dự toán hiện bao nhiêu?','Vẽ nhà 10 x 8 rồi thêm tầng 3,3 m','Định mức đổ bê tông cột là bao nhiêu?','Chi phí dự phòng tính thế nào theo quy định?','Bố trí ME tự động cho công trình'];
-function chatWelcome(){chatAdd('a','Chào anh, em là trợ lý AI của TUNA BUILDER. Anh có thể hỏi về cách dùng phần mềm, định mức, đơn giá, dự toán, tiến độ, tiêu chuẩn thiết kế; hoặc ra lệnh để em vẽ, sửa mô hình, mở bảng, xuất tệp.');
+function chatWelcome(){chatAdd('a','Chào anh, em là trợ lý AI của TUNA BUILDER ALL IN ONE. Anh có thể hỏi về cách dùng phần mềm, định mức, đơn giá, dự toán, tiến độ, tiêu chuẩn thiết kế; hoặc ra lệnh để em vẽ, sửa mô hình, mở bảng, xuất tệp.');
  const g=$('chatSug');g.innerHTML='';for(const s of CSUG){const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>chatSend(s);g.appendChild(b)}}
 function chatAdd(cls,text){const d=document.createElement('div');d.className='cm '+cls;d.textContent=text;$('chatLog').appendChild(d);$('chatLog').scrollTop=1e9;return d}
 const cleanMd=s=>String(s||'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/^\s*\*\s+/gm,'• ').replace(/`([^`]+)`/g,'$1');
@@ -4832,12 +4915,12 @@ function projBrief(){const lv=lvSorted().map(l=>{const c={};for(const e of S.els
  let td=null;try{const ts=S.tasks||[];if(ts.length){const st=ts.map(x=>x.start).filter(Boolean).sort();td={so_cong_viec:ts.length,bat_dau:st[0]||S.sched?.start,tong_ngay:Math.max(...ts.map(x=>(+new Date(x.start)||0)+x.dur*864e5))>0?Math.round((Math.max(...ts.map(x=>+new Date(x.start)+x.dur*864e5))-Math.min(...ts.map(x=>+new Date(x.start))))/864e5):null}}}catch(e){}
  return{ten_cong_trinh:S.info?.name,tang_hien_hanh:lvOf(curLv)?.name,cac_tang:lv,du_toan_dong:es,tien_do:td}}
 const CTOOLS=[
- {name:'run_command',description:'Thực hiện một lệnh của phần mềm TUNA BUILDER (một lệnh mỗi lần gọi). Cú pháp tiếng Việt, đơn vị mét: "vẽ nhà 12 x 9", "vẽ phòng 4 x 5 tại 12 0", "tường 0 0 10 0", "tường dày 220", "cột 5 5", "lưới cột 4 3 bước 5 4", "cửa đi 0.9", "cửa sổ 1.4", "dầm 0 0 12 0", "sàn", "tạo trục", "cột tại giao trục", "thêm tầng 3.3", "sao chép tầng 1", "chuyển tầng 2", "xem 3D", "mặt bằng", "chia đôi", "mô phỏng tiến độ", "chi phí", "tài sản", "xuất PDF", "xuất DXF", "xuất Excel", "xuất ảnh", "xóa", "hoàn tác", "làm lại". Trả về thông báo của phần mềm.',inputSchema:{type:'object',properties:{command:{type:'string'}},required:['command']},execute:({command})=>{const n0=LOG.length;runCmd(String(command||''),'ai');const out=LOG.slice(n0).filter(x=>x.c!=='u').map(x=>(x.c==='er'?'LỖI: ':'')+x.m);return{ket_qua:out.join(' | ')||'Đã chạy'}}},
+ {name:'run_command',description:'Thực hiện một lệnh của phần mềm TUNA BUILDER ALL IN ONE (một lệnh mỗi lần gọi). Cú pháp tiếng Việt, đơn vị mét: "vẽ nhà 12 x 9", "vẽ phòng 4 x 5 tại 12 0", "tường 0 0 10 0", "tường dày 220", "cột 5 5", "lưới cột 4 3 bước 5 4", "cửa đi 0.9", "cửa sổ 1.4", "dầm 0 0 12 0", "sàn", "tạo trục", "cột tại giao trục", "thêm tầng 3.3", "sao chép tầng 1", "chuyển tầng 2", "xem 3D", "mặt bằng", "chia đôi", "mô phỏng tiến độ", "chi phí", "tài sản", "xuất PDF", "xuất DXF", "xuất Excel", "xuất ảnh", "xóa", "hoàn tác", "làm lại". Trả về thông báo của phần mềm.',inputSchema:{type:'object',properties:{command:{type:'string'}},required:['command']},execute:({command})=>{const n0=LOG.length;runCmd(String(command||''),'ai');const out=LOG.slice(n0).filter(x=>x.c!=='u').map(x=>(x.c==='er'?'LỖI: ':'')+x.m);return{ket_qua:out.join(' | ')||'Đã chạy'}}},
  {name:'ribbon_action',description:'Bấm một chức năng trên ribbon: "autome" (bố trí ME tự động), "matlib" (thư viện vật liệu), "sample" (mẫu nhà 2 tầng), "automong" (móng tự động), "sched" (lập tiến độ tự động), "autofur" (bố trí nội thất tự động), "sheets" (mở hộp thoại Xuất bản vẽ), "cuts" (danh sách mặt cắt, xem cắt 3D), "pdf"/"dxf"/"jpgset" (xuất cả bộ bản vẽ ra PDF/CAD/ảnh JPG), "dtset"/"dthsmt"/"dthsdt"/"dtbc"/"dtzip" (hồ sơ đấu thầu: thông tin gói thầu, hồ sơ mời thầu, hồ sơ dự thầu, báo cáo đánh giá, xuất trọn bộ), "tcpn"/"tcnxt"/"tcvon"/"tctt"/"tcq"/"tchd"/"tcso"/"tczip" (tài chính: phiếu nhập xuất kho, nhập xuất tồn, tờ trình ứng/cấp vốn, thanh toán, phiếu thu chi, hóa đơn, sổ theo dõi), "ttdt"/"ttzip" (thủ tục đầu tư của chủ đầu tư: trình tự, theo dõi, xuất trọn bộ tờ trình, quyết định), "autosite" (bố trí tổng mặt bằng quanh nhà: san nền, tường rào, cổng, sân, đường, cỏ, bồn hoa, cây xanh, đèn sân vườn, rãnh, hố ga, bể tự hoại).',inputSchema:{type:'object',properties:{action:{type:'string'}},required:['action']},execute:({action})=>{const ok=['autome','matlib','sample','automong','sched','autosite','tpllib','autofur','sheets','pdf','dxf','jpgset','cuts','dtset','dthsmt','dthsdt','dtbc','dtzip','ttdt','ttzip','tcpn','tcnxt','tcvon','tctt','tcq','tchd','tcso','tczip'];if(!ok.includes(action))throw new Error('Chức năng không hỗ trợ');const n0=LOG.length;act(action);return{ket_qua:LOG.slice(n0).map(x=>x.m).join(' | ')||'Đã thực hiện'}}},
  {name:'project_info',description:'Đọc thông tin dự án đang mở: các tầng, số cấu kiện, dự toán (đồng), tiến độ.',inputSchema:{type:'object',properties:{}},execute:()=>projBrief()},
  {name:'quantity_table',description:'Đọc bảng khối lượng và đơn giá của dự án: mã định mức, tên công việc, đơn vị, khối lượng, thành tiền (đồng).',inputSchema:{type:'object',properties:{}},execute:()=>{const E=estimate();return{cong_viec:E.rows.slice(0,80).map(r=>({ma:r.code,ten:r.n,dv:r.u,kl:+(+r.q).toFixed(3),thanh_tien:Math.round(r.vl+r.nc+r.m)})),thiet_bi:E.eqRows.map(r=>({ten:r.n,dv:r.u,sl:r.q,thanh_tien:Math.round(r.v)}))}}},
  {name:'norm_lookup',description:'Tra hao phí định mức đã có trong phần mềm (theo TT 38/2026/TT-BXD) bằng mã hoặc từ khóa.',inputSchema:{type:'object',properties:{q:{type:'string'}},required:['q']},execute:({q})=>{const k=norm(q);const L=(typeof DM38!=='undefined'?DM38:[]).filter(d=>norm(d.code+' '+d.name).includes(k)).slice(0,12);return L.length?L:{ket_qua:'Không có trong thư viện định mức của phần mềm'}}}];
-function chatPrompt(){return `Bạn là trợ lý AI trong phần mềm TUNA BUILDER (vẽ 2D/3D kiểu BIM, bóc khối lượng, định mức, dự toán, tiến độ 4D, chi phí 5D, tài sản 6D, hợp đồng, biện pháp thi công) dùng ở Việt Nam. Người dùng là "anh", bạn xưng "em". Trả lời tiếng Việt, ngắn gọn, rõ ràng, văn phong chuyên nghiệp, không dùng ký hiệu markdown như ** hay #; dùng gạch đầu dòng "-" khi liệt kê.
+function chatPrompt(){return `Bạn là trợ lý AI trong phần mềm TUNA BUILDER ALL IN ONE (vẽ 2D/3D kiểu BIM, bóc khối lượng, định mức, dự toán, tiến độ 4D, chi phí 5D, tài sản 6D, hợp đồng, biện pháp thi công) dùng ở Việt Nam. Người dùng là "anh", bạn xưng "em". Trả lời tiếng Việt, ngắn gọn, rõ ràng, văn phong chuyên nghiệp, không dùng ký hiệu markdown như ** hay #; dùng gạch đầu dòng "-" khi liệt kê.
 Căn cứ phần mềm đang áp dụng: Nghị định 206/2026/NĐ-CP và Thông tư 36/2026/TT-BXD (quản lý chi phí, lập dự toán), Thông tư 38/2026/TT-BXD (định mức), Nghị định 210/2026/NĐ-CP (hợp đồng), Nghị định 207/2026/NĐ-CP (chất lượng, bảo hành), QCVN 06:2022/BXD. Không bịa số hiệu văn bản, mã định mức hay số liệu; chưa chắc thì nói rõ và khuyên anh kiểm tra văn bản gốc.
 Khi anh yêu cầu vẽ, sửa, mở bảng, xuất tệp: dùng công cụ run_command (mỗi lệnh một lần gọi, có thể gọi nhiều lần liên tiếp) hoặc ribbon_action, rồi báo lại ngắn gọn đã làm gì. Khi hỏi về số liệu dự án: dùng project_info hoặc quantity_table, nêu số tiền có dấu chấm phân cách nghìn và đơn vị đồng. Khi hỏi hao phí định mức: dùng norm_lookup trước.`}
 async function chatSend(q){q=String(q||'').trim();if(!q||chatBusy)return;$('chatSug').innerHTML='';if(!smp&&cl)smp=await cl.use('sample').catch(()=>null);
@@ -4894,7 +4977,7 @@ $('fileIn').onchange=e=>{const f=e.target.files[0];if(f)readFile(f);e.target.val
 function readFile(f){const ext=(f.name.split('.').pop()||'').toLowerCase();
  if(ext==='dxf')return f.text().then(dxfStage).catch(e=>toast('Không đọc được DXF: '+e.message));
  if(ext==='pdf')return pdfStage(f);if(/^(png|jpe?g|webp|gif|bmp)$/.test(ext)||/^image\//.test(f.type))return imgStage(f,f.name);
- if(ext==='json')return f.text().then(t=>{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER');mut(()=>{S=Object.assign(blank(),d);curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);closeModal();fitPlan();R&&(R.fitted=false)}).catch(e=>toast(e.message));
+ if(ext==='json')return f.text().then(t=>{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');mut(()=>{S=Object.assign(blank(),d);curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);closeModal();fitPlan();R&&(R.fitted=false)}).catch(e=>toast(e.message));
  if(ext==='txt')return f.text().then(t=>{t.split(/\r?\n/).forEach(l=>runCmd(l));closeModal();setB('log',true)});
  const r=new FileReader();r.onload=()=>{try{const wb=XLSX.read(new Uint8Array(r.result),{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});importRows(rows,$('impRep')?.checked)}catch(err){toast('Không đọc được tệp: '+err.message)}};r.readAsArrayBuffer(f)}
 /* ---- DXF ---- */
@@ -4980,7 +5063,7 @@ async function aiImage(sm,wm){const st=$('iSt');st.textContent='AI đang đọc 
  try{const v=await sm.json(prompt,{images:[IMG.blob],modelTier:'complex'});const rows=Array.isArray(v)?v:(v.rows||v.elements||[]);if(!rows.length)throw new Error('AI không nhận ra cấu kiện nào trong hình');importRows(rows,$('impRep')?.checked)}
  catch(e){st.textContent=e.code==='not_granted'?'Chưa được cho phép dùng AI':'Lỗi: '+(e.message||e.code);$('iAI').disabled=false}}
 $('dmIn').onchange=e=>{const f=e.target.files[0];if(f)dmImport(f);e.target.value=''};
-$('jsonIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER');mut(()=>{S=Object.assign(blank(),d);curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);fitPlan();R&&(R.fitted=false)}catch(err){toast(err.message)}});e.target.value=''};
+$('jsonIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');mut(()=>{S=Object.assign(blank(),d);curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);fitPlan();R&&(R.fitted=false)}catch(err){toast(err.message)}});e.target.value=''};
 function importRows(rows,replace){let cnt=0,skip=0;
  mut(()=>{if(replace){S.levels=[];S.els=[];S.tasks=[]}
   const getLv=v=>{let n=norm(v);if(!n)return(S.levels.find(l=>l.id===curLv)||S.levels[0]||addLevel('Tầng 1')).id;if(/^\d+$/.test(n))n='tang '+n;let l=S.levels.find(l=>norm(l.name)===n);if(!l){l=addLevel(String(v).match(/^\d+$/)?'Tầng '+v:String(v))}return l.id};
@@ -5041,7 +5124,7 @@ async function exportPDF(){if(!window.jspdf)return toast('Chưa tải được t
  const frame=(title,scale,no,tot)=>{doc.setDrawColor(0);doc.setLineWidth(0.6);doc.rect(M,M,PW-2*M,PH-2*M);const x0=PW-M-190,y0=PH-M-TB;doc.rect(x0,y0,190,TB);doc.setLineWidth(0.25);
   doc.line(x0,y0+12,x0+190,y0+12);doc.line(x0,y0+24,x0+190,y0+24);doc.line(x0+120,y0+12,x0+120,y0+TB);
   const T=(s,x,y,h,b)=>{if(pdfTxt(doc,s,[x,y],h,{al:'l',b,c:[17,17,17]}))return;const im=textImg(s,h,'#111',0,b);doc.addImage(im.url,'PNG',x,y-im.h/2,im.w,im.h)};
-  T('TUNA BUILDER',x0+3,y0+4,2.6,true);T('Công trình: '+S.info.name,x0+3,y0+9,3.2,true);T(title,x0+3,y0+18,4.2,true);
+  T('TUNA BUILDER ALL IN ONE',x0+3,y0+4,2.6,true);T('Công trình: '+S.info.name,x0+3,y0+9,3.2,true);T(title,x0+3,y0+18,4.2,true);
   T('Chủ đầu tư: '+(S.info.owner||'…'),x0+3,y0+29,2.6);T('Người vẽ: '+(S.info.author||'…'),x0+3,y0+34,2.6);
   T('Tỷ lệ: '+scale,x0+123,y0+16,2.8);T('Ngày: '+date,x0+123,y0+21,2.8);T('Bản vẽ số: '+no+'/'+tot,x0+123,y0+30,2.8,true)};
  const tot=lvs.length+(R?1:0);
@@ -5444,7 +5527,7 @@ function drawSheet(pen,sh,G,o,no,tot,img){if(o.hc)sh={...sh,code:'HC.'+sh.code};
  tx('TÊN BẢN VẼ',[xa+2,yb+h*0.06],1.8*s,{al:'l'});tx(sh.title,[xa+rw/2,yb+h*0.2],fitTxt(sh.title,4*s,rw-6),{b:1});
  const cells=[['Tỷ lệ',den?'1:'+den:'–'],['Ngày',vnD(today())],['Ký hiệu',sh.code],['Tờ số',no+'/'+tot]],cw=rw/4;cells.forEach(([a,b],i)=>{const xx=xa+cw*i;if(i)ln([xx,yc],[xx,y0+h],0.2);tx(a,[xx+cw/2,yc+h*0.08],1.8*s);tx(b,[xx+cw/2,yc+h*0.2],fitTxt(b,3*s,cw-3),{b:1})});
  if(o.hc)hcStamp(pen,F,o,sh);
- tx('Lập bằng TUNA BUILDER',[F.ml+2,PH-F.mb-2],1.8,{al:'l',c:[120,120,120]});return den}
+ tx('Lập bằng TUNA BUILDER ALL IN ONE',[F.ml+2,PH-F.mb-2],1.8,{al:'l',c:[120,120,120]});return den}
 /* các loại bút */
 const rgbHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 function pdfPen(doc){const D={axis:[6,1.2,0.6,1.2],dash:[2,1.2]};return{
@@ -5796,7 +5879,7 @@ function mongChecks(A){const M=MDEF(),b=baseLv(),fl=S.els.filter(e=>e.t==='fnd')
  for(const f of fl){const c=S.els.find(e=>e.t==='col'&&e.lv===b.id&&Math.hypot(f.x-e.x,f.y-e.y)<0.1);if(!c)continue;const{N}=nTrib(c),p=N/(f.b*f.d)+2*f.df;if(p>M.R0)A('Cảnh báo',f,`Áp lực đáy móng sơ bộ ${fmt(p,1)} T/m² > R = ${fmt(M.R0,1)} T/m²`,'Tăng kích thước móng; tính theo TCVN 9362:2012')}}
 
 /* ========== đo bóc trên bản vẽ (ảnh nền, PDF) ==========
-   Ý tưởng tham khảo cách làm của các công cụ đo bóc mã nguồn mở (đặt tỷ lệ trước khi đo, hạng mục đo có hao hụt và hệ số, khoét trừ); mã viết riêng cho TUNA BUILDER. */
+   Ý tưởng tham khảo cách làm của các công cụ đo bóc mã nguồn mở (đặt tỷ lệ trước khi đo, hạng mục đo có hao hụt và hệ số, khoét trừ); mã viết riêng cho TUNA BUILDER ALL IN ONE. */
 const MKIND={area:['Diện tích','m²'],len:['Chiều dài','m'],count:['Đếm','cái']};
 const MCOL=['#1688d8','#f08a00','#2e9b57','#c0392b','#8e44ad','#16a2a6','#b7950b'];
 const MS=()=>{S.meas=S.meas||{conds:[],items:[],cur:null,nid:1};return S.meas};
@@ -6366,7 +6449,7 @@ const QLHS=[['I','HỒ SƠ PHÁP LÝ, CHUẨN BỊ ĐẦU TƯ'],[1,'Quyết đ�
  [13,'Nhật ký thi công xây dựng, nhật ký giám sát thi công','nk'],[14,'Biên bản nghiệm thu công việc xây dựng','cv'],[15,'Biên bản nghiệm thu giai đoạn thi công, bộ phận công trình','gd'],[16,'Kết quả thí nghiệm hiện trường, quan trắc, kiểm định (Thông tư 32/2026/TT-BXD)'],[17,'Biên bản nghiệm thu lắp đặt, chạy thử thiết bị','tb'],
  [18,'Bản vẽ hoàn công','hc'],[19,'Văn bản nghiệm thu về PCCC, môi trường (nếu thuộc diện)'],[20,'Thông báo kết quả kiểm tra công tác nghiệm thu của cơ quan chuyên môn (nếu thuộc diện)'],[21,'Hồ sơ giải quyết sự cố công trình (nếu có)'],[22,'Biên bản nghiệm thu hoàn thành hạng mục, công trình đưa vào sử dụng','ht'],
  ['IV','HỒ SƠ BÀN GIAO, VẬN HÀNH, BẢO TRÌ'],[23,'Quy trình vận hành, quy trình bảo trì công trình'],[24,'Biên bản bàn giao công trình; danh mục thiết bị, phụ tùng dự trữ','bg'],[25,'Hồ sơ bảo hành, bảo lãnh bảo hành']];
-function genHSHT(){const P=qlParties(),reg=qlReg(),c=t=>reg.filter(x=>x.t===t),tag={hd:'Có mẫu trong phần mềm (Hợp đồng)',itp:'Lập bằng TUNA BUILDER',nk:'Lập bằng TUNA BUILDER',hc:'Xuất từ mô hình (bản vẽ hoàn công)',bg:'Lập bằng TUNA BUILDER'};
+function genHSHT(){const P=qlParties(),reg=qlReg(),c=t=>reg.filter(x=>x.t===t),tag={hd:'Có mẫu trong phần mềm (Hợp đồng)',itp:'Lập bằng TUNA BUILDER ALL IN ONE',nk:'Lập bằng TUNA BUILDER ALL IN ONE',hc:'Xuất từ mô hình (bản vẽ hoàn công)',bg:'Lập bằng TUNA BUILDER ALL IN ONE'};
  const rows=QLHS.map(([a,b,t])=>typeof a==='string'?['**'+a+'**','**'+b+'**','','']:[a,b,t&&QLSO[t]?`${c(t).length} biên bản (${c(t).filter(x=>x.ok).length} đã ký)`:(tag[t]||''),'']);
  return[qlHead('DANH MỤC HỒ SƠ HOÀN THÀNH CÔNG TRÌNH','',projEnd()),'',`_ Lập theo Điều 28 và Phụ lục VII Nghị định 207/2026/NĐ-CP; danh mục dưới đây là khung tham khảo, chủ đầu tư rà soát theo nguyên văn Phụ lục VII và đặc thù công trình.`,'',
  qlTbl([7,55,22,16],[['STT','Tên hồ sơ, tài liệu','Tình trạng','Ghi chú'],...rows]),'','|CHỦ ĐẦU TƯ|NHÀ THẦU THI CÔNG XÂY DỰNG|','|(Ký, ghi rõ họ tên, đóng dấu)|(Ký, ghi rõ họ tên, đóng dấu)|','|||','|||',`|${P.a.dd||''}|${P.b.dd||''}|`].join('\n')}
@@ -6382,7 +6465,7 @@ const QLSTEP=[['Chuẩn bị trước khi khởi công','Điều 15 khoản 3; P
  ['Bàn giao, hồ sơ hoàn thành, bảo hành','Điều 28, 30, 32; Phụ lục VII','Bàn giao công trình kèm bản vẽ hoàn công, quy trình vận hành, bảo trì; lập và lưu trữ hồ sơ hoàn thành công trình; bảo hành tính từ ngày nghiệm thu.',['hs','hc','bg']]];
 function genTrinhTu(){return['# TRÌNH TỰ QUẢN LÝ CHẤT LƯỢNG VÀ NGHIỆM THU CÔNG TRÌNH XÂY DỰNG',`# Công trình: ${dots(S.info.name)}`,'','## Căn cứ:',...QLLEGAL.map(x=>'- '+x+';'),'',
  qlTbl([6,24,18,52],[['Bước','Nội dung','Căn cứ (NĐ 207/2026)','Việc phải làm, hồ sơ lập'],...QLSTEP.map((s,i)=>[i+1,s[0],s[1],s[2]])]),'',
- '_ Nghị định 207/2026/NĐ-CP quy định nội dung tối thiểu của biên bản nghiệm thu (Điều 14, 22, 23, 24), không bắt buộc một mẫu cố định; các mẫu trong TUNA BUILDER lập theo đủ các nội dung đó. Nhật ký thi công, bản vẽ hoàn công theo Phụ lục II; danh mục hồ sơ hoàn thành theo Phụ lục VII.'].join('\n')}
+ '_ Nghị định 207/2026/NĐ-CP quy định nội dung tối thiểu của biên bản nghiệm thu (Điều 14, 22, 23, 24), không bắt buộc một mẫu cố định; các mẫu trong TUNA BUILDER ALL IN ONE lập theo đủ các nội dung đó. Nhật ký thi công, bản vẽ hoàn công theo Phụ lục II; danh mục hồ sơ hoàn thành theo Phụ lục VII.'].join('\n')}
 const QLFORMS=[['tt','Trình tự quản lý chất lượng, nghiệm thu',genTrinhTu,'trinh_tu_QLCL'],['itp','Kế hoạch kiểm tra, nghiệm thu (Điều 15)',genITP,'ke_hoach_nghiem_thu'],['yc','Phiếu yêu cầu nghiệm thu',()=>genPhieuYC(null),'phieu_yeu_cau_nghiem_thu'],['vl','Biên bản nghiệm thu vật liệu đầu vào (Điều 14)',()=>genNTVL(null),'BB_nghiem_thu_vat_lieu'],
  ['cv','Biên bản nghiệm thu công việc xây dựng (Điều 22)',()=>genNTCV(null),'BB_nghiem_thu_cong_viec'],['gd','Biên bản nghiệm thu giai đoạn, bộ phận (Điều 23)',()=>genNTGD(null),'BB_nghiem_thu_giai_doan'],['tb','Biên bản nghiệm thu lắp đặt, chạy thử thiết bị',()=>genNTTB(null),'BB_nghiem_thu_thiet_bi'],
  ['ht','Biên bản nghiệm thu hoàn thành đưa vào sử dụng (Điều 24)',()=>genNTHT(qlReg().find(x=>x.id==='ht|ct')),'BB_nghiem_thu_hoan_thanh'],['nk','Nhật ký thi công xây dựng (Phụ lục II)',()=>genNKTC(),'nhat_ky_thi_cong'],['hs','Danh mục hồ sơ hoàn thành (Phụ lục VII)',genHSHT,'danh_muc_ho_so_hoan_thanh'],['bg','Biên bản bàn giao công trình (Điều 30)',genBanGiao,'BB_ban_giao']];
@@ -7589,7 +7672,7 @@ async function unlock(a){const role=REQUIRE_LOGIN?await effRole(a):'owner';me={u
 function logout(){try{sessionStorage.removeItem('tuna-me')}catch(e){}persist();me=null;LOG.length=0;OKEY=null;locked=true;sample();sel=null;dirty3=true;document.body.classList.remove('ro');$('roBtn').hidden=true;setView('3d');if(R&&R.ctr)R.ctr.autoRotate=true;$('userBox').textContent='';$('login').classList.remove('off');loginMode('in');$('luser').focus()}
 /* --- người chỉ xem: trạng thái, nhập mã duyệt --- */
 function showOwnerKey(){if(!isOwnerMe())return toast('Chỉ chủ phần mềm dùng được mục này');
- if(ACC.mode!=='db')return modal('Mã chủ',`<p>Mã chủ được tạo ở bản TUNA BUILDER trên Claude (claude.ai), mục Tệp > Mã chủ.</p><p class="note">${PUB()?'Bản này đã cài khóa chủ.':'Bản này chưa cài khóa chủ.'}</p>`);
+ if(ACC.mode!=='db')return modal('Mã chủ',`<p>Mã chủ được tạo ở bản TUNA BUILDER ALL IN ONE trên Claude (claude.ai), mục Tệp > Mã chủ.</p><p class="note">${PUB()?'Bản này đã cài khóa chủ.':'Bản này chưa cài khóa chủ.'}</p>`);
  modal('Mã chủ',`<h3>Mã chủ cho bản GitHub Pages và bản cài đặt</h3><p class="note">${PUBDB?'Đã tạo mã chủ ngày '+esc(vnD(PUBDB.created))+'. Tạo mã mới thì các mã duyệt cấp trước đây hết hiệu lực.':'Chưa có mã chủ. Bấm nút dưới để tạo, chép mã lại và giữ kín. Phần khóa công khai tự lưu để cài vào các bản khác.'}</p><button class="btn pri" id="okGen">🔑 Tạo mã chủ mới</button><div id="okOut"></div>`);
  const og=$('okGen');if(og)og.onclick=async()=>{if(PUBDB&&og.dataset.cf!=='1'){og.dataset.cf='1';og.textContent='Bấm lần nữa để thay mã chủ';return}og.disabled=true;
   try{const kp=await crypto.subtle.generateKey(EC,true,['sign','verify']);const j=await crypto.subtle.exportKey('jwk',kp.privateKey);const cfg={x:j.x,y:j.y,created:today()};await DB.doc('config/owner').set(cfg);PUBDB=cfg;
