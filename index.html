@@ -408,7 +408,7 @@ body.ro #ptype,body.ro #cmd{opacity:.6}body.ro #micTop,body.ro #aiTop,body.ro #t
 </div></div>
 <div id="lgView" hidden role="dialog" aria-modal="true"><div class="bx"><header><b>Điều khoản · Bảo mật</b><div id="lgVtabs"></div><button id="lgVx" aria-label="Đóng">✕</button></header><div id="lgVbody"></div><div id="lgVbar"></div></div></div>
 <input type="file" id="fileIn" hidden accept=".csv,.xlsx,.xls,.xlsm,.xlsb,.ods,.txt,.tsv,.dxf,.dwg,.pdf,.docx,.doc,.png,.jpg,.jpeg,.webp,.gif,.bmp,.json">
-<input type="file" id="dmIn" accept=".xlsx,.xls,.csv" hidden><input type="file" id="jsonIn" hidden accept=".json">
+<input type="file" id="dmIn" accept=".xlsx,.xls,.csv" hidden><input type="file" id="jsonIn" hidden accept=".json,.dxf,.dwg,.pdf,.docx,.doc,.xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.tsv,.txt,.png,.jpg,.jpeg,.webp,.gif,.bmp">
 
 <aside id="chat" aria-label="Trợ lý AI" hidden>
  <header><b>Trợ lý AI · TUNA</b><span class="sp"></span><button class="btn" id="chatClr" title="Xóa hội thoại">Xóa</button><button class="btn" id="chatX" aria-label="Đóng">✕</button></header>
@@ -5252,7 +5252,10 @@ async function aiImage(sm,wm){if(!aiConsent(()=>aiImage(sm,wm)))return;const st=
  try{const v=await sm.json(prompt,{images:[IMG.blob],modelTier:'complex'});const rows=Array.isArray(v)?v:(v.rows||v.elements||[]);if(!rows.length)throw new Error('AI không nhận ra cấu kiện nào trong hình');importRows(rows,$('impRep')?.checked)}
  catch(e){st.textContent=e.code==='not_granted'?'Chưa được cho phép dùng AI':'Lỗi: '+(e.message||e.code);$('iAI').disabled=false}}
 $('dmIn').onchange=e=>{const f=e.target.files[0];if(f)dmImport(f);e.target.value=''};
-$('jsonIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');mut(()=>{S=Object.assign(blank(),d);curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);fitPlan();R&&(R.fitted=false)}catch(err){toast(err.message)}});e.target.value=''};
+$('jsonIn').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+ /* Mở dự án: tệp .json là dự án đã lưu; DXF, DWG, PDF, Word, Excel, ảnh chuyển sang luồng Nhập dữ liệu (thêm vào dự án đang mở, không xóa mô hình) */
+ if(!/\.json$/i.test(f.name)){openImport('file');readFile(f);return}
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');mut(()=>{S=Object.assign(blank(),d);curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);fitPlan();R&&(R.fitted=false)}catch(err){toast(err.message)}});e.target.value=''};
 function importRows(rows,replace){let cnt=0,skip=0;
  mut(()=>{if(replace){S.levels=[];S.els=[];S.tasks=[]}
   const getLv=v=>{let n=norm(v);if(!n)return(S.levels.find(l=>l.id===curLv)||S.levels[0]||addLevel('Tầng 1')).id;if(/^\d+$/.test(n))n='tang '+n;let l=S.levels.find(l=>norm(l.name)===n);if(!l){l=addLevel(String(v).match(/^\d+$/)?'Tầng '+v:String(v))}return l.id};
