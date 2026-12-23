@@ -68,6 +68,7 @@ function db(): PDO
         CREATE INDEX IF NOT EXISTS pb_da ON pb(da, stt);
         CREATE TABLE IF NOT EXISTS chia(da INTEGER NOT NULL REFERENCES da(id) ON DELETE CASCADE, u TEXT NOT NULL REFERENCES tk(id) ON DELETE CASCADE, q TEXT NOT NULL, PRIMARY KEY(da,u));
         CREATE TABLE IF NOT EXISTS nk(t TEXT NOT NULL, u TEXT NOT NULL, viec TEXT NOT NULL, ct TEXT NOT NULL DEFAULT '');
+        CREATE TABLE IF NOT EXISTS dy(t TEXT NOT NULL, u TEXT NOT NULL, ct TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS gh(k TEXT PRIMARY KEY, n INTEGER NOT NULL, den INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS thach(n TEXT PRIMARY KEY, den INTEGER NOT NULL);
         PRAGMA user_version=1;
@@ -211,7 +212,8 @@ function layDA(array $a, int $id, bool $canSua = false): array
 }
 function xoaDuLieu(string $u, string $boi): void
 {
-    // Dự án chuyển sang chờ xóa 30 ngày, tách khỏi tên tài khoản để người đăng ký lại tên này không nhìn thấy.
+    // Dự án chuyển sang chờ xóa, tách khỏi tên tài khoản để người đăng ký lại tên này không nhìn thấy.
+    q("INSERT INTO dy(t,u,ct) SELECT ?,id,dongy FROM tk WHERE id=? AND dongy<>''", [gio(), $u]);
     q("UPDATE da SET xoa=COALESCE(xoa,?), u=? WHERE u=?", [gio(), '_xoa:' . $u . ':' . time(), $u]);
     q('DELETE FROM tk WHERE id=?', [$u]);
     nhatKy($boi, 'xoa_tai_khoan', $u);
@@ -501,11 +503,12 @@ function congThang(string $ymd, int $n): string
     return sprintf('%04d%02d%02d', $y, $m, min($d, (int)date('t', mktime(12, 0, 0, $m, 1, $y))));
 }
 
-/** Dọn hằng ngày: dự án đã xóa quá 30 ngày, phiên cũ, bộ đếm cũ, nhật ký quá 1 năm. */
+/** Dọn hằng ngày: dự án xóa quá 30 ngày (5 ngày nếu xóa cả tài khoản, để kịp hạn 20 ngày kể cả bản sao lưu),
+ *  phiên cũ, bộ đếm cũ, nhật ký quá 1 năm, bản ghi đồng ý của tài khoản đã xóa quá 5 năm. */
 function donDep(): void
 {
-    $moc = date('c', time() - 30 * 86400);
-    foreach (q('SELECT id FROM da WHERE xoa IS NOT NULL AND xoa<?', [$moc])->fetchAll(PDO::FETCH_COLUMN) as $id) {
+    $truoc = fn(int $ngay) => date('c', time() - $ngay * 86400);
+    foreach (q("SELECT id FROM da WHERE xoa IS NOT NULL AND (xoa<? OR (substr(u,1,5)='_xoa:' AND xoa<?))", [$truoc(30), $truoc(5)])->fetchAll(PDO::FETCH_COLUMN) as $id) {
         $dir = thuMuc() . '/du-an/' . (int)$id;
         q('DELETE FROM da WHERE id=?', [$id]);
         array_map('unlink', glob("$dir/*.json.gz") ?: []);
@@ -514,7 +517,8 @@ function donDep(): void
     q('DELETE FROM phien WHERE cuoi<?', [time() - PHIEN_NGAY * 86400]);
     q('DELETE FROM gh WHERE den<?', [time()]);
     q('DELETE FROM thach WHERE den<?', [time()]);
-    q('DELETE FROM nk WHERE t<?', [date('c', time() - 365 * 86400)]);
+    q('DELETE FROM nk WHERE t<?', [$truoc(365)]);
+    q('DELETE FROM dy WHERE t<?', [$truoc(1826)]);
 }
 
 if (PHP_SAPI === 'cli') {

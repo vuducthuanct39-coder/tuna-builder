@@ -91,7 +91,7 @@ E
 
   cat > /etc/cron.daily/tuna-sao-luu <<'E'
 #!/bin/bash
-# Sao lưu hằng ngày, giữ 14 bản; tệp dự án không đổi giữa hai bản được dùng chung chỗ trên ổ đĩa.
+# Sao lưu hằng ngày, giữ 7 bản; tệp dự án không đổi giữa hai bản được dùng chung chỗ trên ổ đĩa.
 set -euo pipefail
 D=/var/lib/tuna; L=/var/backups/tuna; H=$(date +%Y%m%d)
 runuser -u tuna -- env TUNA_DATA=$D php /opt/tuna/api/index.php don-dep
@@ -100,7 +100,7 @@ rm -rf "$L/$H.dang"; mkdir "$L/$H.dang"
 sqlite3 $D/tuna.db ".backup '$L/$H.dang/tuna.db'"
 rsync -a ${C:+--link-dest="$L/$C/du-an"} $D/du-an/ "$L/$H.dang/du-an/"
 rm -rf "$L/$H"; mv "$L/$H.dang" "$L/$H"
-ls -1 $L | grep -E '^[0-9]{8}$' | head -n -14 | while read -r x; do rm -rf "${L:?}/$x"; done
+ls -1 $L | grep -E '^[0-9]{8}$' | head -n -7 | while read -r x; do rm -rf "${L:?}/$x"; done
 E
   chmod 755 /etc/cron.daily/tuna-sao-luu; /etc/cron.daily/tuna-sao-luu
 

@@ -23,7 +23,7 @@ Sau đó mở phần mềm, chọn **Kích hoạt chủ**, nhập mã chủ đ�
 ## Dữ liệu
 
 - `/var/lib/tuna/tuna.db` và `/var/lib/tuna/du-an/`: dữ liệu đang dùng.
-- `/var/backups/tuna/<ngày>/`: sao lưu hằng ngày, giữ 14 bản, nằm cùng ổ đĩa với dữ liệu. Cần thêm bản sao lưu của nhà cung cấp máy chủ để phòng hỏng ổ đĩa.
-- Dự án bị xóa được giữ thêm 30 ngày rồi mới xóa hẳn; các bản sao lưu cũ hết sau 14 ngày tiếp theo.
+- `/var/backups/tuna/<ngày>/`: sao lưu hằng ngày, giữ 7 bản, nằm cùng ổ đĩa với dữ liệu. Cần thêm bản sao lưu của nhà cung cấp máy chủ để phòng hỏng ổ đĩa.
+- Dự án bị xóa được giữ thêm 30 ngày rồi mới xóa hẳn. Khi xóa cả tài khoản thì chỉ giữ 5 ngày; các bản sao lưu cũ hết sau 7 ngày tiếp theo. Bản ghi đồng ý của tài khoản đã xóa giữ 5 năm.
 
 Khôi phục: dừng `php8.3-fpm`, chép `tuna.db` và `du-an/` từ bản sao lưu về `/var/lib/tuna`, xóa `tuna.db-wal` và `tuna.db-shm` nếu có, `chown -R tuna:tuna /var/lib/tuna`, bật lại `php8.3-fpm`.
