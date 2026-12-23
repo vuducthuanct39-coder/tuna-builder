@@ -10753,6 +10753,7 @@ function clPair(a,b,tol,gap){const mm=b.g==='me';if(mm&&clJoin(a,b))return null;
  let r=test(0),k=b.g;if(!r||r.dep<=tol){if(!(gap>0)||(!mm&&b.g!=='kc'))return null;r=test(gap);if(!r)return null;r.gap=Math.max(0,gap-r.dep);if(r.dep<=0.001||r.gap>=gap-0.001)return null;k='gan'}
  else if(mm)k='me';else if(b.g!=='kc'){/* chạy dọc trong lòng tường, sàn: đi ngầm */const x=a.s[0].B,th=b.g==='san'?b.bb[1][2]-b.bb[0][2]:b.e?b.e.th:0.2;if(x&&(b.g==='san'?Math.abs(x.d[2])<0.3:Math.abs(x.d[2])>0.9||(b.e&&Math.abs(x.d[0]*geo(b.e).nx+x.d[1]*geo(b.e).ny)<0.3)))k='ngam'}
  if(/san|tuong/.test(k)&&!a.s[0].B&&r.thr)k='ngam';if(k==='ngam'&&a.sys==='day')return null;/* ống luồn dây đi ngầm là bình thường */
+ /* tuyến chạy đúng mép hai mảng tường kề nhau thì hai mảng cùng ghi chiều dày: chặn theo chiều dày thật */if((k==='tuong'||k==='san')&&b.e&&a.s[0].B){const d=a.s[0].B.d,n=k==='san'?Math.abs(d[2]):Math.abs(d[0]*geo(b.e).nx+d[1]*geo(b.e).ny);r.len=Math.min(r.len||0,b.e.th/Math.max(0.2,n))}
  return{key:a.gid<b.gid?a.gid+'|'+b.gid:b.gid+'|'+a.gid,a,b,k,dep:r.dep,len:r.len||0,thr:!!r.thr,gap:r.gap,p:r.p.map(r3),lv:a.lv||b.lv,apx:r.apx}}
 /* ----- mô tả ----- */
 function clAxis(p){const L=S.els.filter(e=>e.t==='axis').map(e=>{const g=geo(e);return{n:e.name,d:Math.abs((p[0]-e.x1)*g.nx+(p[1]-e.y1)*g.ny),v:Math.abs(g.uy)>Math.abs(g.ux)}}).sort((a,b)=>a.d-b.d),v=L.find(x=>x.v),h=L.find(x=>!x.v);return[v,h].filter(Boolean).map(x=>x.n).join(' – ')}
