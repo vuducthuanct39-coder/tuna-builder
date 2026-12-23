@@ -215,6 +215,12 @@ button{cursor:pointer}
 /* đăng nhập */
 #login{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 30% 20%,#1688d822,transparent 55%),linear-gradient(160deg,#06213daa,#0b3c6b77 60%,#06213dcc);backdrop-filter:blur(2px)}
 #login.off{display:none}
+/* khung cao hơn cửa sổ thì cuộn bên trong, nút luôn nằm ở mép dưới khung */
+#lcard{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:110px}
+#lcard .lft{position:sticky;bottom:-26px;z-index:1;margin:12px -24px 0;padding:10px 24px 8px;background:linear-gradient(180deg,#0b233e00,#0b233e 10px)}
+#lcard .lft .go{margin-top:0}#lcard .lft #lerr{margin-top:6px}#lcard .lft+.small{margin-top:4px}
+@media(max-height:760px){body #login{padding:8px 16px}#login #lcard{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:14px 24px}#login #lcard .lft{bottom:-14px}#login #lcard h1{margin:0}#login #lcard h1 #llogo{max-width:240px}#login #lcard #lsub{margin:2px 0 6px;text-align:center}#login #lcard label{margin:6px 0 3px}#login #lcard input{height:38px}#login #lcard .go{height:42px}}
+@media(max-height:480px){#login #lcard #lsub{display:none}#login #lcard h1 #llogo{max-width:170px}#login #lcard .lft{padding:8px 24px 4px}}
 #lcard{width:min(400px,100%);background:linear-gradient(180deg,#0f2f4ef2,#0a2038f2);color:#eef2f5;border:1px solid #ffffff1f;border-radius:14px;padding:26px 24px;box-shadow:0 30px 60px #000a,inset 0 1px 0 #ffffff22;transform:perspective(900px) rotateX(2deg)}
 #lcard h1{font:700 26px/1.1 'Inter Tight',sans-serif;margin:10px 0 2px;display:flex;align-items:center;gap:10px}
 #lcard h1 i{width:34px;height:34px;display:block;background:linear-gradient(135deg,#5cc4ff,#0b5fa5);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
@@ -299,7 +305,8 @@ body.ro #ptype,body.ro #cmd{opacity:.6}body.ro #micTop,body.ro #aiTop,body.ro #t
 #lcons input,#lgGate input{width:18px!important;height:18px!important;flex:none;margin-top:1px;accent-color:#45b3f5}#lcons .opt,#lgGate .opt{color:#9fb3c6}
 #lcons a,#llegal a,#lgGate a{color:#7fd0ff}#llegal{margin-top:8px!important}
 #lgGate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#031427cc}#lgGate[hidden]{display:none}
-#lgGate .bx{width:min(520px,100%);background:linear-gradient(180deg,#0f2f4e,#0a2038);color:#eef2f5;border:1px solid #ffffff2a;border-radius:14px;padding:22px;box-shadow:0 30px 60px #000a;max-height:92vh;overflow:auto}
+#lgGate .bx{width:min(520px,100%);background:linear-gradient(180deg,#0f2f4e,#0a2038);color:#eef2f5;border:1px solid #ffffff2a;border-radius:14px;padding:22px;box-shadow:0 30px 60px #000a;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto}
+#lgGate .bt{position:sticky;bottom:-22px;margin:14px -22px -22px!important;padding:10px 22px 16px;background:linear-gradient(180deg,#0a203800,#0a2038 10px)}
 #lgGate h2{font:700 19px 'Inter Tight',sans-serif;margin:0 0 8px}#lgGate p{color:#cfe0ee;margin:6px 0 10px}#lgGate .bt{display:flex;gap:8px;margin-top:14px}#lgGate .bt button{flex:1;height:42px;border-radius:8px;border:1px solid #ffffff44;background:#ffffff14;color:#fff;font-weight:700}
 #lgGate .bt #lgOk{background:linear-gradient(180deg,#45b3f5,#1273c2);border:0}#lgGate .bt #lgOk:disabled{opacity:.45}
 #lgView{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:12px;background:#000a}#lgView[hidden]{display:none}
@@ -391,8 +398,8 @@ body.ro #ptype,body.ro #cmd{opacity:.6}body.ro #micTop,body.ro #aiTop,body.ro #t
   <label class="opt"><input type="checkbox" id="lcAi"> <span>Tùy chọn: đồng ý gửi nội dung tới dịch vụ AI và nhận dạng giọng nói (Anthropic, Google) khi tôi dùng Trợ lý AI, đọc ảnh, giọng nói.</span></label>
   <label class="opt"><input type="checkbox" id="lcDrv"> <span>Tùy chọn: đồng ý lưu dự án lên Kho Google Drive của Bên cung cấp khi tôi bấm Lưu lên Drive.</span></label>
  </div>
- <button class="go" id="lgo">Đăng nhập</button>
- <div id="lerr" role="alert"></div>
+ <div class="lft"><button class="go" id="lgo">Đăng nhập</button>
+ <div id="lerr" role="alert"></div></div>
  <div class="small" id="lnote">Đang kiểm tra kho tài khoản…</div>
  <div class="small" id="llegal"><a href="#" data-lgo="dk">Điều khoản sử dụng</a> · <a href="#" data-lgo="cs">Chính sách bảo vệ dữ liệu cá nhân</a></div>
 </form></div>
@@ -8897,7 +8904,7 @@ $('lcard').addEventListener('submit',async e=>{e.preventDefault();const u=$('lus
  if(!crypto?.subtle){err.textContent='Trình duyệt không hỗ trợ mã hóa mật khẩu';return}
  if(!uKey(u)){err.textContent='Nhập tên tài khoản (chữ, số)';return}
  $('lgo').disabled=true;try{
- if(LM!=='in'){if(!legalFormOK())throw'Anh/chị cần đánh dấu đồng ý Điều khoản sử dụng và Chính sách bảo vệ dữ liệu cá nhân';if(p.length<6)throw'Mật khẩu cần ít nhất 6 ký tự';if(p!==$('lpass2').value)throw'Hai lần nhập mật khẩu chưa khớp';
+ if(LM!=='in'){if(!legalFormOK()){$('lcons').scrollIntoView({block:'nearest'});throw'Anh/chị cần đánh dấu đồng ý Điều khoản sử dụng và Chính sách bảo vệ dữ liệu cá nhân'}if(p.length<6)throw'Mật khẩu cần ít nhất 6 ký tự';if(p!==$('lpass2').value)throw'Hai lần nhập mật khẩu chưa khớp';
   if(ACC.list.find(x=>x.id===uKey(u)))throw'Tên tài khoản này đã có, chọn tên khác';
   if(LM==='own'){let key=null;
    if(ACC.mode==='db'){if(!AMOWNER||hasOwner())throw'Chỉ người sở hữu phần mềm trên claude.ai mới tạo được tài khoản chủ'}
