@@ -1,0 +1,29 @@
+# Máy chủ tài khoản và dự án TUNA BUILDER ALL IN ONE
+
+Chạy trên Cloud Server (VPS) Ubuntu 24.04, từ 1 CPU và 2 GB RAM. Gồm nginx, PHP 8.3 và SQLite.
+
+| Tệp | Công dụng |
+|---|---|
+| `api/index.php` | Toàn bộ phần máy chủ: tài khoản, duyệt, gia hạn, khóa, lưu và chia sẻ dự án |
+| `cai-dat.sh` | `xem`: xem máy đang có gì. `cai [tên miền]`: cài hoặc cập nhật, giữ nguyên dữ liệu |
+| `go-claw.sh` | Liệt kê OpenClaw trên máy; thêm `xoa` để gỡ hẳn |
+| `nguon/srv.js`, `nguon/patch.py` | Phần nối trong phần mềm: `patch.py index.html https://<tên miền>/api/` để bật |
+
+## Cài đặt
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/vuducthuanct39-coder/tuna-builder/main/may-chu-inet/cai-dat.sh
+bash cai-dat.sh xem
+bash cai-dat.sh cai ten-mien-cua-anh.vn
+```
+
+Tên miền cần có bản ghi A trỏ về IP máy chủ trước khi cài. Không ghi tên miền thì dùng tạm `<ip>.sslip.io`.
+Sau đó mở phần mềm, chọn **Kích hoạt chủ**, nhập mã chủ để tạo tài khoản chủ. Quên mật khẩu chủ cũng làm lại bước này.
+
+## Dữ liệu
+
+- `/var/lib/tuna/tuna.db` và `/var/lib/tuna/du-an/`: dữ liệu đang dùng.
+- `/var/backups/tuna/<ngày>/`: sao lưu hằng ngày, giữ 14 bản, nằm cùng ổ đĩa với dữ liệu. Cần thêm bản sao lưu của nhà cung cấp máy chủ để phòng hỏng ổ đĩa.
+- Dự án bị xóa được giữ thêm 30 ngày rồi mới xóa hẳn; các bản sao lưu cũ hết sau 14 ngày tiếp theo.
+
+Khôi phục: dừng `php8.3-fpm`, chép `tuna.db` và `du-an/` từ bản sao lưu về `/var/lib/tuna`, xóa `tuna.db-wal` và `tuna.db-shm` nếu có, `chown -R tuna:tuna /var/lib/tuna`, bật lại `php8.3-fpm`.

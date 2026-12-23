@@ -1,0 +1,142 @@
+/* ===== máy chủ tài khoản và dự án (iNET, 23/12/2026) =====
+ SRV_URL rỗng thì phần mềm chạy như cũ (tài khoản trên từng máy, kho Google Drive). Có địa chỉ thì bản web và bản cài đặt dùng tài khoản chung:
+ chủ duyệt, gia hạn, khóa từ xa; dự án lưu trên máy chủ, chia sẻ được cho người khác. Bản claude.ai chặn kết nối ra ngoài nên giữ kho riêng của nó.
+ Mã phía máy chủ: thư mục may-chu-inet trong kho mã. */
+const SRV_URL='';
+const SRVK='tuna-srv-tok',SRV_OFF=7; /* số ngày được dùng tiếp khi mất mạng, tính từ lần kiểm tra quyền gần nhất */
+const SRV={tok:'',at:0,last:'',lastDa:0,warned:'',n:0};
+const srvUrl=()=>{const u=lsG('tuna-srv-url','')||SRV_URL;return /^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(u)?u:''};
+const ssG=k=>{try{return sessionStorage.getItem(k)||''}catch(e){return''}},ssS=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}};
+const srvKey=(u,p)=>pbk(p,'tuna-srv|'+uKey(u));
+const srvErr=(m,ma,j)=>Object.assign(new Error(m),{ma},j);
+async function srv(op,o={}){let r,j;try{r=await fetch(srvUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op,...(SRV.tok?{token:SRV.tok}:{}),...o})})}catch(e){throw srvErr('Không nối được tới máy chủ. Kiểm tra mạng rồi thử lại.','mang')}
+ try{j=await r.json()}catch(e){throw srvErr(r.status===413?'Dự án quá lớn, máy chủ không nhận':'Máy chủ đang bận hoặc bảo trì, thử lại sau ít phút','mang')}
+ if(!j.ok)throw srvErr(j.loi||'Máy chủ báo lỗi',j.ma,{j});return j}
+const srvAcc=t=>({id:t.id,user:t.id,name:t.ten,lh:t.lh,role:{chu:'owner',nd:'editor'}[t.vt]||'viewer',exp:t.han,hethan:!!t.hethan,created:String(t.tao||'').slice(0,10),consent:t.dongy||null,srv:true});
+/* bản ghi ngoại tuyến: đăng nhập được khi mất mạng trong SRV_OFF ngày, chỉ trên máy đã đăng nhập trước đó */
+const offG=u=>{try{return JSON.parse(lsG('tuna-srv-off:'+u,'null'))}catch(e){return null}};
+function offS(a,extra){const o={...(offG(a.id)||{}),...extra,a,at:Date.now()};lsS('tuna-srv-off:'+a.id,JSON.stringify(o))}
+const offOK=o=>!!o&&Date.now()-o.at<SRV_OFF*864e5&&Date.now()>=o.at-3e5;
+const offRole=a=>a.role==='editor'&&a.exp&&a.exp!=='0'&&a.exp<today8()?{...a,role:'viewer',hethan:true}:a;
+async function srvLoad(){ACC={mode:'srv',list:[]};SRV.tok=ssG(SRVK);
+ const g=RIB['Tệp'].find(x=>x[0]==='Google Drive');if(g){g[0]='Máy chủ';g[1].forEach(b=>b[1]={drvsave:'Lưu lên máy chủ',drvopen:'Mở từ máy chủ',drv:'Dự án trên máy chủ'}[b[0]]||b[1])}
+ document.querySelectorAll('#lcDrv+span,#lgDrv+span').forEach(s=>s.textContent='Tùy chọn: đồng ý lưu dự án lên máy chủ của Bên cung cấp khi tôi bấm Lưu lên máy chủ.');
+ if(!SRV.tok)return;
+ try{const a=srvAcc((await srv('toi')).tk);SRV.at=Date.now();offS(a);ACC.list=[a]}
+ catch(e){const o=e.ma==='mang'&&offG(ssG('tuna-me'));if(offOK(o))ACC.list=[offRole(o.a)];else{SRV.tok='';if(e.ma!=='mang')ssS(SRVK,'')}}}
+function srvLoginText(){if(ACC.mode!=='srv')return;$('llhW').hidden=LM!=='reg';
+ $('lhint').textContent=LM==='reg'?'Tài khoản tạo trên máy chủ, dùng được ở mọi máy. Chủ phần mềm duyệt xong mới được thao tác.':LM==='own'?'Nhập mã chủ (43 ký tự) để tạo tài khoản chủ, hoặc đặt lại mật khẩu tài khoản chủ khi quên.':'';
+ $('lnote').textContent='Tài khoản dùng chung trên máy chủ của phần mềm.'+(LM==='in'&&localList().some(a=>!a.srv)?' Tài khoản tạo trên máy này trước đây cần đăng ký lại một lần; giữ nguyên tên tài khoản thì dự án trên máy vẫn còn.':'')}
+async function srvSubmit(){const u=uKey($('luser').value),p=$('lpass').value,err=$('lerr');err.textContent='';
+ if(!crypto?.subtle){err.textContent='Trình duyệt không hỗ trợ mã hóa mật khẩu';return}
+ if(!u){err.textContent='Nhập tên tài khoản (chữ, số)';return}
+ $('lgo').disabled=true;try{
+  const may=(navigator.userAgentData?.platform||navigator.platform||'').slice(0,60);let j;
+  if(LM!=='in'){if(!legalFormOK()){$('lcons').scrollIntoView({block:'nearest'});throw'Anh/chị cần đánh dấu đồng ý Điều khoản sử dụng và Chính sách bảo vệ dữ liệu cá nhân'}
+   if(p.length<6)throw'Mật khẩu cần ít nhất 6 ký tự';if(p!==$('lpass2').value)throw'Hai lần nhập mật khẩu chưa khớp'}
+  const key=await srvKey(u,p),ten=$('lname').value.trim();SRV.tok='';
+  if(LM==='reg'){const dongy={...LEGAL_PEND,v:LEGAL_V,t:new Date().toISOString()};j=await srv('dangky',{u,key,ten,lh:$('llh').value.trim(),dongy,may})}
+  else if(LM==='own'){const d=$('lkey').value.trim();if(!await checkOwnerKey(d)){await wait(600);throw'Mã chủ không đúng'}
+   const n=(await srv('thach')).n,s=await crypto.subtle.sign(ES,await ownerPriv(d),enc8(`tuna-chu|${n}|${u}|${key}`));
+   j=await srv('nhanchu',{u,key,ten,n,ky:b64u(new Uint8Array(s)),may});OKEY=d;$('lkey').value=''}
+  else try{j=await srv('dangnhap',{u,key,may})}catch(e){if(e.ma!=='mang')throw e;const o=offG(u);
+   if(!offOK(o)||!o.h||await pbk(key,o.s)!==o.h)throw e;
+   const a=offRole(o.a);ACC.list=[a];await unlock(a);if(me)toast('Đang mất mạng: dùng tạm quyền đã kiểm tra lần trước. Có mạng thì đăng nhập lại để lưu lên máy chủ.');return}
+  const a=srvAcc(j.tk),s=rnd();SRV.tok=j.token;SRV.at=Date.now();offS(a,{s,h:await pbk(key,s)});ACC.list=[a];
+  await unlock(a);if(!me){srvOut();return}
+  ssS(SRVK,SRV.tok);
+  if(LM==='reg'){toast('Đã đăng ký. Tài khoản đang ở chế độ chỉ xem, chờ chủ phần mềm duyệt.');const c=codes()[u];if(c)srvCode(c).catch(()=>{})}
+  if(a.role==='owner')srvUsers().catch(()=>{})
+ }catch(x){err.textContent=String(x.message||x)}finally{$('lgo').disabled=false}}
+function srvOut(){if(ACC.mode!=='srv')return;if(SRV.tok)srv('thoat').catch(()=>{});SRV.tok='';SRV.last='';SRV.lastDa=0;SRV.warned='';ssS(SRVK,'');ACC.list=[]}
+/* áp quyền mới do máy chủ báo về */
+function srvApply(a){if(!me)return;const old=me.role;const i=ACC.list.findIndex(x=>x.id===a.id);if(i<0)ACC.list.push(a);else ACC.list[i]=a;me.acc=a;me.role=a.role;
+ $('userBox').textContent=(a.name||a.user)+' · '+(a.role==='owner'?'chủ phần mềm':a.role==='editor'?'được thao tác':a.hethan?'hết hạn, chỉ xem':'chỉ xem, chờ duyệt');
+ if(old!==a.role){applyRO();toast(a.role==='viewer'?'Tài khoản chuyển sang chế độ chỉ xem'+(a.hethan?' vì đã hết hạn':'')+'. Liên hệ chủ phần mềm.':'Tài khoản đã được duyệt, dùng được các thanh công cụ.')}}
+async function srvCheck(){if(ACC.mode!=='srv'||!me||locked)return;
+ if(!SRV.tok){const o=offG(me.user);if(!offOK(o))srvApply({...me.acc,role:'viewer'});return}
+ const tok=SRV.tok;try{const a=srvAcc((await srv('toi')).tk);if(SRV.tok!==tok||!me)return;SRV.at=Date.now();offS(a);srvApply(a)}
+ catch(e){if(SRV.tok!==tok||!me)return;if(e.ma==='phien'||e.ma==='khoa'){if(e.ma==='khoa')lsS('tuna-srv-off:'+me.user,null);SRV.tok='';logout();$('lerr').textContent=e.message}
+  else if(Date.now()-SRV.at>SRV_OFF*864e5)srvApply({...me.acc,role:'viewer'})}}
+setInterval(srvCheck,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-SRV.at>60000)srvCheck()});
+async function srvCode(c){const a=srvAcc((await srv('maduyet',{ma:String(c).replace(/\s+/g,'')})).tk);offS(a);srvApply(a);return a}
+/* --- lưu, mở dự án --- S.srv={da: mã dự án, pb: phiên bản đang dựa vào} */
+const srvKeep=f=>{const o=S.srv,n=S.info?.name;f();if(o&&n===S.info?.name&&(!S.srv||S.srv.da===o.da))S.srv=o};
+async function srvSave(quiet,o={}){if(!me)return;if(RO()){if(!quiet)roMsg();return}if(DRV.busy){if(!quiet)toast('Đang lưu lên máy chủ, chờ chút');return}
+ if(quiet&&!S.srv)return;
+ if(!SRV.tok){if(!quiet)toast('Đang dùng khi mất mạng. Đăng xuất rồi đăng nhập lại để lưu lên máy chủ.');return}
+ if(quiet){const c=consGet(me.user);if(!legalSkip(me.acc)&&!(c&&c.drv))return}else if(!drvConsent(()=>srvSave(false,o)))return;
+ const S0=S,p=projName(),txt=JSON.stringify(S),lk=o.moi?null:S.srv;DRV.busy=true;drvBadge('Đang lưu lên máy chủ…');let hoi=null;
+ try{const[full,no3]=await m3Json(JSON.parse(txt),0,8e6);if(no3&&!quiet)log('Có '+no3+' mô hình 3D quá nặng (trên 8 MB) nên bản trên máy chủ chỉ lưu vị trí. Anh giữ thêm tệp .json (Lưu dự án) hoặc tệp 3D gốc.','warn');
+  const gui=x=>srv('luu',{p,data:full,...(lk?{da:lk.da,goc:lk.pb}:{}),...x});let r;
+  try{r=await gui(o.ep?{ep:true}:{})}catch(e){
+   if(e.ma==='xungdot'&&e.j.pb===SRV.last)r=await gui({ep:true}); /* bản mới nhất chính là bản mình vừa lưu (sau khi hoàn tác) */
+   else if(e.ma==='xungdot'||e.ma==='trung'){hoi=e;throw e}
+   else if(e.ma==='quyen'&&lk&&!RO()){if(S===S0)delete S.srv;hoi={ma:'mat'};throw e}else throw e}
+  const s={da:r.da,pb:r.id};SRV.last=r.id;SRV.lastDa=r.da;SRV.warned='';if(S===S0||(S.info?.name===S0.info?.name&&(!S.srv||S.srv.da===r.da)))S.srv=s;persist();
+  DRV.ok=true;DRV.lastTxt=JSON.stringify({...JSON.parse(txt),srv:s});DRV.lastAt=Date.now();DRV.err='';drvBadge('Đã lưu lên máy chủ lúc '+ts2vn(r.ts).slice(0,5));
+  if(!quiet){toast('Đã lưu “'+p+'” lên máy chủ ('+kb(r.size)+')');log('Đã lưu dự án lên máy chủ, phiên bản '+ts2vn(r.ts)+'.','ok')}}
+ catch(e){DRV.err=e.message;drvBadge('Chưa lưu được lên máy chủ: '+e.message);if(e.ma==='phien'||e.ma==='khoa')setTimeout(srvCheck,0);if(!hoi&&!quiet)toast(e.message)}finally{DRV.busy=false}
+ if(!hoi)return;if(quiet){const k=hoi.ma+(hoi.j?.pb||'');if(SRV.warned!==k){SRV.warned=k;toast('Chưa tự lưu được: '+DRV.err+'. Bấm Lưu lên máy chủ để chọn cách xử lý.')}return}
+ srvAsk(hoi,p)}
+function srvAsk(e,p){const x=e.ma==='xungdot',m=e.ma==='mat';
+ modal(x?'Dự án đã có bản mới hơn':m?'Dự án không còn thuộc quyền của anh/chị':'Đã có dự án cùng tên',`<p>${x?`Tài khoản <b>${esc(e.j.boi)}</b> đã lưu dự án “${esc(p)}” lúc ${esc(ts2vn(e.j.ts))}, sau bản anh/chị đang mở.`:m?'Dự án gốc đã bị xóa, thu lại quyền sửa hoặc thuộc tài khoản khác. Anh/chị lưu được thành dự án riêng của mình.':`Trên máy chủ đã có dự án “${esc(p)}” của anh/chị.`}</p>
+ <p>${x?'<button class="btn pri" id="saO">Mở bản mới của họ</button> <button class="btn" id="saE">Vẫn lưu bản của tôi thành bản mới nhất</button>':m?'<button class="btn pri" id="saN">Lưu thành dự án của tôi</button>':'<button class="btn pri" id="saE">Lưu thành phiên bản mới của dự án đó</button>'} <button class="btn" id="saC">Để sau</button></p>
+ <p class="note">${x?'Bản nào cũng còn trong lịch sử phiên bản (30 bản gần nhất). Mở bản của họ thì phần anh/chị sửa chưa lưu sẽ bị thay; bấm Hoàn tác để lấy lại.':m?'':'Nếu đây là công trình khác, bấm Để sau, đổi tên công trình rồi lưu lại.'}</p>`);
+ $('saC').onclick=()=>closeModal();if($('saO'))$('saO').onclick=()=>srvOpen(e.j.pb);if($('saE'))$('saE').onclick=()=>{closeModal();srvSave(false,{ep:true})};if($('saN'))$('saN').onclick=()=>{closeModal();srvSave(false,{moi:true})}}
+async function srvOpen(id){try{const r=await srv('mo',{id});let d;try{d=JSON.parse(r.data)}catch(e){throw new Error('Tệp trên máy chủ không đúng định dạng dự án')}
+  if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');delete d.srv;if(r.k!=='xem')d.srv={da:r.da,pb:r.id};
+  mut(()=>{S=Object.assign(blank(),m3Take(d));curLv=lvSorted()[0].id;sel=null},'Đã mở dự án “'+r.p+'”'+(r.u!==me.user?' của tài khoản '+r.u:'')+' (bản '+ts2vn(r.ts)+') từ máy chủ'+(r.k==='xem'?'. Anh/chị chỉ có quyền xem, lưu lên sẽ thành dự án riêng':''));
+  DRV.ok=true;DRV.lastTxt=JSON.stringify(S);fitPlan();if(R)R.fitted=false;closeModal()}catch(e){toast(e.message)}}
+async function showSrv(){if(!me)return;const own=isOwnerMe();let scope='me';
+ modal('Dự án trên máy chủ',`<p>Mỗi lần lưu là một phiên bản, giữ 30 phiên bản gần nhất. Đăng nhập trên máy nào cũng mở lại được, chia sẻ được cho tài khoản khác cùng làm.</p>
+ <div class="row" style="gap:8px;margin:8px 0;align-items:center">${RO()?'':'<button class="btn pri" id="svS">Lưu dự án đang mở</button>'}<label class="note"><input type="checkbox" id="svA" ${drvAuto()?'checked':''}> Tự lưu 3 phút một lần với dự án đã có trên máy chủ</label></div>
+ ${own?'<div class="row" style="gap:6px"><button class="btn" data-sc="me">Của tôi và được chia sẻ</button><button class="btn" data-sc="*">Của mọi người</button></div>':''}<div id="svL" class="note"></div>`,true);
+ const L=$('svL');$('svA').onchange=e=>lsS('tuna-drv-auto',e.target.checked?'1':'0');if($('svS'))$('svS').onclick=async()=>{await srvSave(false);if($('svL')===L)load()};
+ $('mcont').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{scope=b.dataset.sc;load()});
+ async function load(){L.textContent='Đang tải danh sách…';try{const ds=(await srv('ds',scope==='*'?{of:'*'}:{})).ds;if(!ds.length){L.textContent='Chưa có dự án nào.';return}
+   L.innerHTML=`<table class="tbl"><thead><tr><th>Dự án</th><th>Người tạo</th><th>Số phiên bản</th><th>Lưu gần nhất</th><th></th></tr></thead><tbody>${ds.map((d,i)=>`<tr><td>${esc(d.p)}</td><td>${d.u===me.user?'Tôi':esc(d.ten)+(d.q?d.q==='sua'?' · cho tôi sửa':' · cho tôi xem':'')}</td><td>${d.n}</td><td>${esc(ts2vn(d.last))}</td><td><button class="btn" data-ct="${i}">${d.u===me.user?'Mở, chia sẻ…':'Phiên bản…'}</button></td></tr><tr hidden><td colspan="5"></td></tr>`).join('')}</tbody></table>`;
+   L.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{const row=b.closest('tr').nextElementSibling;row.hidden=!row.hidden;if(!row.hidden)chi(ds[+b.dataset.ct],row.firstElementChild)})}catch(e){L.textContent=e.message}}
+ async function chi(d,td){td.textContent='Đang tải…';try{const r=await srv('pb',{da:d.da}),mine=r.k==='chu';
+   td.innerHTML=r.ds.map((v,j)=>`<div class="row" style="gap:8px;align-items:center"><span>${esc(ts2vn(v.ts))} · ${kb(v.size)}${v.u!==d.u?' · '+esc(v.u)+' lưu':''}${j?'':' · mới nhất'}</span><button class="btn" data-mo="${esc(v.id)}">Mở</button></div>`).join('')
+    +(mine?`<h3>Chia sẻ</h3>${r.chia.map(c=>`<div class="row" style="gap:8px;align-items:center"><span>${esc(c.ten)} (${esc(c.u)}) · ${c.q==='sua'?'được sửa':'chỉ xem'}</span><button class="btn" data-bo="${esc(c.u)}">Bỏ chia sẻ</button></div>`).join('')}
+     <form class="row" style="gap:6px"><input class="btn" name="u" placeholder="Tên tài khoản người nhận" required autocomplete="off"><select class="btn" name="q"><option value="sua">Được sửa</option><option value="xem">Chỉ xem</option></select><button class="btn pri">Chia sẻ</button></form>
+     <p><button class="btn" data-xoa>Xóa dự án khỏi máy chủ</button></p>`:'');
+   const viec=async(op,o)=>{try{await srv(op,o);return true}catch(e){toast(e.message)}};
+   td.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>RO()?roMsg():srvOpen(b.dataset.mo));
+   td.querySelectorAll('[data-bo]').forEach(b=>b.onclick=async()=>{if(await viec('chia',{da:d.da,of:b.dataset.bo,q:''}))chi(d,td)});
+   const f=td.querySelector('form');if(f)f.onsubmit=async e=>{e.preventDefault();if(await viec('chia',{da:d.da,of:uKey(f.u.value),q:f.q.value})){toast('Đã chia sẻ');chi(d,td)}};
+   const x=td.querySelector('[data-xoa]');if(x)x.onclick=async()=>{if(x.dataset.cf!=='1'){x.dataset.cf='1';x.textContent='Bấm lần nữa để xóa cả các phiên bản';return}if(await viec('xoada',{da:d.da})){if(S.srv?.da===d.da)delete S.srv;load()}}}
+  catch(e){td.textContent=e.message}}
+ load()}
+/* --- tài khoản --- */
+async function srvUsers(){const r=await srv('nd');if(me&&isOwnerMe())ACC.list=[me.acc,...r.ds.filter(x=>x.id!==me.user).map(x=>({...srvAcc({...x,vt:x.q}),req:x.vt==='xem'&&!x.khoa}))];return r}
+async function showSrvAcc(){if(!me)return;const own=isOwnerMe(),a=me.acc;
+ modal(own?'Quản lý tài khoản':'Tài khoản',`${own?'<div id="saL" class="note">Đang tải danh sách…</div>':`<p>Tài khoản <b>${esc(a.user)}</b>. Quyền: <b>${a.role==='editor'?'được thao tác, hạn dùng: '+esc(d8(a.exp)):a.hethan?'đã hết hạn ngày '+esc(d8(a.exp))+', chỉ xem':'chỉ xem, chờ duyệt'}</b>. <button class="btn" id="saK">Kiểm tra lại quyền</button></p>${RO()?'<h3>Nhập mã duyệt</h3><p class="note">Dành cho người đã được cấp mã duyệt trước đây.</p><form id="saM" class="row"><input class="btn" name="c" placeholder="Mã duyệt" autocomplete="off" style="flex:1;min-width:240px" required><button class="btn pri">Xác nhận</button></form>':''}`}
+ <h3>Đổi mật khẩu của tôi</h3><form id="saP" class="row"><input class="btn" name="o" type="password" placeholder="Mật khẩu cũ" autocomplete="current-password" required><input class="btn" name="n" type="password" placeholder="Mật khẩu mới (≥ 6 ký tự)" autocomplete="new-password" required><button class="btn pri">Đổi</button></form>
+ ${own?'':'<h3>Xóa tài khoản</h3><p class="note">Xóa tài khoản và mọi dự án của anh/chị trên máy chủ. Dự án trên máy này không bị xóa.</p><form id="saX" class="row"><input class="btn" name="p" type="password" placeholder="Nhập mật khẩu để xóa" autocomplete="current-password" required><button class="btn">Xóa tài khoản của tôi</button></form>'}`,own);
+ const M=$('mcont'),fo=(id,fn)=>{const f=$(id);if(f)f.onsubmit=async e=>{e.preventDefault();try{await fn(f)}catch(x){toast(x.message||String(x))}}};
+ fo('saP',async f=>{if(f.n.value.length<6)throw'Mật khẩu mới cần ít nhất 6 ký tự';const key=await srvKey(me.user,f.o.value),moi=await srvKey(me.user,f.n.value);await srv('doimk',{key,moi});const s=rnd();offS(me.acc,{s,h:await pbk(moi,s)});f.reset();toast('Đã đổi mật khẩu. Các máy khác phải đăng nhập lại.')});
+ fo('saM',async f=>{await srvCode(f.c.value);closeModal();toast('Đã nhận quyền thao tác')});
+ fo('saX',async f=>{const b=f.querySelector('button');if(b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Bấm lần nữa để xóa hẳn';return}await srv('xoatoi',{key:await srvKey(me.user,f.p.value)});lsS('tuna-srv-off:'+me.user,null);SRV.tok='';closeModal();logout();toast('Đã xóa tài khoản trên máy chủ')});
+ if($('saK'))$('saK').onclick=async()=>{await srvCheck();if(me)showSrvAcc()};
+ if(!own)return;const L=$('saL');let loc='';
+ async function tai(){try{const r=await srvUsers();if(!M.contains(L))return;ve(r)}catch(e){L.textContent=e.message}}
+ function ve(r){const T=x=>x.vt==='chu'?'Chủ phần mềm':x.khoa?'Bị khóa':x.q==='nd'?'Được thao tác, hạn '+d8(x.han):x.vt==='nd'?'Hết hạn '+d8(x.han):'Chờ duyệt (chỉ xem)';
+  const cho=r.ds.filter(x=>x.vt==='xem'&&!x.khoa).length;
+  L.innerHTML=`<p class="note">${r.ds.length} tài khoản, <b>${cho}</b> chờ duyệt. Ổ đĩa máy chủ còn trống ${(r.trong/1073741824).toFixed(1)} GB. Khóa, thu hồi có hiệu lực trên máy người dùng trong vòng 5 phút khi họ có mạng.</p>
+  <input class="btn" id="saF" placeholder="Tìm tên, tài khoản, điện thoại" value="${esc(loc)}" style="width:100%;max-width:340px"><table class="tbl"><thead><tr><th>Tài khoản</th><th>Liên hệ</th><th>Trạng thái</th><th>Dự án</th><th>Lần cuối</th><th>Ghi chú (thu phí…)</th><th></th></tr></thead><tbody>${r.ds.map((x,i)=>`<tr data-r="${i}"><td><b>${esc(x.id)}</b><br>${esc(x.ten)}</td><td>${esc(x.lh)}</td><td>${esc(T(x))}</td><td>${x.sda} · ${kb(x.dl)}</td><td>${esc(vnD(String(x.cuoi).slice(0,10)))}</td>${x.vt==='chu'?'<td></td><td></td>':`<td><input class="btn" data-gc value="${esc(x.ghichu)}" style="width:150px"></td>
+   <td><div class="row" style="gap:4px"><select class="btn" data-th><option value="1">1 tháng</option><option value="6">6 tháng</option><option value="12" selected>12 tháng</option><option value="24">24 tháng</option><option value="0">Không thời hạn</option></select><button class="btn pri" data-v="duyet">${x.q==='nd'?'Gia hạn':'Duyệt'}</button>
+   ${x.khoa?'<button class="btn" data-v="mokhoa">Mở khóa</button>':'<button class="btn" data-v="khoa">Khóa</button>'}${x.vt==='nd'?'<button class="btn" data-v="thuhoi">Thu hồi quyền</button>':''}<button class="btn" data-v="datmk">Đặt lại mật khẩu</button><button class="btn" data-v="xoa">Xóa</button></div></td>`}</tr>`).join('')}</tbody></table>
+  <h3>Thêm tài khoản</h3><form id="saT" class="row"><input class="btn" name="u" placeholder="Tài khoản" required autocomplete="off"><input class="btn" name="t" placeholder="Họ tên"><input class="btn" name="p" type="password" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="new-password" required><button class="btn pri">Thêm</button></form>
+  <p><button class="btn" id="saNK">Xem nhật ký</button></p><div id="saNKo"></div>`;
+  const F=$('saF'),fil=()=>{loc=F.value;const k=norm(loc);L.querySelectorAll('[data-r]').forEach(t=>{const x=r.ds[+t.dataset.r];t.hidden=!!k&&!norm(x.id+' '+x.ten+' '+x.lh+' '+x.ghichu).includes(k)})};F.oninput=fil;fil();
+  L.querySelectorAll('[data-gc]').forEach(b=>b.onchange=()=>srv('quanly',{of:r.ds[+b.closest('tr').dataset.r].id,viec:'ghichu',ghichu:b.value}).then(()=>toast('Đã lưu ghi chú'),e=>toast(e.message)));
+  L.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{const t=b.closest('tr'),x=r.ds[+t.dataset.r],v=b.dataset.v,o={of:x.id,viec:v};
+   if(v==='duyet')o.thang=+t.querySelector('[data-th]').value;
+   if(v==='xoa'&&b.dataset.cf!=='1'){b.dataset.cf='1';b.textContent='Bấm lần nữa để xóa cả dự án';return}
+   if(v==='datmk'){const td=b.closest('td');td.innerHTML='<form class="row" style="gap:4px"><input class="btn" name="p" type="password" placeholder="Mật khẩu mới (≥ 6 ký tự)" autocomplete="new-password" required><button class="btn pri">Đặt</button></form>';td.firstChild.onsubmit=async e=>{e.preventDefault();const p=e.target.p.value;if(p.length<6)return toast('Mật khẩu cần ít nhất 6 ký tự');try{await srv('quanly',{...o,key:await srvKey(x.id,p)});toast('Đã đặt mật khẩu mới cho '+x.id);tai()}catch(z){toast(z.message)}};return}
+   b.disabled=true;try{await srv('quanly',o);await tai();toast('Đã cập nhật tài khoản '+x.id)}catch(e){toast(e.message);b.disabled=false}});
+  fo('saT',async f=>{const u=uKey(f.u.value);if(!u)throw'Tên tài khoản chưa hợp lệ';if(f.p.value.length<6)throw'Mật khẩu cần ít nhất 6 ký tự';await srv('them',{of:u,ten:f.t.value,key:await srvKey(u,f.p.value)});toast('Đã thêm tài khoản '+u);tai()});
+  $('saNK').onclick=async()=>{const N=$('saNKo');try{N.innerHTML='<table class="tbl"><tbody>'+(await srv('nk')).ds.map(x=>`<tr><td>${esc(String(x.t).slice(0,16).replace('T',' '))}</td><td>${esc(x.u)}</td><td>${esc(x.viec.replace(/_/g,' '))}</td><td>${esc(x.ct)}</td></tr>`).join('')+'</tbody></table>'}catch(e){N.textContent=e.message}}}
+ tai()}
