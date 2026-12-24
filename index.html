@@ -13459,8 +13459,10 @@ function kcApplyUI(){if(RO())return roMsg();if(!KC.r||kcOld())return toast('Bấ
 function kcApply(m,w){const a=kcPlanAp(m);mut(()=>{const k=Object.assign({},S.kct||{}),cm={...k.cm};
   if(w.c){for(const c of a.c){c.e.b=r3(c.b);c.e.d=r3(c.d)}for(const c of m.C)delete cm[c.e.id];k.cm=cm}
   if(w.b){for(const o of a.bo){o.q.e.b=r3(o.q.bw);o.q.e.d=r3(o.q.h)}for(const o of a.bn)addBeam(m.LV[o.k-1].id,r3(o.q.a[0]),r3(o.q.a[1]),r3(o.q.b[0]),r3(o.q.b[1]),r3(o.q.bw),r3(o.q.h));k.bm={}}
-  if(w.f){for(const o of a.f){[o.f.b,o.f.d,o.f.h]=o.dx}for(let i=0,l=a.p;i<5&&l.length;i++){for(const o of l){o.f.n=o.dxn;fitCap(o.f)}/* đài to ra, cọc bố trí lại: tính lại cho tới khi đủ */l=kcFoots(m).filter(o=>o.dxn&&o.f.n<30)}}
-  S.kct=k;autoSchedule()},'Đã đưa kết quả tính kết cấu vào mô hình')}
+  S.kct=k;
+  /* móng to ra, cột và giằng đổi thì nội lực chân cột đổi theo: giải lại khung cho tới khi đủ */
+  if(w.f)for(let i=0,l=m.mong;i<4;i++){let n=0;for(let j=0;j<5;j++){const f=l.filter(o=>o.dx&&!o.chong),p=l.filter(o=>o.dxn&&o.f.n<30);if(!f.length&&!p.length)break;n++;for(const o of f)[o.f.b,o.f.d,o.f.h]=o.dx;for(const o of p){o.f.n=o.dxn;fitCap(o.f)}l=kcFoots(i?KC.t:m)}if(!n&&i)break;KC.t=kcSolve();l=kcFoots(KC.t)}delete KC.t;
+  autoSchedule()},'Đã đưa kết quả tính kết cấu vào mô hình')}
 
 /* ----- thuyết minh Word ----- */
 function kcDoc(m){const O=m.O,L=[],p=(...a)=>L.push(...a),T=(h,r)=>{p('!'+h.join('|'));for(const x of r)p('!'+x.map(v=>String(v??'').replace(/\|/g,'/')).join('|'));p('')},bt=m.bt,th=KCT.TH[O.th],dt=KCT.TH[O.dai],d=kcDrift(m),I=S.info||{},all=[...m.dam,...m.cot,...m.san,...m.mong],bad=all.filter(o=>!o.ok);
