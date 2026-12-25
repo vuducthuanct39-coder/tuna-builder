@@ -4158,7 +4158,7 @@ const WORKS=[...COCW,['bp_cttld','TT','Lắp dựng, tháo dỡ cần trục th�
  ['bt_lot','AF.11110','Bê tông lót móng, đá 4x6, M100 (B7,5)','m³',[1050000,320000,60000]],['bt_mong','AF.11210','Bê tông móng, đá 1x2, B20 (M250)','m³',[1450000,380000,120000]],['vk_mong','AF.81122','Ván khuôn gỗ móng cột vuông, chữ nhật (móng băng: AF.81111)','m²',[80000,95000,8000]],['thep_mong','AF.61120','Cốt thép móng (ước theo hàm lượng)','tấn',[17500000,4000000,800000]],
  ['vk_cot','AF.81132','Ván khuôn gỗ cột vuông, chữ nhật','m²',[90000,120000,10000]],['vk_dam','AF.81141','Ván khuôn gỗ xà dầm, giằng','m²',[85000,105000,10000]],['vk_san','AF.81151','Ván khuôn gỗ sàn mái','m²',[80000,90000,10000]],
  ['thep_cot','AF.61421','Cốt thép cột (ước theo hàm lượng)','tấn',[17500000,5500000,1000000]],['thep_dam','AF.61521','Cốt thép xà dầm, giằng (ước theo hàm lượng)','tấn',[17500000,5000000,1000000]],['thep_san','AF.61711','Cốt thép sàn mái (ước theo hàm lượng)','tấn',[17500000,4500000,900000]],
- ['xay','AE.22210','Xây tường thẳng gạch đất sét nung 6,5×10,5×22 cm, dày ≤33 cm, cao ≤6 m, vữa xi măng M75','m³',[1000000,420000,30000]],['trat','AK.21220','Trát tường trong dày 1,5 cm, vữa xi măng M75 (trát ngoài: AK.21120)','m²',[35000,58000,2000]],['son','AK.84112','Sơn tường trong nhà đã bả, 1 nước lót, 2 nước phủ (tường ngoài: AK.84114)','m²',[40000,25000,0]],
+ ['xay','AE.22210','Xây tường thẳng gạch đất sét nung 6,5×10,5×22 cm, dày ≤33 cm, vữa xi măng M75','m³',[1000000,420000,30000]],['trat','AK.21220','Trát tường trong dày 1,5 cm, vữa xi măng M75 (trát ngoài: AK.21120)','m²',[35000,58000,2000]],['son','AK.84112','Sơn tường trong nhà đã bả, 1 nước lót, 2 nước phủ (tường ngoài: AK.84114)','m²',[40000,25000,0]],
  ['cua_di','AH.32111','Lắp dựng cửa đi vào khuôn (giá cửa tính vào vật liệu)','m²',[2700000,450000,50000]],['cua_so','AI.63121','Lắp dựng cửa sổ khung nhôm kính (giá cửa tính vào vật liệu)','m²',[2200000,370000,30000]]];
 /* Hoàn thiện, cầu thang, cơ điện: mã ở mức nhóm (Phụ lục II, III Thông tư 38/2026/TT-BXD), anh chọn mã chi tiết; giá vật liệu lấy theo thư viện vật liệu */
 WORKS.push(['lat','AK.5****','Lát nền, sàn','m²',[0,75000,3000]],['tran','AK.6****','Làm trần','m²',[0,85000,0]],['chongtham','AK.*****','Chống thấm sàn mái','m²',[0,45000,0]],
@@ -4239,18 +4239,33 @@ const LEGAL=[['Luật Xây dựng số 135/2025/QH15',''],['Nghị định 206/2
 const EDEF={type:'dd',mtn:false,vat:10,kps:5,kdp2:0,gtb:0,gqlda:0,gtv:0,gk:0,c:'',tt:'',tl:'',lt:''};
 const EST=()=>Object.assign({},EDEF,S.est||{});
 const priceOf=k=>{const v=S.price?.[k];if(Array.isArray(v))return v;if(typeof v==='number')return[v,0,0];const b=[...WK[k][4]],mw=MW[k];if(mw){const m=matOf(mw[0]);b[0]=Math.round(m.price*mw[1]+mw[2])}return b};
-const wName=k=>WK[k][2]+(MW[k]?' – '+matOf(MW[k][0]).name:'');const unitP=k=>priceOf(k).reduce((a,b)=>a+b,0);
+const wTen=k=>{const n=WK[k][2];return/^bt_(cot|dam|san)$/.test(k)&&/^AF\.22/.test(codeOf(k))?n.replace('đổ thủ công','đổ bằng cần cẩu'):n};
+const wName=k=>wTen(k)+(MW[k]?' – '+matOf(MW[k][0]).name:'');const unitP=k=>priceOf(k).reduce((a,b)=>a+b,0);
 /* ===== mã định mức chi tiết mặc định (PL II, PL III Thông tư 38/2026/TT-BXD) =====
    MAD[k] = mã | [mã, ghi chú] | hàm trả về một trong hai; '' hoặc không có = tạm tính (TT), lý do ở MAG.
    Mã ghép "A+B×n": cộng hao phí các mã cùng đơn vị. */
 const maH=()=>Math.max(0,...S.levels.map(l=>(+l.elev||0)+(l.id==='mai'||/mái/i.test(l.name||'')?0:+l.h||0)));
 const maCoc=()=>{const e=S.els.find(x=>(x.t==='pcap'||x.t==='raft')&&x.pk&&x.pp?.length);if(e)return{k:e.pk,D:mmS(snapD(e.pk,e.D)),L:e.L||0};const b=S.els.find(x=>x.t==='bridge');if(b)return{k:'kn',D:mmS(+b.cD||1),L:35};const c=cocM();return{k:c.k,D:mmS(c.D),L:c.L}};
+/* mức chiều cao của định mức, tính từ cốt ±0,00 đến đỉnh nhà: 1 ≤6 m, 2 ≤28 m, 3 ≤100 m, 4 ≤200 m */
+const maMuc=()=>{const h=maH();return h<=6?1:h<=28?2:h<=100?3:4};
+/* quá nửa khối lượng cột có tiết diện >0,1 m²; giữ kết quả trong một lượt tính */
+let MCOT=null;
+const maCotTo=()=>{if(MCOT&&MCOT.els===S.els&&MCOT.n===S.els.length)return MCOT.v;let a=0,b=0;for(const e of S.els)if(e.t==='col'){const A=e.ro?Math.PI*e.b*e.b/4:e.b*e.d,v=A*Hh(e);if(A>.1+1e-9)a+=v;else b+=v}queueMicrotask(()=>{MCOT=null});MCOT={els:S.els,n:S.els.length,v:a>b};return a>b};
+const MA200='định mức chỉ lập đến 200 m, nhà cao hơn phải lập định mức riêng',maGhi=(...a)=>a.concat(maH()>200?MA200:[]).filter(Boolean).join('; '),maHm=()=>'Nhà cao '+fmt(maH(),1)+' m tính từ cốt ±0,00';
+const MACAU='trên 28 m không có mã đổ thủ công, dùng mã đổ bằng cần cẩu';
 const maFin=c=>matOf(c).name;
 /* gạch lát theo tiết diện viên gạch ghi trong tên vật liệu */
 const maLat=n=>{const m=n.match(/(\d{2,4})\s*[×x]\s*(\d{2,4})/);if(!m)return'';const a=m[1]*m[2]/1e6;const r=[[.023,210],[.04,220],[.06,230],[.09,240],[.16,250],[.25,260],[.27,270],[.36,280],[.54,290]].find(x=>a<=x[0]+1e-9);return r?'AK.51'+r[1]:''};
 const maOng=(k,d)=>{const e=S.els.find(x=>x.t==='run'&&x.k===k&&x.D>0);return Math.round((e?e.D:d)*1000)};
 const maVC='AB.41432+AB.42132×4+AB.42232×5';
 const MAD={
+ bt_cot:()=>{const m=maMuc(),t=maCotTo();return[m<3?'AF.122'+(m+(t?2:0))+'0':'AF.222'+(m+(t?4:0))+'0',maGhi(maHm(),'cột tiết diện '+(t?'trên':'đến')+' 0,1 m² chiếm phần lớn',m>2&&MACAU)]},
+ bt_dam:()=>{const m=maMuc();return[m<3?'AF.123'+m+'0':'AF.223'+m+'0',maGhi(maHm(),m>2&&MACAU)]},
+ bt_san:()=>{const m=maMuc();return m<3?'AF.12410':['AF.223'+m+'0',maGhi(maHm(),MACAU)]},
+ thep_cot:()=>['AF.6142'+maMuc(),maGhi(maHm(),'mã cho thép trên 10 đến 18 mm')],
+ thep_dam:()=>['AF.6152'+maMuc(),maGhi(maHm(),'mã cho thép trên 10 đến 18 mm')],
+ thep_san:()=>['AF.6171'+Math.max(1,maMuc()-1),maGhi(maHm(),'mã cho thép đến 10 mm')],
+ xay:()=>['AE.222'+maMuc()+'0',maGhi(maHm(),'tường dày trên 11 đến 33 cm')],
  coc_kn600:'',coc_kn800:'AC.32110',coc_kn1000:'AC.32120',coc_kn1200:'AC.32130',coc_kn1500:'AC.32140',
  coc_bt:()=>{const c=maCoc();return c.k==='bar'?'AF.35310':c.D>1000?'AF.35120':'AF.35110'},
  coc_thep:['AF.67120','Mã cho thép chủ trên 18 mm; phần thép đai đến 18 mm dùng AF.67110'],
@@ -4549,7 +4564,7 @@ function checks(){const out=[],A=(lvl,e,msg,ref,lv)=>out.push({lvl,id:e?.id,lv:l
  mongChecks(A);meChecks(A);roadChecks(A);keChecks(A);bsmtChecks(A);const ord={'Lỗi':0,'Cảnh báo':1,'Gợi ý':2};return out.sort((a,b)=>ord[a.lvl]-ord[b.lvl])}
 
 /* ========== lưu / hoàn tác ========== */
-function mut(fn,msg){if(RO())return roMsg();undoS.push(JSON.stringify(S));if(undoS.length>80)undoS.shift();redoS=[];fn();changed();if(msg)log(msg,'ok')}
+function mut(fn,msg){if(RO())return roMsg();undoS.push(JSON.stringify(S));if(undoS.length>80)undoS.shift();redoS=[];fn();MCOT=null;changed();if(msg)log(msg,'ok')}
 function undo(){if(RO())return roMsg();if(!undoS.length)return toast('Không còn thao tác để hoàn tác');redoS.push(JSON.stringify(S));srvKeep(()=>{S=JSON.parse(undoS.pop())});fixState();changed()}
 function redo(){if(RO())return roMsg();if(!redoS.length)return;undoS.push(JSON.stringify(S));srvKeep(()=>{S=JSON.parse(redoS.pop())});fixState();changed()}
 function fixState(){if(!lvOf(curLv))curLv=lvSorted()[0]?.id;if(sel&&!elOf(sel))sel=null}
@@ -6647,7 +6662,7 @@ function vtMayOf(k){const h=hpOf(k),o=[];if(h.mm)return h.mm;if(typeof h.m==='nu
  for(let seg of String(h.m||'').split(';')){seg=seg.trim();if(!seg||/%/.test(seg))continue;const m=seg.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*$/);if(!m)continue;let nm=m[1].trim();nm=nm[0].toUpperCase()+nm.slice(1);if(!/^máy|^vận|^cần|^đầm/i.test(nm))nm='Máy '+nm[0].toLowerCase()+nm.slice(1);nm=nm.replace(/^Máy đầm/,'Đầm');const st=VMAY.find(x=>x[0].test(nm));if(st)nm=st[1];o.push([nm,+m[2].replace(',','.')])}return o}
 const vtMayP=n=>{const C=VTC();if(numv(C.mp[n])!=null)return numv(C.mp[n]);const c=S.may?.use&&mcPn(n);if(c)return c;const r=VMAY.find(x=>x[1]===n);return r?r[2]:0};
 const vtNcP=g=>numv(VTC().ncp[g])??SCH().wage;
-function vtCalc(){const key=JSON.stringify([S.els.length,S.vt,S.may?.use,S.may?.gia,S.may?.ng,S.codes,S.dm,S.price,S.fin,S.matp,(S.dmLib||[]).length,maH(),S.mong,S.sched?.wage,S.tasks?.length,S.tasks?.[0]?.start]);if(VTCACHE&&VTCACHE.key===key&&VTCACHE.els===S.els)return VTCACHE;
+function vtCalc(){const key=JSON.stringify([S.els.length,S.vt,S.may?.use,S.may?.gia,S.may?.ng,S.codes,S.dm,S.price,S.fin,S.matp,(S.dmLib||[]).length,maH(),maCotTo(),S.mong,S.sched?.wage,S.tasks?.length,S.tasks?.[0]?.start]);if(VTCACHE&&VTCACHE.key===key&&VTCACHE.els===S.els)return VTCACHE;
  const sum={},items=[];for(const e of S.els)for(const it of takeoff(e)){if(!WK[it.w]||EQUIP.some(x=>x[0]===it.w))continue;sum[it.w]=(sum[it.w]||0)+it.q;items.push({w:it.w,q:it.q,lv:it.lv||e.lv,g:it.g||grpOf(e)})}
  const sc=SCH(),works=[],tot={},nc={},may={},rec={};
  const add=(m,k,v)=>m[k]=(m[k]||0)+v;
@@ -14897,7 +14912,7 @@ function ifcExport(opt={}){const o=Object.assign({v:'IFC4',g:new Set(IFCG.map(g=
  const types=new Map(),typ=(k,mk,r)=>{let t=types.get(k);if(!t)types.set(k,t={mk,l:[]});t.l.push(r)};
  const T0=(c,n,...x)=>()=>W.add('IFC'+c,gid('ty|'+c+n),OH,ifcS(n),null,null,null,null,null,null,...x);
  const cm=(e,r)=>{const k='e'+e.id,a=e.a||{};const tk=e.t==='axis'||e.t==='zone'?[]:takeoff(e);
-  if(tk.length){const Q=new Map();for(const it of tk){const n=`${codeOf(it.w)} ${WK[it.w][2]} (${WK[it.w][3]})`,q=Q.get(n);if(q){q[0]+=it.q;q[1]+='; '+it.ex}else Q.set(n,[it.q,it.ex||''])}pset(k,r,'TUNA_KhoiLuong',[...Q].map(([n,q])=>prop(n,'REAL',+q[0].toFixed(4),q[1].slice(0,240))))}
+  if(tk.length){const Q=new Map();for(const it of tk){const n=`${codeOf(it.w)} ${wTen(it.w)} (${WK[it.w][3]})`,q=Q.get(n);if(q){q[0]+=it.q;q[1]+='; '+it.ex}else Q.set(n,[it.q,it.ex||''])}pset(k,r,'TUNA_KhoiLuong',[...Q].map(([n,q])=>prop(n,'REAL',+q[0].toFixed(4),q[1].slice(0,240))))}
   const t=taskOf(e);if(t)pset(k,r,'TUNA_TienDo',[prop('CongViec','LABEL',t.name),prop('BatDau','LABEL',t.start),prop('KetThuc','LABEL',tFin(t))]);
   if(a.code||a.mfr||a.warr||a.maint)pset(k,r,'TUNA_TaiSan',[a.code&&prop('MaTaiSan','IDENTIFIER',a.code),a.mfr&&prop('NhaSanXuat','LABEL',a.mfr),a.warr&&prop('HetBaoHanh','LABEL',a.warr),a.maint&&prop('ChuKyBaoTriThang','REAL',+a.maint)])};
  const ref=n=>prop('Reference','IDENTIFIER',n),bl=(n,x)=>prop(n,'BOOLEAN',!!x),mmn=v=>Math.round(v*1000),need=new Map();
