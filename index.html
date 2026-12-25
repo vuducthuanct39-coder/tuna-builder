@@ -3647,9 +3647,10 @@ const taskKey=e=>{const g=grpOf(e);if(e.t==='bptc')return(lvSorted()[0]?.id||e.l
 /* Tiến độ thi công lập theo hao phí nhân công: số công = khối lượng × định mức nhân công (công/đơn vị); thiếu định mức thì quy đổi từ chi phí nhân công ÷ đơn giá ngày công */
 const CREW={bptc:10,coc:20,ham:16,c_coc:16,c_kc:18,r_nen:20,r_tn:10,r_mat:18,r_atgt:8,r_its:10,kct:14,fnd:12,col:8,slab:15,wall:10,open:4,me:6,fin:8,sannen:8,site:10,fur:4},XT={'x|prep':'Chuẩn bị công trường, định vị công trình','x|hand':'Vệ sinh, nghiệm thu hoàn thành, bàn giao'};
 const SCH=()=>Object.assign({wage:300000,prep:7,hand:7},S.sched||{},{crew:Object.assign({},CREW,S.sched?.crew||{})});
-let LCACHE=null;function laborAll(){const sc=SCH(),m={};for(const e of S.els)for(const it of takeoff(e)){const k=(it.lv||e.lv)+'|'+(it.g||grpOf(e));const o=m[k]||(m[k]={cong:0,src:'dm'});const h=hpOf(it.w);if(h.nc!=null)o.cong+=it.q*h.nc;else{o.cong+=it.q*priceOf(it.w)[1]/Math.max(1,sc.wage);o.src='gia'}}return m}
+const hpTD=k=>{const h=hpOf(k),c=String(S.codes?.[k]||'').trim(),w=WK[k][1];return(c&&!c.includes('*'))||(w&&!w.includes('*'))||!h.src.startsWith('TT 38')?h:{...h,nc:null}};
+let LCACHE=null;function laborAll(){const sc=SCH(),m={};for(const e of S.els)for(const it of takeoff(e)){const k=(it.lv||e.lv)+'|'+(it.g||grpOf(e));const o=m[k]||(m[k]={cong:0,src:'dm'});const h=hpTD(it.w);if(h.nc!=null)o.cong+=it.q*h.nc;else{o.cong+=it.q*priceOf(it.w)[1]/Math.max(1,sc.wage);o.src='gia'}}return m}
 function laborOf(key){if(key.startsWith('x|'))return{cong:0,src:''};if(LCACHE)return LCACHE[key]||{cong:0,src:'dm'};const[lv,g]=key.split('|'),sc=SCH();let cong=0,src='dm';
- for(const e of S.els)for(const it of takeoff(e)){if((it.g||grpOf(e))!==g||(it.lv||e.lv)!==lv)continue;const h=hpOf(it.w);if(h.nc!=null)cong+=it.q*h.nc;else{cong+=it.q*priceOf(it.w)[1]/Math.max(1,sc.wage);src='gia'}}return{cong,src}}
+ for(const e of S.els)for(const it of takeoff(e)){if((it.g||grpOf(e))!==g||(it.lv||e.lv)!==lv)continue;const h=hpTD(it.w);if(h.nc!=null)cong+=it.q*h.nc;else{cong+=it.q*priceOf(it.w)[1]/Math.max(1,sc.wage);src='gia'}}return{cong,src}}
 function durFor(lv,g,crew){const L=laborOf(lv+'|'+g);if(!L.cong&&(g==='fin'||g==='bptc'||/^(r|c)_/.test(g)||!S.els.some(e=>e.lv===lv&&grpOf(e)===g)))return 0;return Math.max(1,Math.ceil(L.cong/Math.max(1,crew||SCH().crew[g])))}
 function autoSchedule(){LCACHE=laborAll();try{return autoSchedule0()}finally{LCACHE=null}}
 function autoSchedule0(){const sc=SCH();const oldT=S.tasks||[],old=Object.fromEntries(oldT.map(t=>[t.key,t]));const T=[];let uid=0;const L=(t,ty='FS',lag=0)=>t?{u:t.uid,ty,lag}:null;
@@ -4239,7 +4240,243 @@ const EDEF={type:'dd',mtn:false,vat:10,kps:5,kdp2:0,gtb:0,gqlda:0,gtv:0,gk:0,c:'
 const EST=()=>Object.assign({},EDEF,S.est||{});
 const priceOf=k=>{const v=S.price?.[k];if(Array.isArray(v))return v;if(typeof v==='number')return[v,0,0];const b=[...WK[k][4]],mw=MW[k];if(mw){const m=matOf(mw[0]);b[0]=Math.round(m.price*mw[1]+mw[2])}return b};
 const wName=k=>WK[k][2]+(MW[k]?' – '+matOf(MW[k][0]).name:'');const unitP=k=>priceOf(k).reduce((a,b)=>a+b,0);
-const codeOf=k=>S.codes?.[k]||WK[k][1];
+/* ===== mã định mức chi tiết mặc định (PL II, PL III Thông tư 38/2026/TT-BXD) =====
+   MAD[k] = mã | [mã, ghi chú] | hàm trả về một trong hai; '' hoặc không có = tạm tính (TT), lý do ở MAG.
+   Mã ghép "A+B×n": cộng hao phí các mã cùng đơn vị. */
+const maH=()=>Math.max(0,...S.levels.map(l=>(+l.elev||0)+(l.id==='mai'||/mái/i.test(l.name||'')?0:+l.h||0)));
+const maCoc=()=>{const e=S.els.find(x=>(x.t==='pcap'||x.t==='raft')&&x.pk&&x.pp?.length);if(e)return{k:e.pk,D:mmS(snapD(e.pk,e.D)),L:e.L||0};const b=S.els.find(x=>x.t==='bridge');if(b)return{k:'kn',D:mmS(+b.cD||1),L:35};const c=cocM();return{k:c.k,D:mmS(c.D),L:c.L}};
+const maFin=c=>matOf(c).name;
+/* gạch lát theo tiết diện viên gạch ghi trong tên vật liệu */
+const maLat=n=>{const m=n.match(/(\d{2,4})\s*[×x]\s*(\d{2,4})/);if(!m)return'';const a=m[1]*m[2]/1e6;const r=[[.023,210],[.04,220],[.06,230],[.09,240],[.16,250],[.25,260],[.27,270],[.36,280],[.54,290]].find(x=>a<=x[0]+1e-9);return r?'AK.51'+r[1]:''};
+const maOng=(k,d)=>{const e=S.els.find(x=>x.t==='run'&&x.k===k&&x.D>0);return Math.round((e?e.D:d)*1000)};
+const maVC='AB.41432+AB.42132×4+AB.42232×5';
+const MAD={
+ coc_kn600:'',coc_kn800:'AC.32110',coc_kn1000:'AC.32120',coc_kn1200:'AC.32130',coc_kn1500:'AC.32140',
+ coc_bt:()=>{const c=maCoc();return c.k==='bar'?'AF.35310':c.D>1000?'AF.35120':'AF.35110'},
+ coc_thep:['AF.67120','Mã cho thép chủ trên 18 mm; phần thép đai đến 18 mm dùng AF.67110'],
+ coc_vc:[maVC,'Ô tô tự đổ 10 T, đất cấp II: 1 km đầu, 4 km tiếp trong 5 km, 5 km tiếp ngoài 5 km'],
+ coc_dap:'AA.22410',
+ coc_ep:()=>({250:'AC.25223',300:'AC.26221',350:'AC.26222',400:'AC.26223'})[maCoc().D]||'',
+ coc_pep:()=>({400:'AC.26321',600:'AC.26322'})[maCoc().D]||'',
+ coc_dg:()=>{const c=maCoc(),l=c.L>24,m=({300:l?'AC.15222':'AC.15122',350:l?'AC.15223':'AC.15123',400:l?'AC.15224':'AC.15124',450:l?'AC.16424':'AC.16324'})[c.D];return m?[m,'Tính với búa '+(c.D===450?'4,5':'2,5')+' T, đất cấp II; dùng búa khác thì đổi mã']:''},
+ coc_noi:()=>{const c=maCoc();return c.k==='phc'?'AC.29411':({250:'AC.29321',300:'AC.29331',350:'AC.29341',400:'AC.29351',450:'AC.29361'})[c.D]||''},
+ coc_ctr:['AC.11221','Đóng thủ công, đất cấp I; đóng bằng máy đào dùng AC.12221'],k_cocc:['AC.11221','Đóng thủ công, đất cấp I; đóng bằng máy đào dùng AC.12221'],
+ bt_be:'AF.31120',
+ bp_giao:()=>[maH()<=16?'AL.61110':maH()<=50?'AL.61120':'AL.61130','Chi phí thuê giáo kéo dài tính theo biện pháp thi công'],
+ lat:()=>maLat(maFin('lat')),
+ tran:()=>/thạch cao/i.test(maFin('tran'))?'AK.66110':/nhựa/i.test(maFin('tran'))?'AK.64320':'',
+ chongtham:()=>/màng/i.test(maFin('ct'))?'':'AK.92111',
+ bt_thang:'AF.12610',vk_thang:'AF.81161',
+ thep_thang:()=>{const h=maH();return['AF.6182'+(h<=6?1:h<=28?2:h<=100?3:4),'Mã cho thép trên 10 mm; thép đến 10 mm dùng nhóm AF.6181']},
+ da_bac:()=>/đá/i.test(maFin('dabac'))?'AK.56220':'',
+ d_cap:'BA.16203',d_day:['BA.16202','Ống luồn dây D20 đặt chìm tính riêng theo BA.14402'],
+ d_den:['BA.13605','Đèn âm trần; đèn sát trần có chụp dùng BA.13102'],d_ocam:'BA.17202',d_ct:['BA.17101','Công tắc 1 hạt; 2, 3 hạt dùng BA.17102, BA.17103'],
+ dh_lap:()=>/cassette|âm trần/i.test(maFin('dh'))?'BA.12130':'BA.12110',
+ dh_ong:['BB.51001+BB.51002+BC.14101+BC.14102','Ống đồng 6,4 và 9,5 mm kèm bảo ôn; dây điều khiển tính riêng theo BA.162'],dh_nn:'BB.41101',
+ n_cap:()=>{const n=maFin('cap');return/PPR/.test(n)?(/D20/.test(n)?'BB.42013':/D25/.test(n)?'BB.42023':''):/HDPE/.test(n)&&/D25/.test(n)?'BB.45113':''},
+ n_thoat:()=>{const n=maFin('thoat');return/D110/.test(n)?'BB.41108':/D90/.test(n)?'BB.41107':/D60/.test(n)?'BB.41106':''},
+ n_nong:()=>{const d=maOng('nong',.025);return d===25?['BB.42023','Bảo ôn ống tính riêng theo chương BC']:d===20?['BB.42013','Bảo ôn ống tính riêng theo chương BC']:''},
+ dh_hut:()=>({110:'BB.41108',90:'BB.41107',60:'BB.41106'})[maOng('hut',.11)]||'',
+ p_ong:()=>{const m=({25:'BB.33001',32:'BB.33002',40:'BB.33003',50:'BB.33004',65:'BB.33005',80:'BB.33006',100:'BB.33008',150:'BB.33010'})[maOng('pc',.065)];return m?[m,'Ống tráng kẽm nối măng sông theo đường kính ống trong mô hình; tuyến có nhiều cỡ ống thì tách theo từng cỡ']:''},
+ n_xi:'BB.91201',n_lav:'BB.91101',n_sen:'BB.91401',n_pheu:'BB.91702',
+ p_bk:'BA.18405',p_na:'BA.18405',p_chg:'BA.18601',p_cap:['BA.16201','Ống luồn dây tính riêng theo BA.144'],p_exit:['BA.13604','Vận dụng mã đèn trang trí nổi, định mức không có mã riêng cho đèn thoát hiểm'],
+ h_sannen:'AB.66112',h_dao:'AB.11312',h_cpdd:'AD.11242',h_bt_duong:'AF.15410',h_vk_duong:'AF.82411',
+ h_lat_san:()=>{const n=maFin('lsan');return/đá/i.test(n)?'AK.56120':/tự chèn/i.test(n)?'AK.55320':'AK.55110'},
+ h_bovia:'AK.57110',h_ong:'BB.45121',h_cap:['BA.33001','Đào rãnh, ống HDPE luồn cáp tính riêng'],h_den:['BA.38002','Vận dụng mã đèn nấm cho đèn thấp sân vườn; đèn cầu dùng BA.38001'],
+ kct_sx:['AI.11132','Mã cho cột tổ hợp thép tấm; phần kèo, dầm mái, dầm cầu trục, giằng tách theo AI.111, AI.11321, AI.11331, AI.11211'],
+ kct_ld:['AI.61111','Mã cho cột; phần kèo, dầm cầu trục, giằng tách theo AI.61122, AI.61161, AI.61142'],
+ kct_son:'AK.83520',xago:'AI.11221+AI.61131',ton_mai:'AK.12222',ton_tuong:'AK.12222',
+ xn_mpu:['AK.12222','Vận dụng mã tôn múi chiều dài bất kỳ'],xn_vpu:['AK.12222','Vận dụng mã tôn múi chiều dài bất kỳ'],xn_sang:'AK.12331',xn_cuon:'AI.63111',xn_lua:'AI.63121',xn_vach:'AK.91231',
+ bt_nen:'AF.31210',d_denhb:['BA.13101','Vận dụng mã đèn thường có chụp'],
+ r_dao:['AB.31133','Vận chuyển bằng ô tô tính riêng theo AB.41, AB.42'],r_dap:'AB.64123',r_k98:'AB.64124',r_cpd2:'AD.11232',r_cpd1:'AD.11242',d_lopmong:'AD.11232',
+ r_tnb:'AD.24213',r_tdb:'AD.24211',r_btn19:'AD.23225',r_btn125:'AD.23233',c_btn:'AD.23235',cc_nhua:['AD.23235','Tưới nhựa tính riêng theo AD.242'],
+ r_btxm:['AF.15410','Mặt đường dày đến 25 cm; cắt khe, chèn khe tính riêng theo AL.22, AL.24'],
+ r_vh:['AK.55110','Mã cho lớp gạch lát; bê tông lót dùng AF.11110, đệm cát dùng AB.13411'],
+ r_bovia:['AK.57110','Vận dụng mã bó vỉa thẳng 18×22×100 cm'],
+ r_vach:'AK.91131',r_holan:'AD.34130',r_coctieu:['AD.31111','Định mức lập cho cọc 12×12×102,5 cm'],r_cocH:'AD.31121',r_cotkm:'AD.31121',
+ r_bien:['AD.32531','Mã cho biển tam giác; biển tròn AD.32521, vuông AD.32511, chữ nhật AD.32541'],r_chongchoi:'AD.34210',r_dinhpq:'AD.33120',
+ r_capcs:['BA.33001','Ống HDPE, đào rãnh tính riêng'],its_capng:['BA.33001','Ống luồn, đào rãnh tính riêng'],sb_capd:['BA.33001','Ống luồn, dây tiếp đất tính riêng'],r_tucs:'BA.37201',
+ r_catdem:'AB.13411',r_opda:'AE.11920',r_ckhay:'AE.11110',r_damdem:'AK.98120',r_daoyeu:['AB.24131','Vận chuyển đổ thải tính riêng theo AB.41, AB.42'],r_catthay:'AB.66123',
+ ham_dao:()=>{const b=S.els.find(e=>e.t==='bsmt');let w=99;if(b?.pts){const X=b.pts.map(p=>p[0]),Y=b.pts.map(p=>p[1]);w=Math.min(Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y))}return[w<=10?'AB.25222':w<=20?'AB.25322':'AB.25422','Máy đào 1,25 m³, đất cấp II theo bề rộng hầm; phần sửa hố móng thủ công tính riêng theo AB.114']},
+ ham_vc:['AB.41432','Ô tô tự đổ 10 T, cự ly đến 1 km; đổ xa hơn cộng thêm AB.42132, AB.42232 theo số km'],
+ ham_tvbt:'AF.35310',ham_tvthep:['AF.67120','Mã cho thép trên 18 mm; đến 18 mm dùng AF.67110'],
+ ham_chong:['AI.63311+AI.63411','Vận dụng mã lắp dựng, tháo dỡ hệ khung dàn, sàn đạo trên cạn; khấu hao thép tính theo thời gian dùng'],
+ ham_cttuong:'AK.92111',ham_bcn:'AL.41410',ham_epoxy:'AK.85420',ham_ram:'AF.32310',ham_ramth:['AF.61721','Vận dụng mã cốt thép sàn trên 10 mm'],ham_ramvk:['AF.86111','Vận dụng mã ván khuôn sàn'],ham_ramtg:'AF.32110',ham_vach:'AK.91221',
+ c_btmo:['AF.33110','Mũ mố dùng AF.33210; thi công dưới nước dùng AF.33120'],c_bttru:['AF.33110','Mũ trụ dùng AF.33210; thi công dưới nước dùng AF.33120'],c_thep:['AF.65130','Mã cho thép trên 18 mm; đến 18 mm dùng AF.65120'],
+ c_lao:()=>{const b=S.els.filter(e=>e.t==='bridge'),L=Math.max(0,...b.flatMap(x=>spansOf(x)));return L>40||L<12?'':[L<=22?'AG.52110':L<=33?'AG.52120':'AG.52130','Mã cho lao lắp theo chiều dài nhịp; vận chuyển dầm tính riêng theo AG.534']},
+ c_btmc:'AF.31310',c_thepmc:'AF.69120',c_goi:'AL.25112',c_kcg:'AL.25210',c_chongtham:'AK.92111',c_bqd:'AF.31310',
+ np_da:['AK.32110','Ốp đá granit có chốt inox; dán keo dùng AK.32120'],np_gach:['AK.31110','Viên đến 0,05 m²'],np_bg:'AE.83110',np_ph:['AK.24110','Phào đơn; phào kép dùng AK.24210'],np_phm:['AK.24210','Vận dụng mã phào kép'],
+ np_dc:['BA.13530','Đèn chùm 10 bóng; đổi mã theo số bóng'],np_dl:'BA.13605',np_den:'BA.13601',
+ k_dao:['AB.27223','Kênh rộng đến 10 m; đến 6 m dùng AB.27123, đến 20 m dùng AB.27323'],k_daokh:['AB.25123','Phần sửa thủ công tính riêng theo AB.113'],
+ k_dap:['AB.63112','Dung trọng đất đến 1,75 T/m³; đổi mã theo dung trọng thiết kế'],
+ k_vai:'AL.16121',k_loc:['AK.96131','Lớp đá 1×2; lớp đá 4×6 dùng AK.96133'],k_latda:'AE.12120',k_btmai:'AF.15310',k_btkhay:['AF.31110','Bê tông móng rộng đến 250 cm; dầm mũ, dầm đỉnh dùng AF.32310'],
+ k_tuong:'AF.32410',k_dahx:['AE.11240','Tường dày trên 60 cm, cao trên 2 m'],k_lot:'AF.11110',k_vk:'AF.86381',k_thep:['AF.61342','Thép đến 18 mm; trên 18 mm dùng AF.61343'],
+ k_ro:['AL.15111','Một rọ 2×1×1 m là 2 m³, phần mềm đã quy đổi'],k_dahoc:'AL.15311',cg_dabv:'AL.15311',cg_dalo:'AL.15311',
+ k_tetra:['AG.11920','Mã cho phần đúc; lắp đặt tính theo khối, dùng AG.611'],k_luoi:['AL.52520','Lưới B40; lưới thép d4 dùng AL.52510'],k_phun:'AL.52650',k_co:['AL.17111','Trồng vầng cỏ; cỏ vetiver dùng AL.18111'],k_ong:'BB.41106',
+ sn_boc:'AB.22121',sn_dao:'AB.21132',
+ cg_coc:'AC.21211',cg_btben:['AF.34120','Mã cho dầm; mối nối bản, dầm dọc dùng AF.34110'],cg_btau:['AF.32130','Tường dày trên 45 cm, cao đến 6 m; bản đáy dùng AF.31120'],cg_sanlap:'AB.66123',
+ cg_naovet:['AB.73110','Tàu 1390 cv, đất phù sa bùn lỏng; đổi mã theo loại đất và công suất tàu'],cg_thung:['AG.11930','Mã cho phần đúc; lắp đặt tính theo thùng, dùng AG.621'],
+ sb_btxm:'AF.37310',sb_khe:['AL.22111+AL.23111','Cắt khe và trám khe co; khe giãn dùng AL.22112, AL.23112'],sb_tl:'AF.69210',sb_ngan:['AL.16201×2','Hai lớp giấy dầu'],sb_gcxm:['AD.12330','Trạm trộn 50 m³/h'],sb_huuco:'AB.31131',sb_dap:'AB.64123',sb_son:'AK.91231',
+ sb_dan:['AI.11911+AI.65322','Gia công hệ khung dàn và lắp dàn không gian nút hàn cao trên 10 m; sơn chống cháy tính riêng'],sb_vk:'AI.63231',cc_kinh:'AI.63231',
+ cc_lat:['AK.56120','Viên đá đến 0,25 m²; lớn hơn dùng AK.56130'],
+ nh_net:['BA.17201','Vận dụng mã ổ cắm đơn'],cs_day:'BA.19301'
+};
+/* công tác tạm tính: [lý do, nhóm mã nên xem] */
+const MAG=(()=>{const o={},G='Công tác trọn gói nhiều phần việc, định mức tách thành nhiều mã khác đơn vị',D='Định mức tính theo đơn vị khác',K='Phụ lục II, III không có mã đúng loại công tác này',
+  a=(r,s)=>{for(const x of s.trim().split(/\s*\n\s*/)){const[k,...g]=x.split(' ');o[k]=[r,g]}};
+ a(D+' với công tác',`coc_bar AC.351
+  ham_tvdao AC.351
+  bp_dt AD.112
+  bp_dcv AD.112
+  bp_cu AC.2331 AC.2341
+  k_tham AL.1512 AL.1541
+  dh_gio BB.610
+  lan_can AI.1142 AI.632
+  h_cong AI.117 AI.6312
+  np_cong AI.117 AI.6312
+  np_lcs AI.1142 AI.632
+  np_lcm AI.1142 AI.632
+  np_kim AI.119 AI.633
+  c_dam AG.1222 AG.1342 AG.135
+  cg_cuthep AC.222 AC.233
+  cg_vcthai AB.921 AB.911
+  k_neo AL.521 AL.533
+  r_cong BB.1122
+  r_congdoc BB.1122
+  r_cd800 BB.1122
+  r_cd1000 BB.1122
+  k_mat AF.154 AD.112
+  cg_bai AF.154 AD.112
+  cc_bo AE.222 AK.321
+  cg_phao AI.655`);
+ a(G,`coc_dn AA.224
+  r_le AD.112 AD.242
+  r_ranh AF.132 AF.153
+  r_daucong AE.116 AF.112
+  r_daocong AB.251 AB.651
+  r_hoga AF.172 AE.262
+  r_cdhop AF.132 AF.632 AG.114
+  r_cdhop1 AF.132 AF.632 AG.114
+  r_cuaxa AE.119 AE.121
+  r_dpc AF.143 AF.824
+  r_rao AI.1151 AG.114
+  r_den BA.212 BA.233 BA.330
+  r_den2 BA.212 BA.233 BA.330
+  h_ranh AF.132 AF.632 AG.114
+  h_hoga AE.262 AF.172
+  h_btth AF.261 AF.112
+  h_ho AF.261 AK.921
+  its_ong AB.115 BA.144
+  its_ho AF.131 AE.262
+  mang_xoi AK.122 BB.411
+  p_sp BB.330
+  p_hn BB.842
+  d_tu BA.154 BA.182 BA.183
+  ham_dammu AF.323 AF.615 AF.811
+  ham_kp AC.225 AC.231
+  ham_ranh AF.132 AF.632
+  c_coc AC.321 AF.671 AF.351
+  c_lancan AF.143 AI.1142
+  np_lct AG.114 AK.561
+  np_pg AI.112 AI.611
+  np_mk AI.111 AI.632
+  np_tv AK.241 AK.312
+  np_cot AF.122 AF.8113 AK.24
+  np_cotcd AF.122 AF.8113 AK.24
+  np_tru AK.24
+  np_ngoi AK.112 AI.112
+  k_daotl AB.311 AB.51
+  k_tam AG.114 AG.421
+  k_khung AF.323 AF.615
+  k_buy AG.116 AG.133
+  k_cocbt AG.111 AC.151
+  k_lc AI.1142 AI.632
+  k_ranh AF.132 AF.153
+  cv_den BA.212 BA.233 BA.251
+  xn_ngio AI.112 AK.122
+  xn_hien AI.112 AK.122
+  xn_tleo AI.1141
+  sb_ranh AF.132 AF.632 AG.114
+  sb_cong AF.243 AF.244 AF.613
+  sb_rao AI.1151 AG.114
+  sb_tt AD.232 AD.112
+  sb_mai AI.112 AK.122
+  cc_mai AI.112 AK.122
+  cc_cot AK.321
+  cc_ho AF.261 AK.921
+  cs_kts BA.195
+  cs_td BA.191 BA.192
+  ld_gc AF.611 AF.613 AF.617`);
+ a(K,`coc_kn600 AC.331 AC.321
+  coc_ep AC.252 AC.262
+  coc_pep AC.263
+  coc_dg AC.15 AC.16
+  coc_noi AC.293 AC.294
+  lat AK.741 AK.512
+  tran AK.661 AK.643
+  chongtham AK.921 AK.942
+  da_bac AK.532 AK.562
+  n_cap BB.42 BB.451
+  n_thoat BB.411
+  n_nong BB.42
+  dh_hut BB.411
+  p_ong BB.33 BB.31
+  c_lao AG.52
+  nen_hd AK.854
+  bulong AI.131 AI.642
+  ray AI.6116
+  ham_gieng
+  ham_ctsan AK.921 AK.942
+  ham_ramxu AK.854
+  ham_chan
+  ham_onggio BB.610
+  d_mang BA.143
+  np_lck AI.632
+  np_lam AI.632
+  np_go AK.76
+  np_cgo AK.71
+  np_pd AK.24
+  np_ks AI.6312 AI.1143
+  np_gda AK.84
+  r_btn25 AD.2321 AD.2325
+  its_cap
+  its_tu BA.372
+  nh_cap BA.162
+  cg_dadem AK.982 AL.141
+  cg_thanneo AL.521
+  cg_catchen AB.661 AB.612
+  cg_bich AI.656
+  cg_demva AI.657
+  cg_cuavan AI.1171
+  cg_ray AI.6116
+  cv_caosu
+  cv_acry AK.854
+  xn_qc BA.111
+  sb_sang AI.632
+  sb_cab AK.71
+  cc_diem AK.122
+  cc_lam AI.632
+  cc_cs
+  cc_go AK.741`);
+ o.p_binh=['Thiết bị mua sẵn, tính theo giá vật tư hoặc báo giá',[]];
+ a('Trồng, chăm sóc cây xanh dùng định mức dịch vụ công ích đô thị hoặc đơn giá của tỉnh, không nằm trong Phụ lục II, III',`h_dat
+  h_co AL.171
+  h_caybui
+  h_cay
+  r_cay
+  cv_chong
+  sb_co AL.171
+  gd_hoa
+  gd_vien
+  gd_co AL.171
+  cc_cobong`);
+ return o})();
+const maDef=k=>{const v=MAD[k],r=typeof v==='function'?v():v;return Array.isArray(r)?r:r?[r,'']:null};
+const codeOf=k=>{const c=String(S.codes?.[k]||'').trim();if(c&&!c.includes('*'))return c;const d=maDef(k);if(d)return d[0];const w=WK[k][1];return !w||String(w).includes('*')?'TT':w};
+/* ghi chú phạm vi của mã mặc định; chỉ hiện khi anh chưa đổi mã */
+const maNote=k=>{const d=maDef(k);return d&&d[1]&&codeOf(k)===d[0]?d[1]+'.':''};
+const maTT=k=>codeOf(k)==='TT';
+const maWhy=k=>(MAG[k]||['Công tác tạm tính theo suất bình quân, báo giá hoặc đề cương riêng',[]]);
 function takeoff(e){const n=v=>fmt(v,2),out=[],A=(w,q,ex)=>{if(q>0)out.push({w,q,ex})};if(e.t==='pcap'||e.t==='raft')return cocTake(e,out,n);if(e.ctr&&(e.t==='fnd'||e.t==='fst'))ctrTake(e,out,n);
  if(e.t==='fnd'||e.t==='fst'){const M=MDEF(),lot=0.1,ew=0.3,hd=Math.max(0,e.df+lot-M.gl);let Lm,pad,rib,vkA,ex;
   if(e.t==='fnd'){pad=e.b*e.d*e.h;rib=e.cb*e.cd*Math.max(0,e.df-e.h);vkA=2*(e.b+e.d)*e.h+2*(e.cb+e.cd)*Math.max(0,e.df-e.h);const da=(e.b+2*ew)*(e.d+2*ew)*hd;
@@ -5029,15 +5266,15 @@ function renderBottom(){const B=$('bbody');if($('bottom').classList.contains('cl
    for(const[k]of ALLW){const its=items.filter(i=>i.w===k);if(!its.length)continue;const tq=its.reduce((a,i)=>a+i.q,0);
     h+=`<tr><td>${++stt}</td><td>${esc(codeOf(k))}</td><td><b>${esc(wName(k))}</b></td><td></td><td></td><td>${WK[k][3]}</td><td class="n"><b>${fmt(tq,3)}</b></td></tr>`;
     h+=its.map(i=>`<tr data-row="${i.e.id}" style="cursor:pointer"><td></td><td></td><td class="note">–</td><td>${esc(elLabel(i.e))}</td><td>${esc(i.ex)}</td><td>${WK[k][3]}</td><td class="n">${fmt(i.q,3)}</td></tr>`).join('')}}
-  h+='</tbody></table><p class="note">Mã hiệu ghi theo nhóm công tác của định mức (Thông tư 38/2026/TT-BXD). Anh nhập mã chi tiết ở tab Định mức hoặc Đơn giá, dự toán.</p>'+measPanel();B.innerHTML=h;bindMeas(B);
+  h+='</tbody></table><p class="note">Mã hiệu theo Phụ lục II, III Thông tư 38/2026/TT-BXD; TT là công tác tạm tính, chưa có mã phù hợp. Anh đổi mã ở tab Định mức hoặc Đơn giá, dự toán.</p>'+measPanel();B.innerHTML=h;bindMeas(B);
   B.querySelectorAll('[data-row]').forEach(r=>r.onclick=()=>{sel=+r.dataset.row;renderTree();renderProps();drawPlan();applyStates()});return}
  if(btab==='5d'){const es=estimate(),E=es.E,date=curDate();let done=0;for(const e of S.els)done+=costEl(e)*prog(taskOf(e),date);const m=money,p=v=>fmt(v,2)+'%';
   const ov=(k,v)=>`<input data-est="${k}" value="${esc(E[k])}" placeholder="${fmt(v,2)}" style="width:64px" title="Để trống: tự lấy theo Thông tư 36/2026/TT-BXD"> %`;
   let h=`<div class="row"><b>Dự toán xây dựng công trình</b><label>Loại công trình <select data-est="type" class="btn">${Object.entries(PTYPES).map(([k,v])=>`<option value="${k}" ${E.type===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
   <label><input type="checkbox" data-est="mtn" ${E.mtn?'checked':''}> Vùng núi, biên giới, trên biển, hải đảo (hệ số 1,1)</label><label>Thuế GTGT <input data-est="vat" type="number" step="0.5" value="${E.vat}" style="width:60px" class="btn"> %</label>
   <button class="btn" data-a="xlsx">Xuất Excel</button><button class="btn" id="resetP">Khôi phục số mẫu</button></div>
-  <h3>1. Bảng dự toán chi tiết (chi phí trực tiếp)</h3><table class="tbl"><thead><tr><th>STT</th><th>Mã hiệu</th><th>Nội dung công việc</th><th>ĐV</th><th>Khối lượng</th><th>Đơn giá VL</th><th>Đơn giá NC</th><th>Đơn giá M</th><th>Thành tiền VL</th><th>Thành tiền NC</th><th>Thành tiền M</th></tr></thead><tbody>`;
-  h+=es.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.meas?esc(r.code):`<span style="white-space:nowrap"><input data-code="${r.k}" value="${esc(r.code)}" style="width:100px"> <button class="btn" data-dmpick="${r.k}" title="Tìm và chọn mã trong thư viện định mức">Chọn</button></span>`}</td><td>${esc(r.n)}${r.meas?' <span class="note">(đo bóc, sửa giá ở tab Bóc khối lượng)</span>':''}</td><td>${r.u}</td><td class="n">${fmt(r.q,3)}</td>${[0,1,2].map(j=>r.meas?`<td class="n">${fmt([r.pv,r.pn,r.pm][j],0)}</td>`:`<td><input type="number" data-pk="${r.k}" data-j="${j}" value="${[r.pv,r.pn,r.pm][j]}" style="width:100px"></td>`).join('')}<td class="n">${m(r.vl)}</td><td class="n">${m(r.nc)}</td><td class="n">${m(r.m)}</td></tr>`).join('');
+  <h3>1. Bảng dự toán chi tiết (chi phí trực tiếp)</h3>${maBar(es.rows.filter(r=>!r.meas).map(r=>r.k))}<table class="tbl"><thead><tr><th>STT</th><th>Mã hiệu</th><th>Nội dung công việc</th><th>ĐV</th><th>Khối lượng</th><th>Đơn giá VL</th><th>Đơn giá NC</th><th>Đơn giá M</th><th>Thành tiền VL</th><th>Thành tiền NC</th><th>Thành tiền M</th></tr></thead><tbody>`;
+  h+=es.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.meas?esc(r.code):maCell(r.k,r.code)}</td><td>${esc(r.n)}${r.meas?' <span class="note">(đo bóc, sửa giá ở tab Bóc khối lượng)</span>':''}</td><td>${r.u}</td><td class="n">${fmt(r.q,3)}</td>${[0,1,2].map(j=>r.meas?`<td class="n">${fmt([r.pv,r.pn,r.pm][j],0)}</td>`:`<td><input type="number" data-pk="${r.k}" data-j="${j}" value="${[r.pv,r.pn,r.pm][j]}" style="width:100px"></td>`).join('')}<td class="n">${m(r.vl)}</td><td class="n">${m(r.nc)}</td><td class="n">${m(r.m)}</td></tr>`).join('');
   h+=`<tr class="tot"><td colspan="8">Cộng</td><td class="n">${m(es.VL)}</td><td class="n">${m(es.NC)}</td><td class="n">${m(es.M)}</td></tr></tbody></table>`;
   if(es.eqRows.length)h+=`<h3>Thiết bị (đưa vào chi phí thiết bị GTB)</h3><table class="tbl"><thead><tr><th>STT</th><th>Thiết bị</th><th>ĐV</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>${es.eqRows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.u}</td><td class="n">${fmt(r.q,2)}</td><td class="n">${m(r.p)}</td><td class="n">${m(r.v)}</td></tr>`).join('')}<tr class="tot"><td colspan="5">Cộng</td><td class="n">${m(es.EQ)}</td></tr></tbody></table><p class="note">Đơn giá thiết bị lấy theo thư viện vật liệu (Hoàn thiện · ME → Thư viện vật liệu).</p>`;
   const L=(n,a,b,c,d,cl)=>`<tr class="${cl||''}"><td>${n}</td><td>${a}</td><td>${b}</td><td class="n">${m(c)}</td><td>${d}</td></tr>`;
@@ -5054,7 +5291,7 @@ function renderBottom(){const B=$('bbody');if($('bottom').classList.contains('cl
   ${L('','<b>TỔNG DỰ TOÁN XÂY DỰNG CÔNG TRÌNH</b>','GXD + GTB + GQLDA + GTV + GK + GDP',es.TOT,'GXDCT','tot')}</tbody></table>
   <div class="row" style="margin-top:8px"><span>Giá trị chi phí trực tiếp thực hiện đến ${vnD(date)} (theo 4D):</span><span class="kpi">${m(done)}</span><span class="note">(${es.T?fmt(done/es.T*100,1):0}%)</span></div>
   <details><summary><b>Căn cứ pháp lý</b></summary><ul>${LEGAL.map(([a,b])=>`<li><b>${a}</b>${b?': '+b:''}</li>`).join('')}</ul></details>
-  <p class="note">Đơn giá vật liệu, nhân công, máy trong phần mềm là số mẫu; anh thay bằng giá theo công bố của địa phương. Mã còn dấu * là mã nhóm: anh bấm “Chọn” để lấy mã chi tiết theo Thông tư 38/2026/TT-BXD, sau đó áp đơn giá ở Phân tích vật tư, thẻ “Đơn giá theo định mức”. Dự toán cần được người có chứng chỉ định giá kiểm tra trước khi trình duyệt.</p>`;B.innerHTML=h;
+  <p class="note">Đơn giá vật liệu, nhân công, máy trong phần mềm là số mẫu; anh thay bằng giá theo công bố của địa phương. Mã hiệu phần mềm gắn sẵn theo Thông tư 38/2026/TT-BXD với điều kiện thi công thông thường; rê chuột vào mã để xem phạm vi của mã, bấm “Chọn” để đổi theo thiết kế, biện pháp. Xong mã thì áp đơn giá ở Phân tích vật tư, thẻ “Đơn giá theo định mức”. Dự toán cần được người có chứng chỉ định giá kiểm tra trước khi trình duyệt.</p>`;B.innerHTML=h;
   B.querySelectorAll('[data-pk]').forEach(x=>x.onchange=()=>mut(()=>{S.price=S.price||{};const k=x.dataset.pk,a=[...priceOf(k)];a[+x.dataset.j]=+x.value||0;S.price[k]=a}));
   B.querySelectorAll('[data-code]').forEach(x=>x.onchange=()=>mut(()=>{S.codes=S.codes||{};S.codes[x.dataset.code]=x.value.trim()}));
   B.querySelectorAll('[data-est]').forEach(x=>x.onchange=()=>mut(()=>{S.est=Object.assign({},S.est||{});const k=x.dataset.est;S.est[k]=x.type==='checkbox'?x.checked:x.tagName==='SELECT'?x.value:(['c','tt','tl','lt'].includes(k)?x.value.trim():+x.value||0)}));
@@ -6397,7 +6634,7 @@ function vtRec0(k){const C=VTC(),w=WK[k];if(!w)return[];const code=codeOf(k),n=w
  if(u==='m³'&&/bê tông/i.test(n)&&!/nhựa|đúc sẵn|trọn bộ/i.test(n))vtMixAdd(o,vtGrade(n),1.025,'TT 38: vữa 1,025 m³');
  else if(u==='tấn'&&/cốt thép|thép cọc|thép/i.test(n)&&!/kết cấu thép|thép hình|tôn|xà gồ/i.test(n)){let dt=0,qh=0;for(const[d,p]of vtSplit(vtFam(k))){o.push(['t'+d,1000*p*(d<=10?1.005:1.02),'TT 38; tỷ lệ Ø tham khảo']);dt+=p*(d<=10?16.07:d<=18?9.28:7.85);qh+=p*(d<=10?0:d<=18?4.7:5.3)}o.push(['dt',dt,'TT 38']);if(qh)o.push(['qh',qh,'TT 38'])}
  else if(u==='tấn'&&/kết cấu thép|thép hình/i.test(n)&&/sản xuất|gia công/i.test(n))o.push(['thh',1050,'Tham khảo (hao hụt 5%)']);
- else if(u==='m²'&&/ván khuôn/i.test(n)){const v=VVK[code]||VVK[Object.keys(VVK).find(c=>code.startsWith(c.slice(0,7)))]||(/thang|sàn|đường/i.test(n)?VVK['AF.81151']:/cột/i.test(n)?VVK['AF.81132']:/móng/i.test(n)?VVK['AF.81111']:VVK['AF.81141']);const s=VVK[code]?'TT 38, '+code:'Tham khảo theo AF.811**';
+ else if(u==='m²'&&/ván khuôn/i.test(n)){const v=VVK[code]||VVK[Object.keys(VVK).find(c=>code.startsWith(c.slice(0,7)))]||(/thang|sàn|đường/i.test(n)?VVK['AF.81151']:/cột/i.test(n)?VVK['AF.81132']:/móng/i.test(n)?VVK['AF.81111']:VVK['AF.81141']);const s=VVK[code]?'TT 38, '+code:'Tham khảo theo nhóm AF.811';
   o.push(['gv',v[0]/100,s],['gdn',v[1]/100,s],['gch',v[2]/100,s],['dinh',v[3]/100,s])}
  else if(u==='m³'&&/^xây/i.test(n)){const t110=code==='AE.22110'||/≤ ?11|110/.test(n);o.push(['gach',t110?643:550,'TT 38, '+(t110?'AE.22110':'AE.22210')]);vtMixAdd(o,'v75',t110?0.23:0.29,'TT 38: vữa '+(t110?'0,230':'0,290')+' m³')}
  else if(u==='m²'&&/^trát/i.test(n))vtMixAdd(o,'v75',0.017,'TT 38: vữa 0,017 m³');
@@ -6410,7 +6647,7 @@ function vtMayOf(k){const h=hpOf(k),o=[];if(h.mm)return h.mm;if(typeof h.m==='nu
  for(let seg of String(h.m||'').split(';')){seg=seg.trim();if(!seg||/%/.test(seg))continue;const m=seg.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*$/);if(!m)continue;let nm=m[1].trim();nm=nm[0].toUpperCase()+nm.slice(1);if(!/^máy|^vận|^cần|^đầm/i.test(nm))nm='Máy '+nm[0].toLowerCase()+nm.slice(1);nm=nm.replace(/^Máy đầm/,'Đầm');const st=VMAY.find(x=>x[0].test(nm));if(st)nm=st[1];o.push([nm,+m[2].replace(',','.')])}return o}
 const vtMayP=n=>{const C=VTC();if(numv(C.mp[n])!=null)return numv(C.mp[n]);const c=S.may?.use&&mcPn(n);if(c)return c;const r=VMAY.find(x=>x[1]===n);return r?r[2]:0};
 const vtNcP=g=>numv(VTC().ncp[g])??SCH().wage;
-function vtCalc(){const key=JSON.stringify([S.els.length,S.vt,S.may?.use,S.may?.gia,S.may?.ng,S.codes,S.dm,S.price,S.fin,S.matp,(S.dmLib||[]).length,S.sched?.wage,S.tasks?.length,S.tasks?.[0]?.start]);if(VTCACHE&&VTCACHE.key===key&&VTCACHE.els===S.els)return VTCACHE;
+function vtCalc(){const key=JSON.stringify([S.els.length,S.vt,S.may?.use,S.may?.gia,S.may?.ng,S.codes,S.dm,S.price,S.fin,S.matp,(S.dmLib||[]).length,maH(),S.mong,S.sched?.wage,S.tasks?.length,S.tasks?.[0]?.start]);if(VTCACHE&&VTCACHE.key===key&&VTCACHE.els===S.els)return VTCACHE;
  const sum={},items=[];for(const e of S.els)for(const it of takeoff(e)){if(!WK[it.w]||EQUIP.some(x=>x[0]===it.w))continue;sum[it.w]=(sum[it.w]||0)+it.q;items.push({w:it.w,q:it.q,lv:it.lv||e.lv,g:it.g||grpOf(e)})}
  const sc=SCH(),works=[],tot={},nc={},may={},rec={};
  const add=(m,k,v)=>m[k]=(m[k]||0)+v;
@@ -6654,8 +6891,8 @@ function dmRows(){const sum={};for(const e of S.els)for(const it of takeoff(e))s
 function renderDM(B){const rows=dmRows(),lib=S.dmLib||[],miss=rows.filter(r=>r.h.nc==null).length;
  let h=`<div class="row"><b>Định mức dự toán xây dựng công trình (Thông tư 38/2026/TT-BXD, hiệu lực 01/7/2026)</b><button class="btn pri" id="dmImp">Nhập định mức từ Excel</button><button class="btn" id="dmTpl">Tải mẫu Excel</button><button class="btn" data-a="dmlib">Cấu trúc định mức</button><button class="btn" data-a="sched">Lập tiến độ theo định mức</button>
  <span class="${miss?'warn':'note'}">${miss?miss+' công tác chưa có hao phí nhân công':'Đủ hao phí nhân công cho các công tác'}</span></div>
- <h3>1. Hao phí định mức áp dụng cho các công tác của mô hình</h3><table class="tbl"><thead><tr><th>STT</th><th>Mã hiệu</th><th>Tên công tác</th><th>ĐV</th><th>Khối lượng</th><th>Vật liệu (ghi chú hao phí)</th><th>Nhân công (công/ĐV)</th><th>Bậc thợ</th><th>Máy (ca/ĐV)</th><th>Tổng công</th><th>Nguồn</th><th>Anh cần kiểm</th></tr></thead><tbody>`;
- h+=rows.map((r,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap"><input data-code="${r.k}" value="${esc(r.code)}" style="width:96px"> <button class="btn" data-dmpick="${r.k}" title="Tìm và chọn mã trong thư viện định mức">Chọn</button></td><td>${esc(r.n)}</td><td>${r.u}</td><td class="n">${fmt(r.q,3)}</td>
+ <h3>1. Hao phí định mức áp dụng cho các công tác của mô hình</h3>${maBar(rows.map(r=>r.k))}<table class="tbl"><thead><tr><th>STT</th><th>Mã hiệu</th><th>Tên công tác</th><th>ĐV</th><th>Khối lượng</th><th>Vật liệu (ghi chú hao phí)</th><th>Nhân công (công/ĐV)</th><th>Bậc thợ</th><th>Máy (ca/ĐV)</th><th>Tổng công</th><th>Nguồn</th><th>Anh cần kiểm</th></tr></thead><tbody>`;
+ h+=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${maCell(r.k,r.code,96)}</td><td>${esc(r.n)}</td><td>${r.u}</td><td class="n">${fmt(r.q,3)}</td>
   <td><input data-dm="${r.k}" data-f="vl" value="${esc(S.dm?.[r.k]?.vl||'')}" placeholder="${esc(r.h.vl||'xi măng, cát, đá…')}" style="width:170px"></td><td><input data-dm="${r.k}" data-f="nc" value="${esc(S.dm?.[r.k]?.nc??'')}" placeholder="${r.h.nc??''}" style="width:80px"></td>
   <td><input data-dm="${r.k}" data-f="bac" value="${esc(S.dm?.[r.k]?.bac||'')}" placeholder="${esc(r.h.bac||'Nhóm 2')}" style="width:60px"></td><td><input data-dm="${r.k}" data-f="m" value="${esc(S.dm?.[r.k]?.m??'')}" placeholder="${esc(r.h.m??'')}" title="${esc(r.h.m??'')}" style="width:120px"></td>
   <td class="n">${r.h.nc!=null?fmt(r.q*r.h.nc,1):''}</td><td class="${r.h.nc==null?'warn':'note'}">${esc(r.h.src)}</td><td class="${r.h.chk?'warn':'note'}" style="max-width:260px">${esc(r.h.chk||'')}</td></tr>`).join('');
@@ -6691,18 +6928,26 @@ let DMTC=null;
 function DMT(){if(DMTC)return DMTC;const o={map:new Map(),list:[],C:[],V:[],mx:{}};DMTC=o;const el=$('dmdata');if(!el)return o;
  const d=JSON.parse(el.textContent),n=x=>parseInt(x,36);
  for(const ln of d.R.split('\n')){const p=ln.split('|'),r={c:p[0],w:d.W[n(p[1])],l:d.L[n(p[2])],u:d.U[n(p[3])],p:n(p[4]),h:d.H[n(p[5])],n:p[7]||'',pl:p[0][0]==='B'?'III':'II'};
-  r.hp=p[6]?p[6].split(',').map(x=>{const i=x.indexOf(':'),[a,u]=d.N[n(x.slice(0,i))].split('|'),v=x.slice(i+1);return[a,u,isNaN(+v)?null:+v]}):[];o.list.push(r);o.map.set(r.c.toUpperCase(),r)}
+  r.hp=p[6]?p[6].split(',').map(x=>{const i=x.indexOf(':'),[a,u]=d.N[n(x.slice(0,i))].split('|'),v=x.slice(i+1);return[a,u,isNaN(+v)?null:+v]}):[];r.u=DMUF[r.c]||r.u;o.list.push(r);o.map.set(r.c.toUpperCase(),r)}
  o.C=d.mix.C;o.V=d.mix.V;for(const r of[...o.C,...o.V])o.mx[r[0]]=r;return o}
-const dmtOf=c=>DMT().map.get(String(c||'').trim().toUpperCase())||null;
+const DMUF={'AL.16111':'100m','AL.16121':'100m2','AL.16122':'100m2','AD.34110':'cái','AD.34120':'cái','AD.34130':'m'};
+const dmtOf=c=>{c=String(c||'').trim().toUpperCase();return DMT().map.get(c)||(/[+×*]/.test(c)?dmtGhep(c):null)};
+/* mã ghép "A+B×n": cộng hao phí các mã cùng đơn vị (mã vận chuyển 1 km tiếp theo nhân số km) */
+const DMG=new Map();
+function dmtGhep(c){if(DMG.has(c))return DMG.get(c);const P=c.split('+').map(x=>x.trim().match(/^([A-Z]{2}\.\w+?)(?:\s*[×X*]\s*(\d+(?:[.,]\d+)?))?$/)),R=P.map(m=>m&&DMT().map.get(m[1]));let o=null;
+ const u0=r=>dmtU(r.u.replace(/\/1km$/,'')).join('|');
+ if(R.every(Boolean)&&R.every(r=>u0(r)===u0(R[0]))){const hp=[];R.forEach((r,i)=>{const n=+(P[i][2]||'1').replace(',','.');for(const[a,u,v]of r.hp){const h=hp.find(x=>x[0]===a&&x[1]===u);if(!h)hp.push([a,u,v==null||u==='%'?v:v*n]);else if(u==='%')h[2]=Math.max(h[2]||0,v||0);else h[2]=h[2]==null||v==null?null:h[2]+v*n}});
+  o={c,w:[...new Set(R.map(r=>r.w))].join('; '),h:'',l:'',u:R[0].u.replace(/\/1km$/,''),p:R.map(r=>r.p).join(', '),n:[...new Set(R.map(r=>r.n).filter(Boolean))].join('. '),pl:R[0].pl,hp,ds:R.map(r=>r.c)}}
+ DMG.set(c,o);return o}
 const dmtName=r=>r.w+(r.h?' – '+r.h:'')+(r.l?' ('+r.l+')':'');
 /* đơn vị định mức: [hệ số, đơn vị gốc]; đơn vị ghép (vận chuyển …/1km) không quy đổi */
 function dmtU(u){u=String(u||'').replace(/m3/g,'m³').replace(/m2/g,'m²').trim();const m=u.match(/^(\d+)?\s*(.+)$/);if(!m)return[1,u];let b=m[2];if(!b.includes('/'))b=b.replace(/^(m³|m²|m|tấn)\s.*$/,'$1').replace(/^v$/,'viên').replace(/\s*\(.*$/,'');return[+(m[1]||1),b]}
-const dmtUok=(a,b)=>a===b||(/^(cái|bộ)$/.test(a)&&/^(cái|bộ)$/.test(b));
+const dmtUok=(a,b)=>a===b||(/^(cái|bộ|viên)$/.test(a)&&/^(cái|bộ|viên)$/.test(b))||(a==='máy'&&b==='bộ')||(a==='dầm'&&b==='phiến')||(a==='mối nối'&&b==='mối');
 /* định mức của công tác k: {r, f} khi mã có trong thư viện; f = null nếu khác đơn vị */
-function dmtFor(k){const r=dmtOf(codeOf(k));if(!r)return null;const[f,b]=dmtU(r.u);return{r,f:dmtUok(b,WK[k]?.[3])?f:null}}
+function dmtFor(k){const r=dmtOf(codeOf(k));if(!r)return null;return{r,f:dmtFor2(r,k)}}
 /* TT 85/2026/TT-BXD ngày 30/11/2026 (hiệu lực 15/01/2027) sửa đổi các mục này; phần mềm chưa có số mới */
 const DM85=/^(AC\.124|AC\.432|AD\.326|AD\.327|AD\.332|AD\.3441|AF\.25|AF\.35|AF\.8841|AG\.521|AL\.193|AL\.60|AL\.611|AL\.612)/;
-const dm85=c=>DM85.test(c)?'Mục này được Thông tư 85/2026/TT-BXD sửa đổi, hiệu lực từ 15/01/2027. Hao phí trong phần mềm là số của Thông tư 38/2026; dự toán phê duyệt từ ngày 15/01/2027 phải lấy số mới.':'';
+const dm85=c=>String(c).split('+').some(x=>DM85.test(x.trim()))?'Mục này được Thông tư 85/2026/TT-BXD sửa đổi, hiệu lực từ 15/01/2027. Hao phí trong phần mềm là số của Thông tư 38/2026; dự toán phê duyệt từ ngày 15/01/2027 phải lấy số mới.':'';
 const dmtN=v=>v==null?'theo thiết kế':v===0?'0':String(+v.toPrecision(6)).includes('e')?v.toFixed(9).replace(/0+$/,'').replace('.',','):String(+v.toPrecision(6)).replace('.',',');
 const dmtNC=h=>/^nhân công/i.test(h[0])&&h[1]==='công',dmtMay=h=>h[1]==='ca',dmtPct=h=>h[1]==='%';
 function dmtHao(r,f){const q=h=>h[2]==null?null:h[2]/f,nc=r.hp.filter(dmtNC),may=r.hp.filter(dmtMay),pm=r.hp.find(h=>dmtPct(h)&&/máy/i.test(h[0])),pv=r.hp.find(h=>dmtPct(h)&&!/máy/i.test(h[0])),vl=r.hp.filter(h=>!dmtNC(h)&&!dmtMay(h)&&!dmtPct(h));
@@ -6711,7 +6956,8 @@ function dmtHao(r,f){const q=h=>h[2]==null?null:h[2]/f,nc=r.hp.filter(dmtNC),may
 const dmtKey=s=>norm(s).replace(/m³/g,'m3').replace(/máy|\bmay\b|\bdien\b|\s/g,'');
 const dmtNum=s=>(norm(s).replace(/m³/g,'m3').match(/\d+(?:,\d+)?\s*(?:m3|kw|cv|l|t)\b/)||[''])[0].replace(/\s/g,'');
 function dmtMayN(n){const k=dmtNum(n),r=VMAY.find(x=>x[0].test(n)&&(dmtNum(x[1])===k&&k));return r&&!(/bê tông/.test(r[1])&&/vữa/i.test(n))?r[1]:n}
-function hpOf(k){const h=hpOf0(k),t=dmtFor(k),cd=codeOf(k);if(!t)return h.src==='Chưa có'&&/^[A-Z]{2}\.\w+$/.test(cd)?{...h,chk:`Không có mã ${cd} trong Phụ lục II, III Thông tư 38/2026.`}:h;const w85=dm85(t.r.c),tt=h.src.startsWith('TT 38');
+function hpOf(k){const h=hpOf1(k),n=maNote(k);return n&&!h.chk?.includes(n)?{...h,chk:[h.chk,n].filter(Boolean).join(' ')}:h}
+function hpOf1(k){const h=hpOf0(k),t=dmtFor(k),cd=codeOf(k);if(!t)return h.src==='Chưa có'&&/^[A-Z]{2}\.\w+$/.test(cd)?{...h,chk:`Không có mã ${cd} trong Phụ lục II, III Thông tư 38/2026.`}:h;const w85=dm85(t.r.c),tt=h.src.startsWith('TT 38');
  if(h.src==='Chưa có'||tt&&t.f==null){if(t.f==null)return{...h,...(tt?{nc:null,m:numv(S.dm?.[k]?.m),bac:'',vl:S.dm?.[k]?.vl||'',src:'Chưa có'}:{}),chk:`Mã ${t.r.c} tính theo ${t.r.u}, công tác tính theo ${WK[k][3]}: chưa áp hao phí. Anh chọn mã khác hoặc nhập tay.`};
   const a=dmtHao(t.r,t.f),tx=a.may.map(([n,v])=>n+' '+dmtN(v)).join('; ')+(a.km?'; máy khác '+dmtN(a.km)+'%':'');
   return{nc:a.nc,m:h.m??(tx||null),mm:h.m==null?a.may.filter(x=>x[1]!=null):undefined,bac:h.bac||a.bac,vl:h.vl||(t.f>1&&a.vl.length?'Trên 1 '+WK[k][3]+': ':'')+a.vl.map(([n,u,v])=>`${n} ${dmtN(v)}${v==null?'':' '+u}`).join('; ')+(a.kv?'; VL khác '+dmtN(a.kv)+'%':''),chk:[h.chk,w85,t.r.n].filter(Boolean).join(' '),src:`TT 38/2026, PL ${t.r.pl}, trang ${t.r.p}, mã ${t.r.c}`}}
@@ -6758,15 +7004,23 @@ let DMSTX=null;
 function dmtFind(q,o={}){const L=DMT().list;if(!DMSTX)DMSTX=L.map(r=>norm(r.w+' '+r.h+' '+r.l).replace(/m³/g,'m3'));const T=norm(q).replace(/\*+/g,'').split(/\s+/).filter(Boolean).map(t=>/^[a-z]{2}\.\d*$|^[a-z]{2}\.?\d{2,}$/.test(t)?{c:t[2]==='.'?t:t.slice(0,2)+'.'+t.slice(2)}:/^\d+([.,]\d+)?$/.test(t)?{r:new RegExp('(^|[^\\d.,])'+t.replace(/[.,]/,'[.,]')+'(?![\\d]|[.,]\\d)')}:{t}),out=[];let n=0;
  for(let i=0;i<L.length;i++){const r=L[i];if(o.ch&&!r.c.startsWith(o.ch))continue;if(o.u&&!dmtUok(dmtU(r.u)[1],o.u))continue;if(T.some(t=>t.c?!r.c.toLowerCase().startsWith(t.c):t.r?!t.r.test(DMSTX[i]):!DMSTX[i].includes(t.t)))continue;n++;if(out.length<(o.n||120))out.push(r)}return{n,out}}
 function dmtDetail(r,k){const t=k?dmtFor2(r,k):null;return`<table class="tbl"><thead><tr><th>Thành phần hao phí</th><th>ĐV</th><th>Trên ${esc(r.u)}</th>${t?`<th>Trên 1 ${WK[k][3]}</th>`:''}</tr></thead><tbody>${r.hp.map(h=>`<tr><td>${esc(h[0])}</td><td>${esc(h[1])}</td><td class="n">${dmtN(h[2])}</td>${t?`<td class="n">${dmtPct(h)||h[2]==null?dmtN(h[2]):dmtN(h[2]/t)}</td>`:''}</tr>`).join('')}</tbody></table><p class="note">Nguồn: Phụ lục ${r.pl} Thông tư 38/2026/TT-BXD, trang ${r.p}.${r.n?' '+esc(r.n)+'.':''}</p>${dm85(r.c)?`<p class="warn">${dm85(r.c)}</p>`:''}`}
-const dmtFor2=(r,k)=>{const[f,b]=dmtU(r.u);return dmtUok(b,WK[k]?.[3])?f:null};
-function dmtBox(el,k){const c0=k?codeOf(k):'',star=c0.includes('*'),chs=[...DMCH,['BA','Lắp đặt hệ thống điện, chiếu sáng công trình'],['BB','Lắp đặt các loại ống và phụ tùng'],['BC','Bảo ôn đường ống và thiết bị'],['BD','Công tác lắp đặt khác']].filter(([a])=>DMT().list.some(r=>r.c.startsWith(a)));
- const q0=k?(star?c0.replace(/\*.*$/,'').replace(/^(TT|CX).*$/,''):(dmtOf(c0)?c0.slice(0,6):'')):'';
- el.innerHTML=`${k?`<p>Công tác: <b>${esc(wName(k))}</b>, đơn vị ${WK[k][3]}, mã đang dùng <b>${esc(c0||'chưa có')}</b></p>`:''}<div class="row" style="flex-wrap:wrap"><input class="btn dq" placeholder="Mã hoặc tên: AF.122, trát tường ngoài, ống HDPE 110…" value="${esc(q0)}" style="width:320px"><select class="btn dc"><option value="">Tất cả các chương</option>${chs.map(([a,b])=>`<option value="${a}">${a} – ${esc(b)}</option>`).join('')}</select>${k?`<label><input type="checkbox" class="du" checked> Chỉ mã cùng đơn vị ${WK[k][3]}</label>`:''}<span class="note dn"></span></div><div style="overflow:auto;max-height:${k?'52vh':'420px'}"><table class="tbl"><thead><tr><th>Mã hiệu</th><th>Tên công tác, điều kiện</th><th>ĐV</th><th>Nhân công</th><th>Trang</th><th></th></tr></thead><tbody class="db"></tbody></table></div>`;
+const dmtFor2=(r,k)=>{const[f,b]=dmtU(r.u),u=WK[k]?.[3];if(b==='rọ'&&u==='m³'){const m=r.l.match(/(\d+(?:,\d+)?)x(\d+(?:,\d+)?)x(\d+(?:,\d+)?)m/);return m?[1,2,3].reduce((a,i)=>a*+m[i].replace(',','.'),1):null}return dmtUok(b,u)?f:null};
+function dmtBox(el,k){const c0=k?codeOf(k):'',tt=c0==='TT',[why,gs]=tt?maWhy(k):['',[]],r0=dmtOf(c0),chs=[...DMCH,['BA','Lắp đặt hệ thống điện, chiếu sáng công trình'],['BB','Lắp đặt các loại ống và phụ tùng'],['BC','Bảo ôn đường ống và thiết bị'],['BD','Công tác lắp đặt khác']].filter(([a])=>DMT().list.some(r=>r.c.startsWith(a)));
+ const q0=k?(tt?gs[0]||'':r0?c0.slice(0,6):''):'';
+ el.innerHTML=`${k?`<p>Công tác: <b>${esc(wName(k))}</b>, đơn vị ${WK[k][3]}, mã đang dùng <b>${esc(c0||'chưa có')}</b>${S.codes?.[k]?` <button class="btn" data-du0="1">Về mã phần mềm gắn sẵn</button>`:''}</p>${tt?`<p class="note">${esc(why)}.</p>`:maNote(k)?`<p class="note">${esc(maNote(k))}</p>`:''}${gs.length?`<div class="row"><span>Nhóm mã nên xem:</span>${gs.map(g=>`<button class="btn" data-dg="${g}">${g}</button>`).join('')}</div>`:''}`:''}<div class="row" style="flex-wrap:wrap"><input class="btn dq" placeholder="Mã hoặc tên: AF.122, trát tường ngoài, ống HDPE 110…" value="${esc(q0)}" style="width:320px"><select class="btn dc"><option value="">Tất cả các chương</option>${chs.map(([a,b])=>`<option value="${a}">${a} – ${esc(b)}</option>`).join('')}</select>${k?`<label><input type="checkbox" class="du"${gs.length?'':' checked'}> Chỉ mã cùng đơn vị ${WK[k][3]}</label>`:''}<span class="note dn"></span></div><div style="overflow:auto;max-height:${k?'52vh':'420px'}"><table class="tbl"><thead><tr><th>Mã hiệu</th><th>Tên công tác, điều kiện</th><th>ĐV</th><th>Nhân công</th><th>Trang</th><th></th></tr></thead><tbody class="db"></tbody></table></div>`;
  const Q=x=>el.querySelector(x),fill=()=>{const R=dmtFind(Q('.dq').value,{ch:Q('.dc').value,u:Q('.du')?.checked?WK[k][3]:''});Q('.dn').textContent=R.n?`${fmt(R.n,0)} mã${R.n>R.out.length?', đang hiện '+R.out.length+' mã đầu, anh gõ thêm từ khóa để lọc':''}`:'Không tìm thấy mã phù hợp'+(k&&Q('.du').checked?'; anh thử bỏ chọn “Chỉ mã cùng đơn vị”':'');
   Q('.db').innerHTML=R.out.map(r=>`<tr data-dr="${r.c}" style="cursor:pointer"><td><b>${r.c}</b></td><td>${esc(dmtName(r))}${dm85(r.c)?' <span class="warn">(sửa đổi từ 15/01/2027)</span>':''}</td><td>${esc(r.u)}</td><td class="n">${r.hp.filter(dmtNC).map(h=>dmtN(h[2])).join(' + ')}</td><td class="n">${r.pl}/${r.p}</td><td>${k?`<button class="btn pri" data-du="${r.c}">Dùng mã này</button>`:'<span class="note">Xem</span>'}</td></tr>`).join('')};
  fill();Q('.dq').oninput=fill;Q('.dc').onchange=fill;if(Q('.du'))Q('.du').onchange=fill;
+ el.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{Q('.dq').value=b.dataset.dg;fill()});
+ const b0=Q('[data-du0]');if(b0)b0.onclick=()=>{mut(()=>{S.codes=Object.assign({},S.codes||{});delete S.codes[k]},'Đã về mã gắn sẵn cho công tác '+wName(k));closeModal()};
  Q('.db').onclick=e=>{const u=e.target.closest('[data-du]');if(u){const c=u.dataset.du,ok=dmtFor2(dmtOf(c),k);mut(()=>{S.codes=Object.assign({},S.codes||{},{[k]:c})},'Đã dùng mã '+c+' cho công tác '+wName(k));closeModal();if(ok==null)toast('Mã '+c+' khác đơn vị công tác nên chưa áp hao phí');return}
   const tr=e.target.closest('[data-dr]');if(!tr)return;const nx=tr.nextElementSibling;if(nx?.classList.contains('dd'))return nx.remove();tr.insertAdjacentHTML('afterend',`<tr class="dd"><td></td><td colspan="5">${dmtDetail(dmtOf(tr.dataset.dr),k)}</td></tr>`)}}
+/* ===== danh sách công tác tạm tính, ô mã hiệu ===== */
+const maCell=(k,c,w=100)=>`<span style="white-space:nowrap"><input data-code="${k}" value="${esc(c)}" title="${esc(c==='TT'?'Tạm tính: '+maWhy(k)[0]+'.':maNote(k)||c)}" style="width:${Math.max(w,Math.min(260,c.length*7.6+14))}px"> <button class="btn" data-dmpick="${k}" title="Tìm và chọn mã trong thư viện định mức">Chọn</button></span>`;
+const maBar=ks=>{const n=ks.filter(maTT).length;return n?`<div class="row"><span class="warn">${n}/${ks.length} công tác ghi TT (tạm tính): định mức không có mã đúng loại, đúng đơn vị.</span><button class="btn" data-matt="1">Xem lý do, chọn mã</button></div>`:''};
+function maList(){const s={};for(const e of S.els)for(const it of takeoff(e))s[it.w]=(s[it.w]||0)+it.q;const L=WORKS.filter(w=>s[w[0]]>0&&maTT(w[0])).map(w=>w[0]);
+ modal('Công tác tạm tính (TT)',L.length?`<p class="note">Các công tác này đang dùng đơn giá tạm tính. Bấm “Chọn” để xem nhóm mã gần nhất và lấy mã phù hợp, hoặc giữ TT và đính kèm báo giá, dự toán chi tiết.</p><style>#maL td{white-space:normal}#maL td:nth-child(6){min-width:110px}</style><div style="overflow:auto"><table class="tbl" id="maL"><thead><tr><th>STT</th><th>Công tác</th><th>ĐV</th><th>Khối lượng</th><th>Vì sao chưa có mã</th><th>Nhóm mã nên xem</th><th></th></tr></thead><tbody>${L.map((k,i)=>{const[r,g]=maWhy(k);return`<tr><td>${i+1}</td><td>${esc(wName(k))}</td><td>${WK[k][3]}</td><td class="n">${fmt(s[k],3)}</td><td>${esc(r)}</td><td>${g.join(', ')}</td><td><button class="btn" data-dmpick="${k}">Chọn</button></td></tr>`}).join('')}</tbody></table></div>`:'<p>Mọi công tác đã có mã định mức.</p>',true)}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-matt]'))maList()});
 function dmtPick(k){modal(k?'Chọn mã định mức':'Tra định mức xây dựng (Thông tư 38/2026/TT-BXD)','<div id="dmtM"></div>',true);dmtBox($('dmtM'),k);$('dmtM').querySelector('.dq').focus()}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dmpick]');if(b){if(RO())return roMsg();dmtPick(b.dataset.dmpick)}});
 /* ===== đơn giá theo định mức: VL = Σ hao phí × giá × (1+K), NC, MTC (Phụ lục IV TT 36/2026, công thức 4.1, 4.3, 4.4) ===== */
@@ -18130,7 +18384,7 @@ function rlCcGeo(b){const g=bridgeGeo(b),e=g.r,S_=rlPage(),n=g.sp.length,p0=road
 /* trắc ngang */
 const RL_TNP=12;function rlTnGeo(e,pg){const S_=rlPage(),A=xsList(e).slice(pg*RL_TNP,(pg+1)*RL_TNP);A.forEach((c,i)=>{const x=xsec(e,c.s),t=[1,-1].map(sg=>rlToe(e,c.s,sg,x)),hw=Math.max(Math.abs(t[0][0]),Math.abs(t[1][0]))+5,lo=Math.min(x.zs,t[0][1],t[1][1],x.zt),hi=Math.max(x.zc,t[0][1],t[1][1],x.zt),sc=[200,400,1000].find(s=>2*hw*1000/s<=112&&(hi-lo)*1000/s<=26)||1000,f=1000/sc,cx=61+(i%3)*124,cy=180.5-Math.floor(i/3)*52,p=S_.pan(cx,cy-(lo+hi)/2*f+4,sc);const G=[];for(let k=0;k<=24;k++){const o=-hw+2*hw*k/24;G.push([o,rlZg(e,c.s,o)])}G.forEach((q,k)=>k&&p.L(G[k-1],q,undefined,'MAT_DUNG'));p.PL([[t[0][0],t[0][1]],[x.wl,x.zs],[0,x.zf],[-x.wr,x.zs],[t[1][0],t[1][1]]],undefined,'KET_CAU');for(const l of rlLines(e))if(c.s>=l.a&&c.s<=l.b&&(l.main||rlOffs(e).every(o=>Math.abs(o-l.f(c.s))>3)))rlTrkF(p,e,l.f(c.s),x.zc,{ax:0.6,...(l.main?rlH(e,c.s):{})});S_.T([cx,cy+24],`${/^Km/.test(c.n)?'':'Cọc '}${c.n} (${rlKm(c.s,0)})`,2.1,{b:1});S_.T([cx,cy-19],`CĐTN ${rlV(x.zt)}   CĐTK ${rlV(x.zc)}   ${x.h>0?'Fđắp':'Fđào'} ${rlV(x.h>0?x.Af:x.Ac)} m²`,1.7);S_.T([cx,cy-22],`Tỷ lệ 1/${sc}`,1.6);S_.PL([[cx-60,cy-24.5],[cx+60,cy-24.5],[cx+60,cy+27],[cx-60,cy+27]],'thin','KHUNG_TEN',1)});S_.G.tl=1;return S_.G}
 /* thống kê khối lượng chính */
-function rlTkGeo(e,pg=0){const S_=rlPage(),m={};for(const x of S.els)if(x===e||((x.t==='bridge'||x.t==='culvert')&&x.road===e.id))for(const it of takeoff(x))m[it.w]=(m[it.w]||0)+it.q;const R=Object.entries(m).filter(([k,q])=>WK[k]&&q>0).map(([k,q])=>[WK[k][1],WK[k][2],WK[k][3],q]),n=34,cut=s=>s.length>82?s.slice(0,80).replace(/[\s,]+\S*$/,'')+'…':s;for(let c=0;c<2;c++){const r=R.slice(c*n,(c+1)*n);if(r.length)S_.table(c*186,204,[8,22,122,12,20],[['TT','Mã hiệu','Nội dung công việc','Đơn vị','Khối lượng'],...r.map((q,i)=>[c*n+i+1,q[0],cut(q[1]),q[2],rlV(q[3],q[3]<100?2:0)])].map(q=>q.map(String)),5.6,1.65)}S_.G.tl=1;return S_.G}
+function rlTkGeo(e,pg=0){const S_=rlPage(),m={};for(const x of S.els)if(x===e||((x.t==='bridge'||x.t==='culvert')&&x.road===e.id))for(const it of takeoff(x))m[it.w]=(m[it.w]||0)+it.q;const R=Object.entries(m).filter(([k,q])=>WK[k]&&q>0).map(([k,q])=>[codeOf(k),WK[k][2],WK[k][3],q]),n=34,cut=s=>s.length>82?s.slice(0,80).replace(/[\s,]+\S*$/,'')+'…':s;for(let c=0;c<2;c++){const r=R.slice(c*n,(c+1)*n);if(r.length)S_.table(c*186,204,[8,22,122,12,20],[['TT','Mã hiệu','Nội dung công việc','Đơn vị','Khối lượng'],...r.map((q,i)=>[c*n+i+1,q[0],cut(q[1]),q[2],rlV(q[3],q[3]<100?2:0)])].map(q=>q.map(String)),5.6,1.65)}S_.G.tl=1;return S_.G}
 /* danh sách tờ của tuyến đường sắt */
 {const _l=sheetList;sheetList=function(){const o=_l(),A=railsOf();if(!A.length)return o;const ids=new Set(A.map(e=>e.id)),out=[];let q=o.filter(s=>!(s.road!=null&&ids.has(s.road))&&!(s.k==='cau'&&isRB(elOf(s.br)))&&!(s.k==='its'&&!S.els.some(e=>e.t==='road'&&!isRail(e))));if(!S.els.some(e=>!isRail(e)&&!['bridge','culvert','bptc','may'].includes(e.t)))q=q.filter(s=>s.k!=='bd');else q=q.map(s=>s.k==='bd'&&!S.els.some(e=>e.t==='road'&&!isRail(e))?{...s,title:'MẶT BẰNG TUYẾN ĐƯỜNG SẮT'}:s);let n=0;
  for(const e of A){const sf=A.length>1?' – '+rlUp(e.name):'',add=(k,t,x={})=>out.push({id:k+'_'+e.id+(x.j!=null?'_'+x.j:''),code:'ĐS-'+String(++n).padStart(2,'0'),title:t+sf,k,road:e.id,grp:RL_GRP,...x}),L=roadPath(e).L,D=rlBTsc(e)===10000?3000:1500,np=Math.max(1,Math.ceil(L/D-0.02));add('rltt','BÌNH ĐỒ TỔNG THỂ, BẢNG YẾU TỐ TUYẾN');for(let i=0;i<np;i++)add('rlbt',`BÌNH ĐỒ VÀ TRẮC DỌC TUYẾN (${rlUp(rlKm(D*i,0))} ÷ ${rlUp(rlKm(Math.min(L,i===np-1?L:D*(i+1)),0))})`.replace(/KM/g,'Km'),{j:i,s0:D*i,s1:i===np-1?L:D*(i+1)});add('rlmc','MẶT CẮT NGANG ĐIỂN HÌNH');add('rlkt','KẾT CẤU TẦNG TRÊN ĐƯỜNG SẮT');rlSts(e).forEach((g,j)=>add('rlga','MẶT BẰNG, MẶT CẮT '+rlUp(g.name||'GA'),{j}));(e.dn||[]).forEach((d,j)=>add('rldn','ĐƯỜNG NGANG '+rlKm(+d.s),{j}));if(+e.dien)add('rltx','BỐ TRÍ HỆ THỐNG ĐIỆN TIẾP XÚC');rlTun(e).forEach((h,j)=>add('rlhm',rlUp(h[2]||'HẦM')+', MẶT CẮT NGANG, MẶT CẮT DỌC',{j}));for(const b of bridgesOf(e))add('rlcc','BỐ TRÍ CHUNG '+rlUp(b.b.name||'CẦU'),{j:b.b.id,br:b.b.id});const m=Math.ceil(xsList(e).length/RL_TNP);for(let i=0;i<m;i++)add('rltn',`TRẮC NGANG (TỜ ${i+1}/${m})`,{j:i});add('rltk','BẢNG THỐNG KÊ KHỐI LƯỢNG CHÍNH')}
