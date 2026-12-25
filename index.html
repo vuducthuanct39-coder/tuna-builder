@@ -2976,9 +2976,10 @@ function bridge3D(b){const g=bridgeGeo(b),r=g.r;if(!r)return;roadMats();const p=
   bar3(V(a.p,z0-0.125),V(c.p,z1-0.125),b.B,0.25,R.mats.bconc,b.id,'bconc');bar3(V(a.p,z0+0.005),V(c.p,z1+0.005),b.B-1.0,0.01,R.mats.asph,b.id,'asph');
   for(const sg of[1,-1]){bar3(V(P2(a,sg*(hw-0.25)),z0+0.3),V(P2(c,sg*(hw-0.25)),z1+0.3),0.5,0.6,R.mats.bconc,b.id,'bconc');bar3(V(P2(a,sg*(hw-0.25)),z0+1.0),V(P2(c,sg*(hw-0.25)),z1+1.0),0.12,0.12,R.mats.rail,b.id,'rail')}
   for(let k=0;k<g.ng;k++){const o=-hw+0.8+(b.B-1.6)*k/Math.max(1,g.ng-1);bar3(V(P2(a,o),z0-0.25-g.hg/2),V(P2(c,o),z1-0.25-g.hg/2),0.7,g.hg,R.mats.bconc,b.id,'bconc')}}
- for(const[k,s]of g.j.entries()){const a=p.at(s),zd=zTK(r,s),zg=zTN(r,s),ry=Math.atan2(a.d[1],a.d[0]),end=k===0||k===g.j.length-1,zc=zd-0.25-g.hg;
+ const nTru=R.group.children.length;for(const[k,s]of g.j.entries()){const a=p.at(s),zd=zTK(r,s),zg=zTN(r,s),ry=Math.atan2(a.d[1],a.d[0]),end=k===0||k===g.j.length-1,zc=zd-0.25-g.hg;
   if(end){const zb=Math.min(zg,zc-2);box(1.6,zc-zb+1.5,b.B+1,R.mats.bconc,b.id,a.p[0],(zc+zb-1.5)/2,-a.p[1],ry,'bconc');for(const sg of[1,-1]){const q=P2(a,sg*(hw+0.25)),dir=k===0?-1:1,qq=[q[0]+a.d[0]*dir*2,q[1]+a.d[1]*dir*2];box(4,zd-zb,0.5,R.mats.bconc,b.id,qq[0],(zd+zb)/2,-qq[1],ry,'bconc')}}
   else{box(1.8,1.6,b.B+0.6,R.mats.bconc,b.id,a.p[0],zc-0.8,-a.p[1],ry,'bconc');const zf=zg-0.5,hp=zc-1.6-zf;for(const sg of[1,-1]){const q=P2(a,sg*hw*0.45),T=R.T,m=new T.Mesh(new T.CylinderGeometry(0.75,0.75,hp,20),R.mats.bconc);m.position.set(q[0],zf+hp/2,-q[1]);m.castShadow=true;m.userData={id:b.id,key:'bconc'};R.group.add(m)}box(4,2,b.B+1,R.mats.bconc,b.id,a.p[0],zf-1,-a.p[1],ry,'bconc')}}
+ for(let i=nTru;i<R.group.children.length;i++)R.group.children[i].userData.pv='c_coc';
  if(b.zw!=null&&!b.over){const a=p.at(g.s0-5),c=p.at(g.s1+5),w=[];for(const sg of[1,-1])w.push(P2(a,sg*70),P2(c,sg*70));const T=R.T,pts=[V(w[0],b.zw),V(w[2],b.zw),V(w[3],b.zw),V(w[0],b.zw),V(w[3],b.zw),V(w[1],b.zw)].flat();strip(pts,R.mats.water,b.id,'water')}}
 /* thông số tuyến */
 function showRoadSet(){const e=(elOf(sel)?.t==='road'?elOf(sel):null)||S.els.find(x=>x.t==='road');if(!e)return toast('Chưa có tuyến đường. Vẽ tuyến (Giao thông → Vẽ tuyến) hoặc chọn mẫu trong thư viện');const tx=a=>(a||[]).map(q=>q[0]+':'+q[1]).join('\n');
@@ -12361,6 +12362,20 @@ function gd3D(O){npMats();const T=R.T,e=O.e,id=e.id,M=gdGeo(e),X=[+e.x||0,+e.y||
  {const MX=['#f2f3f4','#c9ced3','#2f3438','#b3261e','#1d4f91','#e8e2d2','#5a6167'].map(cx),xe=M.xe.map((q,i)=>[q[0]+X[0],q[1]+X[1],q[3]+X[2],q[2],1,i]),A=xe.filter(q=>q[5]%13!==5),Bu=xe.filter(q=>q[5]%13===5);for(const[p,L]of[[P.xe,A],[P.bus,Bu]]){if(!L.length)continue;gdDat(p.xe,'a_cg_xe',id,L,{lod:900,sh:1,noAO:1,mau:q=>col.copy(p===P.bus?cx('#e8a53a'):MX[q[5]%7])});gdDat(p.tb3,'a_tb3',id,L,{lod:500,noAO:1})}if(A.length&&S.troi)for(const m in P.xed)gdDat(P.xed[m],'a_'+m,id,A,{lod:350,noAO:1})}gan('xe');
  for(const[k,p]of[['cd',P.bcd],['td',P.btd],['vx',P.bvx],['den',P.bden]]){const L=M.bien.filter(q=>q[3]===k).map(q=>[q[0]+X[0],q[1]+X[1],X[2]+.1,q[2]]);if(L.length)for(const m in p)gdDat(p[m],'a_'+m,id,L,{lod:600,noAO:1})}gan('at');
  R.gdM={M,X}}
+
+/* ---------- mô phỏng 4D theo phần việc cho cấu kiện lớn: [vật liệu, công việc (lấy công việc đầu tiên có trong tiến độ)] ----------
+   dat: hiện trạng, luôn hiện · xong: chỉ hiện khi hoàn thành (xe, tàu, máy bay) · dòng cuối là mặc định */
+const PV4={
+ road:[[/^(terr|water|rl_dong|rl_doi|rl_nuoc|rl_la|rl_than)$/,'dat'],[/^slope$|^rl_nen$/,'r_nen r_mat'],[/^bconc$/,'r_tn r_nen r_mat'],[/^(asph|shou)$/,'r_mat r_nen'],[/^(vms|sos)$/,'r_its r_atgt r_mat'],[/^rl_(ray|mat|tv|da|ban|be)$/,'d_ktt'],[/^rl_(cot|day|den|do|xanh|cs)$/,'d_dien d_ktt'],[/^rl_rao$/,'d_dn d_ga'],[/^rl_(ke|btc|mai|maik|kinh|tuong|ngoi|ten.*|thep|vo)$/,'d_ga d_ktt'],[/^rl_/,'xong'],[/./,'r_atgt r_mat']],
+ bridge:[[/^water$|^rl_nuoc$/,'dat'],[/^rl_(cot|be|btc)$/,'c_coc c_kc'],[/./,'c_kc']],
+ ke:[[/^(water|ke_bed|ke_dat)$/,'dat'],[/^(ke_coc|cg_cu)$/,'p_coc k_khay k_tuong p_bt'],[/^(ke_ro|ke_da)$/,'k_khay p_da k_tuong p_bt'],[/^ke_loc$/,'k_khay p_da k_mai p_bt'],[/^ke_bt$/,'k_tuong p_bt k_mai k_dinh'],[/^(ke_tam|ke_tetra|ke_luoi)$/,'k_mai p_bt p_da'],[/^cg_(hull|white|ct\d)/,'xong'],[/./,'k_dinh p_tb k_mai p_bt']],
+ kbay:[[/^a_kbco$/,'dat'],[/^a_(kbl|kbc|kbd|kbe|cgsd)$/,'r_mat'],[/./,'r_atgt r_mat']],
+ cang:[[/^a_cgl$/,'dat'],[/^a_(cgsd|cgdc|cgdl|kbe|cgp)$/,'r_mat slab'],[/^a_(cgu|cgf\d|cay.*)$|^site_/,'site r_atgt'],[/^a_(kbt|kbv|kbr)$/,'r_atgt r_mat'],[/^a_(cgm|cgr)$/,'kct slab'],[/^a_(bt|tb0|cgw)$/,'slab kct'],[/./,'open slab']],
+ pt:[[/^a_cgl$/,'dat'],[/^a_(kbe|kbd|cgp)$/,'r_mat slab'],[/^a_bt$/,'slab open'],[/^a_(kbt|kbv|kbr)$/,'r_atgt open'],[/^a_(cao|cao2|xe1)$/,'xong'],[/./,'open slab']]};
+{const loai=e=>e.t==='fac'?/^(kbay|cang|pt)$/.test(e.k)?e.k:'':PV4[e.t]?e.t:'',viec=(L,m)=>{const u=m.userData;if(u.pv)return u.pv;const k=u.key||'';let r;if(m.isInstancedMesh&&L==='cang'&&!/^site_|^a_cay/.test(k))r='xong';else if(m.isInstancedMesh&&L==='road'&&/^rl_(tuong|ngoi)$/.test(k))r='dat';else r=PV4[L].find(q=>q[0].test(k))[1];return u.pv=r};
+ const _a=applyStates;applyStates=function(){_a();if(!R||!d4on)return;const ngay=curDate(),cv=new Map(S.tasks.map(t=>[t.key,t])),nh={},dl=R.gdDl||(R.gdDl=Object.assign(R.mats.doing.clone(),{side:R.T.DoubleSide,clippingPlanes:R.cpAll})),
+  tr=(lv,v)=>nh[lv+v]||(nh[lv+v]=(()=>{if(v==='dat')return'done';let p=null;if(v==='xong')p=S.tasks.some(t=>t.key.startsWith(lv+'|')&&prog(t,ngay)<1)?0:1;else for(const k of v.split(' ')){const t=cv.get(lv+'|'+k);if(t){p=prog(t,ngay);break}}return p==null?'':p>=1?'done':p>0?'doing':'todo'})()),E=new Map();
+  for(const m of R.group.children){const id=m.userData.id;if(id==null)continue;let q=E.get(id);if(q===undefined){const e=elOf(id),L=e&&loai(e);E.set(id,q=L?{e,L}:null)}if(!q)continue;const s=tr(q.e.lv,viec(q.L,m));if(!s)continue;m.visible=s!=='todo';m.material=id===sel?R.mats.sel:s==='doing'&&m.isMesh&&!m.isInstancedMesh?dl:mOf(m.userData.key)}}}
 
 /* sân chìm, dốc xoắn, hầm bộ hành, bậc lên hồ, thang máy kính, nhà nghỉ ven hồ */
 function gd3Xoan(M,b,X,dc,P,id){const D=M.dx,z=v=>v+X[2],w=q=>[q[0]+X[0],q[1]+X[1]],H=D.ho,hm=M.ham,x0=hm.x-hm.w/2,x1=hm.x+hm.w/2,tuong=(a,c,z0,z1,m='gdb')=>{const l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l<1e-4)return;const n=[-(c[1]-a[1])/l,(c[0]-a[0])/l,0];gdQ(b(m),[[...w(a),z(z0)],[...w(c),z(z0)],[...w(c),z(z1)],[...w(a),z(z1)]],[n,n,n,n],[[0,z0],[l,z0],[l,z1],[0,z1]])};
