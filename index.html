@@ -2605,12 +2605,33 @@ function lvStack(){const a=JSON.stringify(S.levels),{U}=lvSplit();roofUp();const
 /* tầng vừa thêm (đang ở trên cùng): có khoảng trống giữa hai tầng thì đặt vào đó, không thì nằm ngay dưới mái */
 function lvPlace(id){const n=lvOf(id),U=lvSplit().U.filter(l=>l!==n);
  for(let i=1;i<U.length;i++){const z=U[i-1].elev+U[i-1].h,g=r3(U[i].elev-z);if(g>=2&&!lvSplit().G.some(m=>m.elev>z-0.01&&m.elev<U[i].elev)){n.elev=r3(z);n.h=g<n.h*1.5?g:n.h;break}}
- roofUp();lvNames()}
-function delLevel(id){const l=lvOf(id),{U}=lvSplit(),k=U.indexOf(l),nx=k<0||k===0?null:lvSorted().find(x=>x.elev>l.elev+0.01);
+ roofUp();lvNames();delete S.noRoof;roofFix()}
+function delLevel(id){const l=lvOf(id),mai=/mai/.test(norm(l.name))&&!lvKin(l),{U}=lvSplit(),k=U.indexOf(l),nx=k<0||k===0?null:lvSorted().find(x=>x.elev>l.elev+0.01);
  if(nx){const d=nx.elev-l.elev;for(const x of S.levels)if(x.elev>l.elev+0.01)x.elev=r3(x.elev-d)}
- S.els=S.els.filter(e=>e.lv!==id);S.levels=S.levels.filter(x=>x.id!==id);lvNames();const V=lvSorted();curLv=(V.filter(x=>x.elev<=l.elev+0.01&&!isMongLv(x)).at(-1)||V[0]).id}
+ S.els=S.els.filter(e=>e.lv!==id);S.levels=S.levels.filter(x=>x.id!==id);lvNames();const V=lvSorted();curLv=(V.filter(x=>x.elev<=l.elev+0.01&&!isMongLv(x)).at(-1)||V[0]).id;if(mai){if(roofMiss())S.noRoof=1}else roofFix()}
+/* --- chống mất mái: tầng ở bị đặt tên "mái" trả về tên tầng, tầng trên cùng chưa có mái che thì lợp lại --- */
+/* tầng mang tên mái nhưng có tường cao từ 2 m bao kín chu vi sàn, hoặc có từ 2 phòng ở, làm việc chiếm gần nửa sàn, tức là tầng ở chứ không phải mái */
+function lvKin(l){if(!l||!/mai/.test(norm(l.name))||/tum/.test(norm(l.name)))return false;const ws=S.els.filter(e=>e.t==='wall'&&e.lv===l.id&&Hh(e)>=2);if(ws.length<4)return false;
+ const big=id=>S.els.filter(e=>e.t==='slab'&&e.lv===id).sort((a,b)=>polyArea(b.pts)-polyArea(a.pts))[0],sl=big(l.id)||big(lvSorted().filter(x=>x.elev<l.elev-0.01).at(-1)?.id);if(!sl)return false;
+ const xs=sl.pts.map(p=>p[0]),ys=sl.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let c=0;
+ for(const w of ws){const n=(a,b,v)=>Math.abs(a-v)<0.7&&Math.abs(b-v)<0.7;if(n(w.x1,w.x2,x0)||n(w.x1,w.x2,x1)||n(w.y1,w.y2,y0)||n(w.y1,w.y2,y1))c+=geo(w).L}
+ const zs=S.els.filter(e=>e.t==='zone'&&e.lv===l.id&&!/^(thang|tm|gen|ptm|bon|dhn|gt|bom|dien|quat|kho)$/.test(e.k));
+ return c>1.4*(x1-x0+y1-y0)||zs.length>1&&zs.reduce((a,z)=>a+polyArea(z.pts),0)>polyArea(sl.pts)*0.45}
+/* tầng trên cùng có tường mà phía trên không có sàn mái, mái ngói: trả về tầng đó */
+function roofMiss(){if(!S.levels.length||lvMb(lvSorted().at(-1))||S.levels.some(l=>l.gid)||S.m3d?.length)return null;const K=S.levels.filter(lvKin),V=lvSorted().filter(l=>!isMongLv(l)&&l.elev>-0.5),top=V.filter(l=>S.els.some(e=>e.t==='wall'&&e.lv===l.id)&&(K.includes(l)||!/mai/.test(norm(l.name)))).at(-1);if(!top)return null;
+ const up=V.filter(l=>l.elev>top.elev+0.5).map(l=>l.id);if(S.els.some(e=>e.t==='fac'&&up.includes(e.lv)&&/^(mton|hoik|mcong)$/.test(e.k)))return null;
+ /* đếm lưới điểm trên sàn tầng đó xem mái che được bao nhiêu; mái ngói, Mansard có thể khai báo ngay ở tầng trên cùng */
+ const C=S.els.filter(e=>e.pts&&(e.t==='slab'&&up.includes(e.lv)||e.t==='fac'&&/^(ng|mans)$/.test(e.k)&&!e.doc&&(up.includes(e.lv)||e.lv===top.id))),sl=S.els.filter(e=>e.t==='slab'&&e.lv===top.id).sort((a,b)=>polyArea(b.pts)-polyArea(a.pts))[0];
+ if(!sl)return C.length?null:top;const xs=sl.pts.map(p=>p[0]),ys=sl.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let n=0,k=0;
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=x0+(x1-x0)*(i+0.5)/8,y=y0+(y1-y0)*(j+0.5)/8;if(!inPoly(x,y,sl.pts))continue;n++;if(C.some(e=>inPoly(x,y,e.pts)))k++}
+ return n&&k<n*0.4?top:null}
+function kinTen(){const K=lvSorted().filter(lvKin);for(const l of K){const N=S.levels.map(x=>/^Tầng (\d+)$/.exec(x.name)).filter(Boolean).map(m=>+m[1]),old=l.name;l.name='Tầng '+(N.length?Math.max(...N)+1:1);log(`“${old}” đang có tường, phòng như tầng ở nên em đổi tên thành “${l.name}”, để phần mái riêng nằm phía trên.`,'ok')}return K.length}
+/* gọi trong mut hoặc ngay sau khi mở dự án; nhà mẫu thì tự lợp, nhà tự vẽ dở thì chỉ nhắc */
+function roofFix(){try{if(S.noRoof)return false;const top=roofMiss(),k=S.levels.some(lvKin);if(!top&&!k)return false;if(k)kinTen();if(!top)return k;
+ if(!k&&(!/\(mẫu\)/.test(S.info?.name||'')||ptypeOf()!=='dd')){log(`${top.name} chưa có mái che. Bấm Thiết kế > Kiến trúc > “Tạo mái, đưa mái lên” để lợp mái.`,'warn');return false}
+ const r=makeRoof();log(r+'. Không cần mái thì xóa tầng Mái hoặc bấm Hoàn tác.','ok');return true}catch(e){console.warn(e);return false}}
 /* tạo mái theo đường bao sàn tầng trên cùng; đã có mái thì chỉ đưa lên trên */
-function makeRoof(){const{U}=lvSplit();if(!U.length)return'Chưa có tầng nào để lợp mái';lvStack();const top=lvSplit().U.at(-1);let m=lvSplit().G[0],nw=!m;
+function makeRoof(){delete S.noRoof;kinTen();const{U}=lvSplit();if(!U.length)return'Chưa có tầng nào để lợp mái';lvStack();const top=lvSplit().U.at(-1);let m=lvSplit().G[0],nw=!m;
  if(!m){m={id:'L'+(S.nid++),name:'Mái',elev:r3(top.elev+top.h),h:1};S.levels.push(m)}
  if(!S.els.some(e=>e.t==='slab'&&e.lv===m.id)){const sl=S.els.filter(e=>e.t==='slab'&&e.lv===top.id).sort((a,b)=>polyArea(b.pts)-polyArea(a.pts))[0];let P=sl?.pts;
   const ws=S.els.filter(e=>e.t==='wall'&&e.lv===top.id);if(!P&&!ws.length){if(nw)S.levels=S.levels.filter(l=>l!==m);return top.name+' chưa có sàn, tường nên chưa lợp được mái. Sao chép tầng dưới lên rồi bấm lại.'}
@@ -2622,7 +2643,7 @@ function copyLevel(src,name){const l=addLevel(name,src.h);const map={};
  for(const e of S.els.filter(e=>e.lv===src.id&&!e.host&&e.t!=='site'&&e.t!=='may')){const c=JSON.parse(JSON.stringify(e));c.lv=l.id;c.a={};const o=NE(c);map[e.id]=o.id}
  for(const e of S.els.filter(e=>e.lv===src.id&&e.host&&map[e.host])){const c=JSON.parse(JSON.stringify(e));c.lv=l.id;c.host=map[e.host];c.a={};NE(c)}
  return l}
-function delEl(id){S.els=S.els.filter(e=>e.id!==id&&e.host!==id)}
+function delEl(id){const c=roofMiss();S.els=S.els.filter(e=>e.id!==id&&e.host!==id);if(!c&&roofMiss())S.noRoof=1}
 function bboxLv(lv){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);n++};
  for(const e of S.els){if(lv&&e.lv!==lv&&e.t!=='axis')continue;if(e.t==='may'||e.t==='fac'&&e.k==='hq')continue;if(e.x1!=null){add(e.x1,e.y1);add(e.x2,e.y2)}else if(e.x!=null)add(e.x,e.y);else if(e.pts)e.pts.forEach(p=>add(p[0],p[1]));else if(e.t==='bptc'&&!S.bpHide)for(const i of e.it){if(i.pts)i.pts.forEach(p=>add(p[0],p[1]));else if(i.x!=null)add(i.x,i.y)}}
  return n?{x0,y0,x1,y1}:{x0:0,y0:0,x1:10,y1:8}}
@@ -4541,6 +4562,7 @@ function isExt(w){const ws=S.els.filter(e=>e.t==='wall'&&e.lv===w.lv);let cx=0,c
  const s=((m[0]-cx)*g.nx+(m[1]-cy)*g.ny)>=0?1:-1,a=[m[0]+g.nx*s*(w.th/2+0.01),m[1]+g.ny*s*(w.th/2+0.01)],b=[m[0]+g.nx*s*60,m[1]+g.ny*s*60];return!ws.some(o=>o!==w&&segX(a,b,[o.x1,o.y1],[o.x2,o.y2]))}
 function checks(){const out=[],A=(lvl,e,msg,ref,lv)=>out.push({lvl,id:e?.id,lv:lv||e?.lv,msg,ref});const n=v=>fmt(v,2);
  const{V,Hz}=axes();const gaps=a=>a.slice(1).map((x,i)=>x-a[i]);const span=Math.max(0,...gaps(V),...gaps(Hz));
+ {const l=roofMiss();if(l)A('Cảnh báo',null,`${l.name}: chưa có mái che phía trên`,'Thiết kế > Kiến trúc > “Tạo mái, đưa mái lên”',l.id)}
  for(const l of S.levels){if(/mai|mong/.test(norm(l.name)))continue;if(l.h<2.7)A('Cảnh báo',null,`${l.name}: chiều cao tầng ${n(l.h)} m, thấp hơn 2,7 m`,'TCVN 13967:2024, TCVN 4451:2012 (kiểm tra theo loại phòng)',l.id);
   const ext=S.els.filter(e=>e.t==='wall'&&e.lv===l.id&&isExt(e));if(l.elev<=0.01&&ext.length&&!S.els.some(d=>d.t==='door'&&ext.some(w=>w.id===d.host)))A('Lỗi',null,`${l.name}: chưa có cửa đi ra ngoài trên tường bao`,'QCVN 06:2022/BXD (lối ra thoát nạn)',l.id)}
  for(const e of S.els){
@@ -5270,7 +5292,7 @@ const sec=t=>`<tr class="sec"><td colspan="2">${esc(t)}</td></tr>`;
 const ro=(l,v)=>`<tr><td>${esc(l)}</td><td class="ro">${esc(v)}</td></tr>`;
 const inp=(l,k,v,t)=>`<tr><td><label for="p_${k}">${esc(l)}</label></td><td><input id="p_${k}" data-k="${k}" type="${t==='t'?'text':t==='date'?'date':'number'}" ${t?'':'step="0.01"'} value="${esc(v??'')}"></td></tr>`;
 $('props').addEventListener('change',ev=>{const k=ev.target.dataset.k;if(!k)return;if(RO()){roMsg();renderProps();return}const[sc,f]=k.split(':');let v=ev.target.value;const num=ev.target.type==='number';if(num)v=parseFloat(v)||0;if(sc==='m3')return m3Set(f,v);
- mut(()=>{if(sc==='i')S.info[f]=v;else if(sc==='l'){const l=lvOf(curLv);l[f]=v;if(f==='h'||f==='elev'){/*giữ nguyên*/}}else if(sc==='d')S.def[f]=v;else if(sc==='u'){const u=S.under[curLv];if(f==='w'){u.h=r3(u.h*v/u.w)}u[f]=v}else if(sc==='s'){S.sched.start=v;autoSchedule()}
+ mut(()=>{if(sc==='i')S.info[f]=v;else if(sc==='l'){const l=lvOf(curLv);l[f]=v;if(f==='name')roofFix()}else if(sc==='d')S.def[f]=v;else if(sc==='u'){const u=S.under[curLv];if(f==='w'){u.h=r3(u.h*v/u.w)}u[f]=v}else if(sc==='s'){S.sched.start=v;autoSchedule()}
   else{const e=elOf(sel);if(!e)return;if(sc==='a'){e.a=e.a||{};e.a[f]=v}else if(f==='flip')e.flip=v==='1';else{e[f]=v;if(e.t==='run'){delete e.au;if(f==='k')runFix(e)}if(e.t==='pcap'&&/^(n|D|pk)$/.test(f))fitCap(e)}}})});
 
 /* ========== bảng dưới: nhật ký, 4D, 5D, 6D ========== */
@@ -5857,7 +5879,7 @@ function readFile(f){const ext=(f.name.split('.').pop()||'').toLowerCase();
   return readFile0(f,ext)})}
 function readFile0(f,ext){
  if(/^(png|jpe?g|webp|gif|bmp|svg)$/.test(ext)||/^image\//.test(f.type))return imgStage(f,f.name);
- if(ext==='json')return f.text().then(t=>{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');mut(()=>{S=Object.assign(blank(),m3Take(d));curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);closeModal();fitPlan();R&&(R.fitted=false)}).catch(e=>toast(e.message));
+ if(ext==='json')return f.text().then(t=>{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');mut(()=>{S=Object.assign(blank(),m3Take(d));roofFix();curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);closeModal();fitPlan();R&&(R.fitted=false)}).catch(e=>toast(e.message));
  if(ext==='txt')return f.text().then(t=>{t.split(/\r?\n/).forEach(l=>runCmd(l));closeModal();setB('log',true)});
  if(!/^(xlsx|xls|xlsm|xlsb|ods|csv|tsv)$/.test(ext))return fileMsg(f,'Chưa đọc được loại tệp .'+esc(ext)+'. Phần mềm nhận: Excel, CSV, DXF, DWG (hướng dẫn chuyển), PDF, Word .docx, ảnh, TXT, JSON, mô hình BIM (IFC), mô hình 3D (DAE, OBJ, STL, GLB).');
  f.arrayBuffer().then(b=>xlsStage(f,new Uint8Array(b))).catch(err=>fileMsg(f,'Không đọc được bảng tính: '+err.message))}
@@ -5998,7 +6020,7 @@ $('dmIn').onchange=e=>{const f=e.target.files[0];if(f)dmImport(f);e.target.value
 $('jsonIn').onchange=e=>{const fs=[...e.target.files],f=fs[0];if(!f)return;e.target.value='';if(m3Route(fs))return;
  /* Mở dự án: tệp .json là dự án đã lưu; DXF, DWG, PDF, Word, Excel, ảnh chuyển sang luồng Nhập dữ liệu (thêm vào dự án đang mở, không xóa mô hình) */
  if(!/\.json$/i.test(f.name)){openImport('file');readFile(f);return}
- f.text().then(t=>{try{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');mut(()=>{S=Object.assign(blank(),m3Take(d));curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);fitPlan();R&&(R.fitted=false)}catch(err){toast(err.message)}});e.target.value=''};
+ f.text().then(t=>{try{const d=JSON.parse(t);if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');mut(()=>{S=Object.assign(blank(),m3Take(d));roofFix();curLv=lvSorted()[0].id;sel=null},'Đã mở dự án '+f.name);fitPlan();R&&(R.fitted=false)}catch(err){toast(err.message)}});e.target.value=''};
 function importRows(rows,replace){let cnt=0,skip=0;
  mut(()=>{if(replace){S.levels=[];S.els=[];S.tasks=[]}
   const getLv=v=>{let n=norm(v);if(!n)return(S.levels.find(l=>l.id===curLv)||S.levels[0]||addLevel('Tầng 1')).id;if(/^\d+$/.test(n))n='tang '+n;let l=S.levels.find(l=>norm(l.name)===n);if(!l){l=addLevel(String(v).match(/^\d+$/)?'Tầng '+v:String(v))}return l.id};
@@ -14098,7 +14120,7 @@ async function unlock(a){if(!(await legalGate(a)))return;const role=REQUIRE_LOGI
  locked=false;$('login').classList.add('off');$('lpass').value='';$('lpass2').value='';
  $('userBox').textContent=(a.name||a.user)+(REQUIRE_LOGIN?' · '+(role==='viewer'?'chỉ xem, chờ duyệt':role==='owner'?'chủ phần mềm':'được thao tác'):'');
  let s=null;try{s=localStorage.getItem(LSK+':'+me.user)}catch(e){}
- undoS=[];redoS=[];if(s){try{S=Object.assign(blank(),JSON.parse(s))}catch(e){sample()}}else sample();curLv=(baseLv()||lvSorted()[0]).id;sel=null;
+ undoS=[];redoS=[];if(s){try{S=Object.assign(blank(),JSON.parse(s))}catch(e){sample()}}else sample();if(!RO()){const s0=JSON.stringify({...S,noRoof:1});if(roofFix())undoS.push(s0)}curLv=(baseLv()||lvSorted()[0]).id;sel=null;
  applyRO();M3.sel=null;setTimeout(()=>m3Clean(),20000);
  if(R&&R.ctr)R.ctr.autoRotate=false;if(R)R.fitted=false;dirty3=true;setView(innerWidth<700?'3d':'split');changed();requestAnimationFrame(()=>{fitPlan();fit3D()});
  log('Chào '+(a.name||a.user)+'. Đang mở dự án “'+S.info.name+'”.'+(RO()?' Tài khoản đang ở chế độ chỉ xem: xem được mặt bằng, 3D và các bảng; thanh công cụ bị khóa cho đến khi chủ phần mềm duyệt.':' Gõ hoặc bấm Giọng nói để ra lệnh.'),'ok')}
@@ -14233,7 +14255,7 @@ async function drvSave(quiet){if(drvMode()==='srv')return srvSave(quiet);if(!me)
  catch(e){DRV.err=e.message;drvBadge('Chưa lưu được lên Drive');if(!quiet)toast(e.message)}finally{DRV.busy=false}}
 function drvApply(txt,label){let d;try{d=JSON.parse(txt)}catch(e){return toast('Tệp trên Drive không đúng định dạng dự án')}
  if(!d.levels||!d.els)return toast('Không phải tệp dự án TUNA BUILDER ALL IN ONE');
- mut(()=>{S=Object.assign(blank(),m3Take(d));curLv=lvSorted()[0].id;sel=null},'Đã mở '+label+' từ Google Drive');DRV.lastTxt=JSON.stringify(S);fitPlan();if(R)R.fitted=false;$('modal').classList.remove('on')}
+ mut(()=>{S=Object.assign(blank(),m3Take(d));roofFix();curLv=lvSorted()[0].id;sel=null},'Đã mở '+label+' từ Google Drive');DRV.lastTxt=JSON.stringify(S);fitPlan();if(R)R.fitted=false;$('modal').classList.remove('on')}
 function drvBadge(t){const b=$('userBox');if(!b)return;b.title=t||''}
 /* tự lưu: 3 phút một lần khi dự án có thay đổi, chỉ sau khi đã nối kho trong phiên này */
 setInterval(()=>{if(!drvAuto()||!DRV.ok||DRV.busy||!me||RO()||locked)return;if(Date.now()-DRV.lastAt<180000)return;const t=JSON.stringify(S);if(t===DRV.lastTxt)return;drvSave(true)},30000);
@@ -14325,7 +14347,7 @@ function srvAsk(e,p){const x=e.ma==='xungdot',m=e.ma==='mat';
  $('saC').onclick=()=>closeModal();if($('saO'))$('saO').onclick=()=>srvOpen(e.j.pb);if($('saE'))$('saE').onclick=()=>{closeModal();srvSave(false,{ep:true})};if($('saN'))$('saN').onclick=()=>{closeModal();srvSave(false,{moi:true})}}
 async function srvOpen(id){try{const r=await srv('mo',{id});let d;try{d=JSON.parse(r.data)}catch(e){throw new Error('Tệp trên máy chủ không đúng định dạng dự án')}
   if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');delete d.srv;if(r.k!=='xem')d.srv={da:r.da,pb:r.id};
-  mut(()=>{S=Object.assign(blank(),m3Take(d));curLv=lvSorted()[0].id;sel=null},'Đã mở dự án “'+r.p+'”'+(r.u!==me.user?' của tài khoản '+r.u:'')+' (bản '+ts2vn(r.ts)+') từ máy chủ'+(r.k==='xem'?'. Anh/chị chỉ có quyền xem, lưu lên sẽ thành dự án riêng':''));
+  mut(()=>{S=Object.assign(blank(),m3Take(d));roofFix();curLv=lvSorted()[0].id;sel=null},'Đã mở dự án “'+r.p+'”'+(r.u!==me.user?' của tài khoản '+r.u:'')+' (bản '+ts2vn(r.ts)+') từ máy chủ'+(r.k==='xem'?'. Anh/chị chỉ có quyền xem, lưu lên sẽ thành dự án riêng':''));
   DRV.ok=true;DRV.lastTxt=JSON.stringify(S);fitPlan();if(R)R.fitted=false;closeModal()}catch(e){toast(e.message)}}
 async function showSrv(){if(!me)return;const own=isOwnerMe();let scope='me';
  modal('Dự án trên máy chủ',`<p>Mỗi lần lưu là một phiên bản, giữ 30 phiên bản gần nhất. Đăng nhập trên máy nào cũng mở lại được, chia sẻ được cho tài khoản khác cùng làm.</p>
