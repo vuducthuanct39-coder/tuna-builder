@@ -6,11 +6,12 @@
  * - Mật khẩu không gửi lên: phần mềm gửi khóa PBKDF2 (64 ký tự hex), máy chủ chỉ giữ giá trị băm của khóa đó.
  * - Chủ phần mềm chứng minh quyền chủ bằng chữ ký của "mã chủ" (ECDSA P-256); ở đây chỉ có khóa công khai.
  * - Quyền: chu (chủ), nd (được thao tác, có hạn), xem (chỉ xem, chờ duyệt); khoa = 1 thì không vào được.
+ * - Cột thu: 0 = chưa dùng thử, 1 = đang (hoặc vừa hết) dùng thử, 2 = đã qua dùng thử, chủ đã duyệt hoặc thu hồi.
  * Tệp này công khai trong kho mã: không ghi mật khẩu, mã bí mật vào đây.
  */
 declare(strict_types=1);
 
-const PHIEN_BAN = 1;
+const PHIEN_BAN = 2;
 const CHU_X = 'BBBmERktUTwa7B9FsfKjvtIc6_7jP5madVHM3orTggI';
 const CHU_Y = 'Z14xZJV0Ci6CcR7ZQlIUx_VvtbIL11sxXnSFu-Ah8IQ';
 const GIU = 30;                    // số phiên bản giữ cho mỗi dự án
@@ -19,6 +20,9 @@ const MAX_DA = 100;                // số dự án tối đa của một tài k
 const MAX_TK_BYTE = 300 * 1048576; // tổng dung lượng (đã nén) của một tài khoản
 const MAX_TK = 2000;               // số tài khoản tối đa
 const TRONG_TOI_THIEU = 1500 * 1048576; // ổ đĩa còn ít hơn mức này thì ngừng nhận lưu
+const THU_NGAY = 14;                // số ngày dùng thử khi chủ chưa đặt số khác (0 = không tự mở dùng thử)
+const THU_DA = 5;                  // số dự án tối đa của tài khoản dùng thử
+const THU_BYTE = 50 * 1048576;     // tổng dung lượng (đã nén) của tài khoản dùng thử
 const PHIEN_NGAY = 30;             // số ngày không dùng thì phải đăng nhập lại
 
 date_default_timezone_set('Asia/Ho_Chi_Minh');
@@ -73,6 +77,16 @@ function db(): PDO
         CREATE TABLE IF NOT EXISTS thach(n TEXT PRIMARY KEY, den INTEGER NOT NULL);
         PRAGMA user_version=1;
         COMMIT;");
+    }
+    if ((int)$d->query('PRAGMA user_version')->fetchColumn() < 2) {
+        gd(function () use ($d) {
+            // Yêu cầu khác có thể vừa nâng cấp xong trong lúc chờ khóa ghi.
+            if ((int)$d->query('PRAGMA user_version')->fetchColumn() >= 2) return;
+            $d->exec("ALTER TABLE tk ADD COLUMN thu INTEGER NOT NULL DEFAULT 0");
+            $d->exec("ALTER TABLE tk ADD COLUMN muon TEXT NOT NULL DEFAULT ''");
+            $d->exec("CREATE TABLE ch(k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+            $d->exec('PRAGMA user_version=2');
+        });
     }
     return $d;
 }
@@ -155,7 +169,30 @@ function quyen(array $a): string
 function hoSo(array $a): array
 {
     return ['id' => $a['id'], 'ten' => $a['ten'], 'lh' => $a['lh'], 'vt' => quyen($a), 'han' => $a['han'], 'hethan' => $a['vt'] === 'nd' && quyen($a) === 'xem',
+        'thu' => (int)$a['thu'] === 1, 'muon' => $a['muon'],
         'tao' => $a['tao'], 'dongy' => json_decode($a['dongy'] ?: 'null')];
+}
+
+/** Số ngày dùng thử tự mở khi đăng ký; 0 = tắt. */
+function thuNgay(): int
+{
+    $v = mot("SELECT v FROM ch WHERE k='thu_ngay'");
+    return $v ? (int)$v['v'] : THU_NGAY;
+}
+function hanThu(int $ngay): string { return date('Ymd', strtotime("+$ngay days")); }
+/** Đưa điện thoại, email về một dạng để so trùng; chuỗi rỗng nếu không phải điện thoại hay email. */
+function chuanLH(string $s): string
+{
+    $s = mb_strtolower(trim($s));
+    if (preg_match('/^[^@\s]+@[^@\s]+\.[^@\s]+$/', $s)) return $s;
+    if (!preg_match('/^[+\d\s().-]+$/', $s)) return '';
+    $n = preg_replace('/^84(?=\d{9}$)/', '0', (string)preg_replace('/\D/', '', $s));
+    return preg_match('/^0\d{9,10}$/', $n) ? $n : '';
+}
+function daDungThu(string $lh): bool
+{
+    foreach (q('SELECT lh FROM tk WHERE thu>0')->fetchAll(PDO::FETCH_COLUMN) as $x) if (chuanLH($x) === $lh) return true;
+    return false;
 }
 
 function b64u(string $s): string { return (string)base64_decode(strtr($s, '-_', '+/'), true); }
@@ -233,11 +270,18 @@ function xuLy(array $r): array
             $h = password_hash($key, PASSWORD_DEFAULT);
             $j = json_encode($dy, JSON_UNESCAPED_UNICODE);
             if (strlen($j) > 20000) throw new Loi('Dữ liệu gửi lên không đúng');
-            return gd(function () use ($u, $h, $r, $j) {
+            // Bản phần mềm cũ không biết đóng dấu dùng thử nên không gửi 'thu'; tài khoản đó vẫn chờ duyệt như trước.
+            $ngay = empty($r['thu']) ? 0 : thuNgay();
+            $lh = chuanLH(chuoi($r, 'lh', 80));
+            if ($ngay && $lh === '') throw new Loi('Nhập đúng số điện thoại hoặc email để nhận bản dùng thử');
+            return gd(function () use ($u, $h, $r, $j, $ngay, $lh) {
                 if (mot('SELECT 1 FROM tk WHERE id=?', [$u])) throw new Loi('Tên tài khoản này đã có, chọn tên khác', 'trung');
-                q('INSERT INTO tk(id,ten,lh,h,dongy,tao) VALUES(?,?,?,?,?,?)', [$u, chuoi($r, 'ten', 60) ?: $u, chuoi($r, 'lh', 80), $h, $j, gio()]);
-                nhatKy($u, 'dang_ky');
-                return moPhien(mot('SELECT * FROM tk WHERE id=?', [$u]), $r);
+                $lap = $ngay && daDungThu($lh);
+                $mo = $ngay && !$lap;
+                q('INSERT INTO tk(id,ten,lh,h,dongy,tao,vt,han,thu) VALUES(?,?,?,?,?,?,?,?,?)', [$u, chuoi($r, 'ten', 60) ?: $u, chuoi($r, 'lh', 80), $h, $j, gio(),
+                    $mo ? 'nd' : 'xem', $mo ? hanThu($ngay) : '0', $mo ? 1 : 0]);
+                nhatKy($u, $mo ? 'dang_ky_dung_thu' : 'dang_ky', $lap ? 'liên hệ này đã dùng thử' : '');
+                return moPhien(mot('SELECT * FROM tk WHERE id=?', [$u]), $r) + ['thulap' => $lap];
             });
         }
         case 'dangnhap': {
@@ -318,8 +362,18 @@ function xuLy(array $r): array
             if ($m[1] !== '0' && $m[1] < date('Ymd')) throw new Loi('Mã duyệt đã hết hạn');
             $dau = substr(hash('sha256', $m[1]), 0, 16);
             if (str_contains($a['madung'], $dau)) throw new Loi('Mã duyệt này đã dùng');
-            if ($a['vt'] !== 'chu') q("UPDATE tk SET vt='nd', han=?, madung=madung||? WHERE id=?", [$m[1], $dau . ' ', $u]);
+            if ($a['vt'] !== 'chu') q("UPDATE tk SET vt='nd', han=?, thu=CASE WHEN thu=1 THEN 2 ELSE thu END, muon='', madung=madung||? WHERE id=?", [$m[1], $dau . ' ', $u]);
             nhatKy($u, 'dung_ma_duyet', $m[1]);
+            return ['ok' => true, 'tk' => hoSo(mot('SELECT * FROM tk WHERE id=?', [$u]))];
+        }
+        case 'muon': {
+            // Người dùng báo muốn mua bản đầy đủ; chủ thấy trong danh sách tài khoản rồi liên hệ lại.
+            demLan("mu:$u", 5, 86400);
+            if ($a['vt'] === 'chu') throw new Loi('Tài khoản chủ không cần đăng ký mua');
+            $lh = chuoi($r, 'lh', 80);
+            if ($a['lh'] === '' && chuanLH($lh) === '') throw new Loi('Nhập đúng số điện thoại hoặc email để được liên hệ lại');
+            q("UPDATE tk SET muon=?, lh=CASE WHEN lh='' THEN ? ELSE lh END WHERE id=?", [gio(), $lh, $u]);
+            nhatKy($u, 'dang_ky_mua');
             return ['ok' => true, 'tk' => hoSo(mot('SELECT * FROM tk WHERE id=?', [$u]))];
         }
         case 'xoatoi': {
@@ -349,7 +403,7 @@ function xuLy(array $r): array
                         $d = mot('SELECT * FROM da WHERE u=? AND ten=? AND xoa IS NULL', [$u, $ten]);
                         if ($d && empty($r['ep'])) throw new Loi('Trên máy chủ đã có dự án “' . $ten . '”', 'trung', ['da' => (int)$d['id']]);
                         if (!$d) {
-                            if (so('SELECT COUNT(*) FROM da WHERE u=? AND xoa IS NULL', [$u]) >= MAX_DA) throw new Loi('Tài khoản đã có đủ ' . MAX_DA . ' dự án trên máy chủ');
+                            if (so('SELECT COUNT(*) FROM da WHERE u=? AND xoa IS NULL', [$u]) >= ($a['thu'] == 1 ? THU_DA : MAX_DA)) throw new Loi($a['thu'] == 1 ? 'Bản dùng thử lưu được ' . THU_DA . ' dự án trên máy chủ. Xóa bớt hoặc đăng ký bản đầy đủ.' : 'Tài khoản đã có đủ ' . MAX_DA . ' dự án trên máy chủ');
                             q('INSERT INTO da(u,ten) VALUES(?,?)', [$u, $ten]);
                             $d = ['id' => (int)db()->lastInsertId(), 'u' => $u, 'ten' => $ten];
                         }
@@ -360,7 +414,8 @@ function xuLy(array $r): array
                         throw new Loi('Dự án đã có bản mới hơn do ' . $cu['u'] . ' lưu', 'xungdot', ['boi' => $cu['u'], 'ts' => $cu['ts'], 'pb' => $cu['id'], 'da' => $da]);
                     }
                     $dung = so('SELECT COALESCE(SUM(pb.gz),0) FROM pb JOIN da ON da.id=pb.da WHERE da.u=? AND da.xoa IS NULL', [$d['u']]);
-                    if ($dung + strlen($gz) > MAX_TK_BYTE) throw new Loi('Tài khoản đã dùng hết ' . (MAX_TK_BYTE / 1048576) . ' MB trên máy chủ. Xóa bớt dự án cũ.', 'day');
+                    $toida = so('SELECT thu FROM tk WHERE id=?', [$d['u']]) === 1 ? THU_BYTE : MAX_TK_BYTE;
+                    if ($dung + strlen($gz) > $toida) throw new Loi('Tài khoản đã dùng hết ' . ($toida / 1048576) . ' MB trên máy chủ. Xóa bớt dự án cũ.', 'day');
                     $tep = tepPB($da, $id);
                     if (!is_dir(dirname($tep)) && !mkdir(dirname($tep), 0750, true) && !is_dir(dirname($tep))) throw new RuntimeException('mkdir');
                     if (file_put_contents($tep, $gz) !== strlen($gz)) throw new RuntimeException('ghi tep');
@@ -429,13 +484,20 @@ function xuLy(array $r): array
     if ($a['vt'] !== 'chu') throw new Loi('Yêu cầu không hợp lệ hoặc chỉ dành cho chủ phần mềm', 'quyen');
     switch ($op) {
         case 'nd': {
-            $L = q("SELECT tk.id, tk.ten, tk.lh, tk.vt, tk.han, tk.khoa, tk.ghichu, tk.tao, tk.cuoi,
+            $L = q("SELECT tk.id, tk.ten, tk.lh, tk.vt, tk.han, tk.khoa, tk.ghichu, tk.tao, tk.cuoi, tk.thu, tk.muon,
                       (SELECT COUNT(*) FROM da WHERE da.u=tk.id AND da.xoa IS NULL) AS sda,
                       (SELECT COALESCE(SUM(pb.gz),0) FROM pb JOIN da ON da.id=pb.da WHERE da.u=tk.id) AS dl,
                       (SELECT COUNT(*) FROM phien WHERE phien.u=tk.id) AS may
-                    FROM tk ORDER BY tk.tao DESC")->fetchAll();
+                    FROM tk ORDER BY tk.muon<>'' DESC, tk.tao DESC")->fetchAll();
             foreach ($L as &$x) $x['q'] = quyen($x);
-            return ['ok' => true, 'ds' => $L, 'trong' => disk_free_space(thuMuc())];
+            return ['ok' => true, 'ds' => $L, 'trong' => disk_free_space(thuMuc()), 'thu_ngay' => thuNgay()];
+        }
+        case 'datthu': {
+            $n = filter_var($r['ngay'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 90]]);
+            if ($n === false) throw new Loi('Số ngày dùng thử từ 0 đến 90');
+            q("INSERT INTO ch VALUES('thu_ngay',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", [(string)$n]);
+            nhatKy($u, 'dat_ngay_dung_thu', (string)$n);
+            return ['ok' => true, 'thu_ngay' => $n];
         }
         case 'them': {
             $v = tenTK(chuoi($r, 'of'));
@@ -453,17 +515,24 @@ function xuLy(array $r): array
             $ct = $v;
             switch ($viec) {
                 case 'duyet': {
-                    // Duyệt hoặc gia hạn: cộng tháng vào hạn đang còn, hết hạn thì tính từ hôm nay; 0 = không thời hạn.
+                    // Duyệt hoặc gia hạn: cộng tháng vào hạn đang còn; hết hạn hoặc đang dùng thử thì tính từ hôm nay; 0 = không thời hạn.
                     $th = (int)($r['thang'] ?? -1);
                     if ($th < 0 || $th > 120) throw new Loi('Thời hạn không đúng');
-                    $moc = $t['vt'] === 'nd' && $t['han'] !== '0' && $t['han'] > date('Ymd') ? $t['han'] : date('Ymd');
+                    $moc = $t['vt'] === 'nd' && $t['thu'] != 1 && $t['han'] !== '0' && $t['han'] > date('Ymd') ? $t['han'] : date('Ymd');
                     $han = $th ? congThang($moc, $th) : '0';
-                    q("UPDATE tk SET vt='nd', han=?, khoa=0 WHERE id=?", [$han, $v]);
+                    q("UPDATE tk SET vt='nd', han=?, khoa=0, muon='', thu=CASE WHEN thu=1 THEN 2 ELSE thu END WHERE id=?", [$han, $v]);
+                    $ct .= " / $han";
+                    break;
+                }
+                case 'dungthu': {
+                    if ($t['vt'] === 'nd' && $t['thu'] != 1 && quyen($t) === 'nd') throw new Loi('Tài khoản này đang dùng bản đầy đủ');
+                    $han = hanThu(thuNgay() ?: THU_NGAY);
+                    q("UPDATE tk SET vt='nd', han=?, khoa=0, thu=1 WHERE id=?", [$han, $v]);
                     $ct .= " / $han";
                     break;
                 }
                 case 'thuhoi':
-                    q("UPDATE tk SET vt='xem', han='0' WHERE id=?", [$v]);
+                    q("UPDATE tk SET vt='xem', han='0', thu=CASE WHEN thu=1 THEN 2 ELSE thu END WHERE id=?", [$v]);
                     break;
                 case 'khoa':
                     q('UPDATE tk SET khoa=1 WHERE id=?', [$v]);
@@ -537,8 +606,7 @@ header('Access-Control-Max-Age: 86400');
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        db();
-        $kq = ['ok' => true, 'app' => 'TUNA BUILDER ALL IN ONE', 'v' => PHIEN_BAN];
+        $kq = ['ok' => true, 'app' => 'TUNA BUILDER ALL IN ONE', 'v' => PHIEN_BAN, 'thu' => thuNgay()];
     } else {
         $r = json_decode((string)file_get_contents('php://input'), true, 32);
         if (!is_array($r)) throw new Loi('Dữ liệu gửi lên không đúng');

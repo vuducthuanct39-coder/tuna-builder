@@ -20,6 +20,14 @@ bash cai-dat.sh cai ten-mien-cua-anh.vn
 Tên miền cần có bản ghi A trỏ về IP máy chủ trước khi cài. Không ghi tên miền thì dùng tạm `<ip>.sslip.io`.
 Sau đó mở phần mềm, chọn **Kích hoạt chủ**, nhập mã chủ để tạo tài khoản chủ. Quên mật khẩu chủ cũng làm lại bước này.
 
+## Dùng thử và đăng ký mua
+
+- Người mới đăng ký được tự mở dùng thử 14 ngày. Chủ đổi số ngày (0 = tắt, chờ duyệt như trước) trong phần mềm: **Tệp > Người dùng > Tài khoản**.
+- Mỗi số điện thoại hoặc email dùng thử một lần; đăng ký lại thì tài khoản chờ duyệt. Chủ cho dùng thử thêm bằng nút **Dùng thử lại**.
+- Người bấm **Gửi đăng ký mua** hiện đầu danh sách tài khoản kèm ngày gửi. Thu phí xong bấm **Duyệt**: hạn tính từ ngày duyệt, bản xuất hết dấu.
+- Tài khoản dùng thử lưu tối đa 5 dự án, 50 MB. Dấu trên tệp xuất do phần mềm trên trình duyệt đóng, không phải máy chủ.
+- Trang bán hàng ở `gioi-thieu/`; giá, thời hạn, thông tin đơn vị điền tại `gioi-thieu/thong-tin.js`.
+
 ## Dữ liệu
 
 - `/var/lib/tuna/tuna.db` và `/var/lib/tuna/du-an/`: dữ liệu đang dùng.
