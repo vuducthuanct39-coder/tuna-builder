@@ -2410,7 +2410,7 @@ const SK={sannen:['San nền','a','SAN_NEN',{h:0.5},'Chiều dày đắp trung b
  cay:['Cây xanh bóng mát','p','CANH_QUAN',{}],densv:['Đèn sân vườn','p','HT_DIEN',{}],hoga:['Hố ga 600×600','p','HT_NUOC',{}],cong:['Cổng','p','TUONG_RAO',{w:4,rot:0}],btth:['Bể tự hoại','p','HT_NUOC',{V:4}]};
 const SFILL={sannen:'#c8a46b2e',san:'#a7a39a66',duong:'#6f737866',co:'#5cb85c55',bonhoa:'#2e8b3a99',ho:'#3aa0e099',cay:'#3d9a3a55',btth:'#88888844',hoga:'#55555588'};
 const SITE_LY=new Set(['SAN_NEN','SAN_DUONG','CANH_QUAN','TUONG_RAO','HT_NUOC','HT_DIEN']);
-const siteLvId=()=>(baseLv()||lvSorted()[0])?.id;
+const siteLvId=()=>S.els.find(e=>e.t==='site'&&lvOf(e.lv))?.lv||(gLv()||baseLv()||lvSorted()[0])?.id;
 const addSite=(lv,k,g)=>NE(Object.assign({t:'site',lv,k},JSON.parse(JSON.stringify(SK[k][3])),g));
 const perim=pts=>pts.reduce((a,p,i)=>a+Math.hypot(pts[(i+1)%pts.length][0]-p[0],pts[(i+1)%pts.length][1]-p[1]),0);
 const rectP=(x0,y0,x1,y1)=>[[Math.min(x0,x1),Math.min(y0,y1)],[Math.max(x0,x1),Math.min(y0,y1)],[Math.max(x0,x1),Math.max(y0,y1)],[Math.min(x0,x1),Math.max(y0,y1)]].map(p=>p.map(r3));
@@ -4879,7 +4879,7 @@ const probe=document.createElement('i');probe.style.display='none';document.body
 function readColors(){for(const k of['cv','cvgrid','ink','mute','acc','wall','wallink','slab','col','door','win','axis','dim','beam','line']){probe.style.color=`var(--${k})`;COL[k]=getComputedStyle(probe).color}}
 function resizePlan(){const r=cv.getBoundingClientRect();if(!r.width)return;dpr=devicePixelRatio||1;cw=r.width;ch=r.height;cv.width=cw*dpr;cv.height=ch*dpr;drawPlan()}
 function fitPlan(){if(!cw)return;const b=m3BB(bboxLv(curLv));const w=b.x1-b.x0+4,h=b.y1-b.y0+4;PV.sc=Math.max(0.02,Math.min(80,cw/w,ch/h));PV.x=(b.x0+b.x1)/2;PV.y=(b.y0+b.y1)/2;drawPlan()}
-const lyCol=ly=>({ME_NHE:'#8e44ad',ME_CS:'#9a5b13',MAT_TIEN:'#7a5230',COC:'#8e44ad',BPTC:'#d35400',BPTC_DIEN:'#c0392b',BPTC_NUOC:'#1688d8',PHONG:'#5b6b7a',NOI_THAT:'#8d6e63',SAN_NEN:'#a0794a',SAN_DUONG:'#6d6d6d',CANH_QUAN:'#2e8b3a',TUONG_RAO:'#8a5a2b',HT_NUOC:'#1688d8',HT_DIEN:'#e07800',THANG:'#0f6aa8',ME_DIEN:MEPC.dien,ME_NUOC:MEPC.nuoc,ME_DH:MEPC.dh,ME_PCCC:MEPC.pccc,MONG:'#1688d8',GIANG:COL.beam,TUONG:COL.wallink,COT:COL.col,MAY_TC:'#b35c00',CUA_DI:COL.door,CUA_SO:COL.win,TRUC:COL.axis,KICH_THUOC:COL.dim,DAM:COL.beam,SAN:COL.mute}[ly]||COL.ink);
+let lyCol=ly=>({ME_NHE:'#8e44ad',ME_CS:'#9a5b13',MAT_TIEN:'#7a5230',COC:'#8e44ad',BPTC:'#d35400',BPTC_DIEN:'#c0392b',BPTC_NUOC:'#1688d8',PHONG:'#5b6b7a',NOI_THAT:'#8d6e63',SAN_NEN:'#a0794a',SAN_DUONG:'#6d6d6d',CANH_QUAN:'#2e8b3a',TUONG_RAO:'#8a5a2b',HT_NUOC:'#1688d8',HT_DIEN:'#e07800',THANG:'#0f6aa8',ME_DIEN:MEPC.dien,ME_NUOC:MEPC.nuoc,ME_DH:MEPC.dh,ME_PCCC:MEPC.pccc,MONG:'#1688d8',GIANG:COL.beam,TUONG:COL.wallink,COT:COL.col,MAY_TC:'#b35c00',CUA_DI:COL.door,CUA_SO:COL.win,TRUC:COL.axis,KICH_THUOC:COL.dim,DAM:COL.beam,SAN:COL.mute}[ly]||COL.ink);
 function path(pts){cx.beginPath();pts.forEach((p,i)=>{const s=w2s(p[0],p[1]);i?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1])});cx.closePath()}
 function drawPlan(){if(!cw)return;if(!COL.cv)readColors();cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=COL.cv;cx.fillRect(0,0,cw,ch);drawUnder();
  if(showGrid){const step=PV.sc>80?0.5:PV.sc>25?1:PV.sc>8?5:PV.sc>2?10:PV.sc>0.6?50:100;const[x0,y1]=s2w(0,0),[x1,y0]=s2w(cw,ch);cx.lineWidth=1;
@@ -4889,28 +4889,28 @@ function drawPlan(){if(!cw)return;if(!COL.cv)readColors();cx.setTransform(dpr,0,
  // tầng dưới mờ
  const lvs=lvSorted(),i=lvs.findIndex(l=>l.id===curLv);
  if(i>0){cx.globalAlpha=0.18;const P0=prims(lvs[i-1].id);cx.strokeStyle=COL.mute;cx.lineWidth=1;P0.lines.filter(l=>l.ly==='TUONG').forEach(l=>{const a=w2s(...l.a),b=w2s(...l.b);cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke()});cx.globalAlpha=1}
- const P=prims(curLv,{dims:showDims});
+ const P=MB_P=drag?.k==='pan'&&MB_P?.S===S&&MB_P.lv===curLv?MB_P:Object.assign(prims(curLv,{dims:showDims,mh:1}),{S,lv:curLv}),FK=new Map(S.els.filter(e=>e.t==='fac').map(e=>[e.id,e.k])),NE_=new Set(['TUONG','COT','MAY_TC']),ve=f=>{const a=P.lines.filter(l=>!NE_.has(l.ly)&&f(l.ly));for(const l of a)NE_.add(l.ly);mbNet(a)},fac=f=>{const Q=P.polys.filter(p=>FK.has(p.id)&&p.k!=='slab'&&f(FK.get(p.id)));mbNen(Q.filter(p=>p.k!=='fac'));mbNen(Q.filter(p=>p.k==='fac'&&SB_PLAN.has(FK.get(p.id))),'#d9e6f2');mbNen(Q.filter(p=>p.k==='fac'&&/^(cx|bon)$/.test(FK.get(p.id))),'#bfdcae');mbNen(Q.filter(p=>p.k==='fac'&&!SB_PLAN.has(FK.get(p.id))&&!/^(cx|bon)$/.test(FK.get(p.id))),'#ece5da');const N=P.lines.filter(l=>l.ly==='MAT_TIEN'&&FK.has(l.id)&&f(FK.get(l.id)));mbNet(N)},nenF=k=>k==='ccv'||k==='kbay'||k==='cang'||k==='gtd'||k==='hq'||k==='vson';
  const sOrd=k=>k==='site_sannen'?0:/site_(co|san|duong|ho)$/.test(k)?1:2;for(const p of P.polys.filter(p=>p.k?.startsWith('site_')).sort((a,b)=>sOrd(a.k)-sOrd(b.k))){path(p.pts);cx.fillStyle=SFILL[p.k.slice(5)]||'#8a5a2b55';cx.fill()}
- for(const l of P.lines.filter(l=>SITE_LY.has(l.ly)))line(l);
- for(const p of P.polys.filter(p=>p.k?.startsWith('bp_'))){path(p.pts);cx.fillStyle=BFILL[p.k]||'#d3540022';cx.fill()}for(const l of P.lines.filter(l=>/^BPTC/.test(l.ly)))line(l);
+ mbNen(P.polys.filter(p=>/^cg_/.test(p.k)));ve(y=>SITE_LY.has(y));fac(nenF);
+ for(const p of P.polys.filter(p=>p.k?.startsWith('bp_'))){path(p.pts);cx.fillStyle=BFILL[p.k]||'#d3540022';cx.fill()}ve(y=>/^BPTC/.test(y));
  for(const p of P.polys.filter(p=>p.k==='slab')){path(p.pts);cx.fillStyle=COL.slab;cx.fill()}
- for(const p of P.polys.filter(p=>p.k==='zone'&&ZCOL[p.zk])){path(p.pts);cx.fillStyle=ZCOL[p.zk];cx.fill()}for(const l of P.lines.filter(l=>l.ly==='PHONG'))line(l);
- for(const p of P.polys.filter(p=>p.k==='fur')){path(p.pts);cx.fillStyle='#e9dccb';cx.fill()}for(const l of P.lines.filter(l=>l.ly==='NOI_THAT'))line(l);
+ for(const p of P.polys.filter(p=>p.k==='zone'&&ZCOL[p.zk])){path(p.pts);cx.fillStyle=ZCOL[p.zk];cx.fill()}ve(y=>y==='PHONG');ve(y=>y==='BAI_DO');
+ for(const p of P.polys.filter(p=>p.k==='fur')){path(p.pts);cx.fillStyle='#e9dccb';cx.fill()}ve(y=>y==='NOI_THAT');
  for(const p of P.polys.filter(p=>p.k==='fnd')){path(p.pts);cx.fillStyle='#1688d822';cx.fill()}for(const p of P.polys.filter(p=>p.k==='coc')){path(p.pts);cx.fillStyle='#8e44ad44';cx.fill()}for(const p of P.polys.filter(p=>p.k==='gm')){path(p.pts);cx.fillStyle='#9b8fb544';cx.fill()}
- for(const l of P.lines.filter(l=>l.ly==='MONG'||l.ly==='GIANG'))line(l);
- for(const p of P.polys.filter(p=>p.k==='stair'||p.k==='lift')){path(p.pts);cx.fillStyle='#1688d814';cx.fill()}for(const l of P.lines.filter(l=>l.ly==='THANG'))line(l);
- {const F=S.els.filter(e=>e.t==='fac'&&SB_PLAN.has(e.k)&&e.lv===curLv);if(F.length){const I=new Set(F.map(e=>e.id));for(const p of P.polys)if(I.has(p.id)&&p.k==='fac'){path(p.pts);cx.fillStyle='#d9e6f2';cx.fill()}for(const l of P.lines)if(I.has(l.id)&&l.ly==='MAT_TIEN')line(l)}}
- for(const l of P.lines.filter(l=>l.ly==='SAN'||l.ly==='TRUC'||l.ly==='DAM'||l.ly==='KICH_THUOC'))line(l);
- for(const c of P.circles){const s=w2s(...c.c);cx.beginPath();cx.arc(s[0],s[1],Math.max(9,c.r*PV.sc),0,7);cx.fillStyle=COL.cv;cx.fill();cx.strokeStyle=c.ly==='TRUC'?COL.axis:lyCol(c.ly);cx.lineWidth=c.ly==='TRUC'?1.3:1.8;cx.stroke()}
+ ve(y=>y==='MONG'||y==='GIANG'||y==='COC');
+ for(const p of P.polys.filter(p=>p.k==='stair'||p.k==='lift'||p.k==='ramp')){path(p.pts);cx.fillStyle='#1688d814';cx.fill()}ve(y=>y==='THANG');
+ fac(k=>!nenF(k));NE_.add('MAT_TIEN');
+ ve(y=>y==='SAN'||y==='TRUC'||y==='DAM'||y==='KICH_THUOC');
+ for(const c of P.circles){const s=w2s(...c.c);cx.beginPath();cx.arc(s[0],s[1],Math.max(c.ly==='TRUC'?9:2.5,c.r*PV.sc),0,7);cx.fillStyle=COL.cv;cx.fill();cx.strokeStyle=c.ly==='TRUC'?COL.axis:lyCol(c.ly);cx.lineWidth=c.ly==='TRUC'?1.3:1.8;cx.stroke()}
  const walls=P.polys.filter(p=>p.k==='wall');
  cx.lineWidth=2.6;cx.strokeStyle=COL.wallink;cx.lineJoin='miter';walls.forEach(p=>{path(p.pts);cx.stroke()});
  cx.fillStyle=COL.wall;walls.forEach(p=>{path(p.pts);cx.fill()});
- for(const l of P.lines.filter(l=>l.ly==='CUA_DI'||l.ly==='CUA_SO'))line(l);
+ ve(y=>y==='CUA_DI'||y==='CUA_SO');
  for(const p of P.polys.filter(p=>p.k==='col')){path(p.pts);cx.fillStyle=COL.col;cx.fill()}
- for(const t of P.texts)text(t);
- {const lo=lvOf(curLv);if(lo&&!isMongLv(lo)&&!/mai/.test(norm(lo.name))){const G={lines:[],texts:[],circles:[],polys:[]};try{cutMarks(G)}catch(e){}G.lines.forEach(line);G.texts.forEach(text)}}
+ mbNen(P.polys.filter(p=>/^mx_/.test(p.k)));ve(()=>true);const CM={lines:[],texts:[],circles:[],polys:[]};{const lo=lvOf(curLv);if(lo&&!isMongLv(lo)&&!/mai/.test(norm(lo.name)))try{cutMarks(CM)}catch(e){}}mbChu(P.texts.filter(t=>t.s!=='Đ'||t.h*PV.sc>=7),CM.texts);
+ CM.lines.forEach(line);CM.texts.forEach(text);
  // chọn
- const hl=(id,c,wd)=>{cx.strokeStyle=c;cx.lineWidth=wd;P.polys.filter(p=>p.id===id).forEach(p=>{path(p.pts);cx.stroke()});P.lines.filter(l=>l.id===id&&l.ly!=='TUONG'&&l.ly!=='COT').forEach(l=>{const a=w2s(...l.a),b=w2s(...l.b);cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke()})};
+ const hl=(id,c,wd)=>{cx.strokeStyle=c;cx.lineWidth=wd;P.polys.filter(p=>p.id===id&&!p.nen&&!/^(a_|mx_)/.test(p.k)).forEach(p=>{path(p.pts);cx.stroke()});P.lines.filter(l=>l.id===id&&l.ly!=='TUONG'&&l.ly!=='COT').forEach(l=>{const a=w2s(...l.a),b=w2s(...l.b);cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke()})};
  if(hover&&hover!==sel)hl(hover,COL.acc+'',1);
  if(sel){hl(sel,COL.acc,2.5);const e=elOf(sel);if(e&&e.x1!=null){cx.fillStyle=COL.acc;for(const p of[[e.x1,e.y1],[e.x2,e.y2]]){const s=w2s(...p);cx.fillRect(s[0]-5,s[1]-5,10,10)}}}
  // xem trước công cụ
@@ -6448,7 +6448,7 @@ const PFILL={coc:[214,200,230],wall:[195,201,206],col:[43,47,51],cut:[72,78,84],
 function pubOpt(){nvStrip();return Object.assign({nv:1,net:'kt',hoso:'',paper:'auto',scale:'auto',fmt:'pdf',dpi:200,firm:'',chutri:'',tk:S.info.author||'',kt:'',ve:S.info.author||'',sel:{}},S.pub||{})}
 const hasEl=t=>S.els.some(e=>e.t===t);
 function sheetList(){const out=[],lvs=lvSorted(),bl=baseLv(),n={},code=p=>p+'-'+String(n[p]=(n[p]||0)+1).padStart(2,'0'),hb=bl&&houseBox(bl.id);
- if(bl&&hasEl('site'))out.push({id:'tmb',code:code('TMB'),title:'TỔNG MẶT BẰNG',k:'tmb',lv:bl.id,grp:'Tổng mặt bằng'});
+ if(bl&&hasEl('site'))out.push({id:'tmb',code:code('TMB'),title:'TỔNG MẶT BẰNG',k:'tmb',lv:siteLvId()||bl.id,grp:'Tổng mặt bằng'});
  for(const l of lvs){if(isMongLv(l))continue;if(!S.els.some(x=>(x.t==='wall'||x.t==='slab')&&x.lv===l.id))continue;const mai=/mai/.test(norm(l.name));out.push({id:'kt_'+l.id,code:code('KT'),title:'MẶT BẰNG '+(mai?'MÁI':l.name.toUpperCase()),k:'kt',lv:l.id,grp:'Mặt bằng kiến trúc'})}
  if(hb){for(const[d,t]of[['S','MẶT ĐỨNG CHÍNH'],['E','MẶT ĐỨNG BÊN PHẢI'],['N','MẶT ĐỨNG SAU'],['W','MẶT ĐỨNG BÊN TRÁI']])out.push({id:'md_'+d,code:code('KT'),title:t,k:'elev',dir:d,grp:'Mặt đứng'});
   for(const c of allCuts())out.push({id:'mc_'+c.key,code:code('KT'),title:'MẶT CẮT '+c.name+'-'+c.name,k:'sect',cut:c,grp:'Mặt cắt'});out.push({id:'ct',code:code('KT'),title:'CHI TIẾT CẤU TẠO SÀN, MÁI, TƯỜNG',k:'detail',grp:'Mặt cắt'});for(const d of[...npPhSheets(),...npDetSheets()])out.push({...d,code:code('KT'),grp:'Chi tiết kiến trúc'})}
@@ -21076,6 +21076,71 @@ async function dmXuatPdf(){if(!window.jspdf)return toast('Chưa tải được t
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);chu(`TUNA BUILDER ALL IN ONE · Trang ${i}/${n}`,X1,203,2.6,{al:'r'})}
  await saveFile(dmTen('pdf'),doc.output('arraybuffer'));log('Đã xuất bảng đo độ mượt ra PDF','ok')}
 /* <<< đo độ mượt */
+/* >>> mặt bằng 2D */
+/* ========== MẶT BẰNG 2D ĐỦ NÉT: mọi cấu kiện hiện hình trên màn hình, không chỉ có chữ ==========
+   prims(...,{mh:1}) là bản cho màn hình: thêm nét cho cấu kiện mà bản in không cần (đèn trần, panô, khung kèo, thiết bị cơ điện dạng ký hiệu).
+   drawPlan vẽ theo nhóm nét (mbNet), nền theo vật liệu (mbNen), chữ đè nhau thì ẩn bớt, phóng gần hiện lại (mbChu). Thêm cấu kiện mới: chỉ cần facPrims có nét, hoặc mbBu tự lấy đường bao từ khối 3D. */
+let MB_MH=0;
+const mbDark=()=>{const c=(COL.cv||'').match(/[\d.]+/g);return!!c&&(+c[0]+ +c[1]+ +c[2])<300};
+{const _c=lyCol,T={MAT_TIEN:'#d2a980',SAN_NEN:'#cfa676',NOI_THAT:'#c3a596',SAN_DUONG:'#a9a9a9',TUONG_RAO:'#c79a63',MAY_TC:'#e59a4a',PHONG:'#b8c6d3'};lyCol=ly=>T[ly]&&mbDark()?T[ly]:_c(ly)}
+/* nét: gom theo màu, bề dày, kiểu; bỏ nét ngoài khung nhìn và nét ngắn dưới nửa điểm ảnh */
+function mbNet(ls){const G=new Map(),X0=-20,Y0=-20,X1=cw+20,Y1=ch+20;for(const l of ls){const a=w2s(l.a[0],l.a[1]),b=w2s(l.b[0],l.b[1]);if(a[0]<X0&&b[0]<X0||a[0]>X1&&b[0]>X1||a[1]<Y0&&b[1]<Y0||a[1]>Y1&&b[1]>Y1)continue;if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])<.5)continue;const k=l.ly+'|'+(l.st||'');let g=G.get(k);if(!g)G.set(k,g=[l]);g.push(a,b)}
+ for(const g of G.values()){const l=g[0];cx.strokeStyle=lyCol(l.ly);cx.lineWidth=l.st==='thin'?0.9:l.ly==='KICH_THUOC'||l.ly==='SAN'?0.8:1.3;cx.setLineDash(l.st==='axis'?[14,4,2,4]:l.st==='dash'?[7,4]:[]);cx.beginPath();for(let i=1;i<g.length;i+=2){cx.moveTo(g[i][0],g[i][1]);cx.lineTo(g[i+1][0],g[i+1][1])}cx.stroke()}cx.setLineDash([])}
+const mbCs=a=>`rgb(${a.join(',')})`;
+/* nền các mảng theo bảng màu bản vẽ, màu vật liệu; giao diện tối thì tô nhạt */
+const mbMau=k=>{if(PFILL[k])return mbCs(PFILL[k]);const m=/^a_/.test(k||'')&&NPM[k.slice(2)];return m?mbCs(hexRgb(m[1]).map(c=>Math.round(c+(255-c)*.4))):null};
+function mbNen(ps,mau){cx.save();cx.globalAlpha=mbDark()?.3:.85;for(const p of ps){const c=mau||mbMau(p.k);if(!c)continue;if(p.ho){cx.beginPath();for(const q of[p.pts,...p.ho]){q.forEach((v,i)=>{const s=w2s(v[0],v[1]);i?cx.lineTo(...s):cx.moveTo(...s)});cx.closePath()}cx.fillStyle=c;cx.fill('evenodd');continue}path(p.pts);cx.fillStyle=c;cx.fill()}cx.restore()}
+/* chữ: ưu tiên trục, kích thước, tên phòng; chữ khác chỉ hiện khi còn chỗ. G: chữ ký hiệu mặt cắt giữ chỗ trước. Kích thước vướng thì trượt dọc đường kích thước */
+function mbChu(T,G=[]){const B=[],vt=t=>t.ly==='TRUC'?0:t.ly==='KICH_THUOC'?1:t.ly==='PHONG'?2:t.b?3:4,nen=COL.cv;for(const t of G){const s=w2s(...t.p),h=Math.max(11,Math.min(22,t.h*PV.sc))/2;B.push([s[0],s[1],h,h])}
+ for(const t of T.slice().sort((a,b)=>vt(a)-vt(b)||b.h-a.h)){const s=w2s(...t.p);if(s[0]<-200||s[1]<-200||s[0]>cw+200||s[1]>ch+200)continue;const v=vt(t),px=v===2?Math.min(20,t.h*PV.sc):Math.max(11,Math.min(22,t.h*PV.sc));if(v===2&&px<7.5)continue;const w=String(t.s).length*px*.56,q=(t.rot||0)*Math.PI/180,c=Math.cos(q),n=Math.sin(q),W=(w*Math.abs(c)+px*Math.abs(n))/2,H=(w*Math.abs(n)+px*Math.abs(c))/2,van=(x,y)=>B.some(b=>Math.abs(b[0]-x)<b[2]+W-1&&Math.abs(b[1]-y)<b[3]+H-1);let x=s[0],y=s[1];
+  if(v>0&&van(x,y)){let ok=0;if(v===1&&!B.slice(G.length).some(b=>Math.abs(b[0]-x)<b[2]+W-1&&Math.abs(b[1]-y)<b[3]+H-1))for(const k of[1.1,-1.1]){const X=s[0]+c*w*k,Y=s[1]-n*w*k;if(!van(X,Y)){x=X;y=Y;ok=1;break}}if(!ok)continue}
+  if(!t.rot&&v>1&&W*2<cw-12&&s[0]>0&&s[0]<cw){const X=Math.max(W+6,Math.min(cw-W-6,x));if(X!==x&&!van(X,y))x=X}
+  B.push([x,y,W,H]);cx.save();cx.translate(x,y);cx.rotate(-q);cx.font=`600 ${px}px Inter,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';if(v>0){cx.strokeStyle=nen;cx.globalAlpha=.75;cx.lineWidth=3;cx.lineJoin='round';cx.strokeText(t.s,0,0);cx.globalAlpha=1}cx.fillStyle=lyCol(t.ly);cx.fillText(t.s,0,0);cx.restore()}}
+/* cầu, nút giao: mảng đất, cỏ, nước, mặt đường, tán cây cắt theo khung bình đồ */
+const MBG=new WeakMap();
+function mbCat(q,w){for(const[i,v,s]of[[0,w[0],1],[0,w[2],-1],[1,w[1],1],[1,w[3],-1]]){const o=[],t=p=>(p[i]-v)*s;q.forEach((p,j)=>{const r=q[(j+1)%q.length],a=t(p),b=t(r);if(a>=0)o.push([p[0],p[1]]);if(a>=0!==b>=0){const f=a/(a-b);o.push([p[0]+(r[0]-p[0])*f,p[1]+(r[1]-p[1])*f])}});q=o;if(q.length<3)return[]}return q}
+function mbGd(M){let R=MBG.get(M);if(R)return R;R=[];const w=M.box,A=(q,k,ho)=>{const c=mbCat(q,w);if(c.length>2){const h=(ho||[]).map(x=>mbCat(x,w)).filter(x=>x.length>2);R.push({pts:c,k,...(h.length?{ho:h}:{})})}};
+ for(const p of M.P.filter(p=>p.nen).concat(M.P.filter(p=>!p.nen)))A(p.q,'a_'+p.m,p.ho);for(const n of M.nuoc||[])A(n.q,'a_gdw');
+ for(const T of M.T)if(T.cau){const S0=T.st(0,T.L,T.cong||T.nhanh?6:60),D=(a,b,k)=>A([...S0.map(s=>[s.x+s.n[0]*a,s.y+s.n[1]*a]),...S0.map(s=>[s.x+s.n[0]*b,s.y+s.n[1]*b]).reverse()],k);for(const d of T.D)D(d.a,d.b,d.k==='bx'||d.k==='nh'?'mb_nhua':d.k==='xd'?'a_gdxd':d.k==='he'||d.k==='go'?'a_gdh':'mb_bt')}
+ try{for(const q of gdCay(M)){const r=({cau:1.6,dua:1.6,banglang:2}[q[2]]||2.4)*q[3]*1.05;if(q[0]>w[0]+r&&q[0]<w[2]-r&&q[1]>w[1]+r&&q[1]<w[3]-r)R.push({pts:circPts([q[0],q[1]],r,8).slice(0,-1),k:'mb_cay'})}}catch(x){console.warn(x)}
+ MBG.set(M,R);return R}
+Object.assign(PFILL,{mb_nhua:[196,200,205],mb_bt:[222,224,226],mb_cay:[128,178,104]});
+/* thiết bị cơ điện: ký hiệu như bản vẽ cơ điện, áp vào tường; thiết bị vệ sinh vẽ đúng kích thước thật */
+const MBM=new WeakMap();
+function mbMep(e,wk){const s=Math.max(e.k==='bon'?.42:.3,Math.min(e.k==='sp'||e.k==='den'||e.k==='bk'?.9:.8,(/^(den|sp|bk)$/.test(e.k)?4.5:6)/PV.sc)),sk=/^(xi|lav|sen)$/.test(e.k)?0:Math.round(s*50)/50,key=[e.k,e.x,e.y,e.lv,sk,wk].join(),c=MBM.get(e);if(c&&c.key===key)return c.G;
+ const G=mxG();try{const w=MXWK.test(e.k)?mxWallAt(e):null;if(!sk)mxWc(G,e,mxLy(e.k));else mxSym(G,e.k,w?w.p[0]:e.x,w?w.p[1]:e.y,sk,w?w.n:MXWK.test(e.k)?[0,1]:null)}catch(x){console.warn(x)}
+ for(const k of['lines','polys','texts'])for(const o of G[k])o.id=e.id;MBM.set(e,{key,G});return G}
+/* đường bao nhìn từ trên của khối 3D */
+const MBK=new WeakMap();
+function mbKhoi(e,o={}){const k=JSON.stringify(e),c=MBK.get(e);if(c&&c.k===k)return c.Q;const Q=[],co=new Set(),them=(q,st)=>{const x=q.map(p=>p[0]),y=q.map(p=>p[1]),b=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)];if(!b.every(isFinite)||Math.max(b[2]-b[0],b[3]-b[1])<(o.min||.03))return;const t=b.map(v=>Math.round(v*20)).join()+'|'+q.length;if(co.has(t))return;co.add(t);Q.push({q,st})};
+ try{const O=npParts0(e,0);for(const p of O.pr)them(p.q);for(const l of O.la)them(circPts([l.x,l.y],Math.max(...l.pf.map(p=>p[0])),16).slice(0,-1));
+  for(const f of O.fa)them(f.v.map(p=>[p[0],p[1]]));for(const v of O.vp){const s=v.q.map(p=>p[0]),a=Math.min(...s),b=Math.max(...s),P=(i,d)=>[v.o[0]+v.u[0]*i+v.n[0]*d,v.o[1]+v.u[1]*i+v.n[1]*d];them([P(a,v.d0),P(b,v.d0),P(b,v.d1),P(a,v.d1)])}
+  for(const g of O.gr){if(!g.g||g.g.length<2)continue;const r=g.g[0],n=g.g.at(-1);them([...r,...[...n].reverse()].map(p=>[p[0],p[1]]))}}catch(x){console.warn(x)}
+ if(Q.length>(o.max||400))Q.length=o.max||400;MBK.set(e,{k,Q});return Q}
+/* cấu kiện chưa có nét mặt bằng thì bù nét; chỉ trên màn hình, trừ vách kính đầu hồi nhà ga (bản in cũng cần) */
+const MB_LO=new Set(['pt','nphu','cnghe']);
+{const _f=facPrims;facPrims=function(e,P,L){const ly='MAT_TIEN',V=(q,st='thin',c=1)=>{for(let i=c?0:1;i<q.length;i++)L(ly,q[(i+q.length-1)%q.length],q[i],e.id,st)};
+ if(MB_MH&&e.k==='ccnt'){if(!S.furHide)for(const o of mbKhoi(e,{min:.2,max:2e4}))V(o.q);return}
+ if(MB_MH&&e.k==='gtd'){const x=+e.x||0,y=+e.y||0,D=q=>x||y?q.map(p=>[p[0]+x,p[1]+y]):q;for(const p of mbGd(gdGeo(e)))P.polys.push({ly,pts:D(p.pts),id:e.id,k:p.k,nen:1,...(p.ho?{ho:p.ho.map(D)}:{})})}
+ let n=0;const L0=L;L=(...a)=>{n++;return L0(...a)};let r;if(MB_MH)try{r=_f(e,P,L)}catch(x){console.warn('mặt bằng',e.k,x)}else r=_f(e,P,L);if(e.k==='hoik'&&!n){for(const o of mbKhoi(e,{min:.5}))V(o.q);return r}if(!MB_MH)return r;
+ if(MB_LO.has(e.k)){for(const o of mbKhoi(e,{min:.6,max:160}))V(o.q);return r}
+ if(n)return r;
+ if(e.k==='khung'&&e.as){const M=xnM(e);for(const a of e.as)for(const d of[-.12,.12])L(ly,M(a+d,e.bs[0]),M(a+d,e.bs.at(-1)),e.id,'dash');return r}
+ if(e.k==='dl'){for(const p of e.ps||[])V(circPts(p,.1,10).slice(0,-1));return r}
+ for(const o of mbKhoi(e))V(o.q);
+ if(!n){if(e.x!=null){V(circPts([e.x,e.y],e.r||.2,12).slice(0,-1));L(ly,[e.x-.2,e.y],[e.x+.2,e.y],e.id,'thin');L(ly,[e.x,e.y-.2],[e.x,e.y+.2],e.id,'thin')}else if(e.pts)V(e.pts,'thin',e.pts.length>2)}return r}}
+{const _p=prims;prims=function(lv,opt){if(!opt?.mh)return _p(lv,opt);MB_MH=1;let P;try{P=_p(lv,opt)}finally{MB_MH=0}
+ const M=new Map();let wk=0;for(const e of S.els){if(e.lv!==lv)continue;if(e.t==='mep'&&(MEPK[e.k]||e.k==='dhn'))M.set(e.id,e);else if(e.t==='wall')wk+=e.x1*3+e.y1*5+e.x2*7+e.y2*11+e.th}
+ if(M.size){wk=Math.round(wk*1e3);P.circles=P.circles.filter(c=>!M.has(c.id));P.texts=P.texts.filter(t=>!M.has(t.id));for(const e of M.values()){const G=mbMep(e,wk);for(const o of G.lines)P.lines.push(o);for(const o of G.polys)P.polys.push(o);for(const o of G.texts)if(o.h*PV.sc>=8)P.texts.push(o)}}
+ return P}}
+/* bấm chọn cấu kiện 'fac' theo mảng vẽ trên mặt bằng; bỏ qua mảng lớn như sân vườn, khu bay, mái để còn kéo khung nhìn */
+let MB_P=null;
+{const _h=hit;hit=function(w){const id=_h(w),o=id&&elOf(id);if(!MB_P||id&&!(o?.pts&&/^(zone|slab|site)$/.test(o.t)))return id;const K=new Map(S.els.filter(e=>e.t==='fac'&&e.lv===curLv&&!/^(ccv|kbay|cang|gtd|mton|mans|hq)$/.test(e.k)).map(e=>[e.id,e]));if(!K.size)return id;for(const p of MB_P.polys)if(p.k==='fac'&&K.has(p.id)&&inPoly(w[0],w[1],p.pts))return p.id;return id}}
+/* vừa khung: tính theo nét thật (thân kè, cầu, bến cảng rộng hơn tim tuyến), chừa lề cho chữ và vòng trục */
+{const _f=fitPlan;fitPlan=function(){if(!cw)return;if(S.els.length===1&&S.els[0].k==='gtd')return _f();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const A=(x,y)=>{if(isFinite(x)&&isFinite(y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}},hq=new Set(S.els.filter(e=>e.t==='may'||e.t==='fac'&&e.k==='hq').map(e=>e.id));
+ const b=m3BB(bboxLv(curLv));if(S.els.some(e=>e.lv===curLv&&/^(ke|road|bridge|sn)$/.test(e.t)||e.k==='gtd'||e.k==='ccv'||e.k==='kbay')){for(const l of prims(curLv,{dims:showDims}).lines)if(!hq.has(l.id)){A(...l.a);A(...l.b)}}
+ if(x1<x0)return _f();A(b.x0,b.y0);A(b.x1,b.y1);const w=(x1-x0)||1,h=(y1-y0)||1;PV.sc=Math.max(.02,Math.min(80,(cw-60)/w,(ch-60)/h));PV.x=(x0+x1)/2;PV.y=(y0+y1)/2;drawPlan()}}
+/* <<< mặt bằng 2D */
 /* khởi động. Bật đăng nhập và phân quyền theo yêu cầu của Anh (16/12/2026); đổi REQUIRE_LOGIN=false để tắt */
 const REQUIRE_LOGIN=true;
 sample();view='3d';
