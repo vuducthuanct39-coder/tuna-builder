@@ -14,7 +14,9 @@ let b;
 for (let i = 0; i < 60 && !b; i++) { try { b = await chromium.connectOverCDP('http://127.0.0.1:9222', { noDefaults: true }); } catch { await cho(1000); } }
 if (!b) throw new Error('Phần mềm không mở lên sau 60 giây');
 const ctx = b.contexts()[0];
-const p = ctx.pages().find(x => /wails\.localhost/.test(x.url())) ?? ctx.pages()[0];
+let p;
+for (let i = 0; i < 60 && !p; i++) { p = ctx.pages().find(x => /wails\.localhost/.test(x.url())); if (!p) await cho(1000); }
+if (!p) throw new Error('Không thấy trang phần mềm, chỉ có: ' + JSON.stringify(ctx.pages().map(x => x.url())));
 p.setDefaultTimeout(60000);
 const loi = [];
 p.on('pageerror', e => loi.push(e.message));
