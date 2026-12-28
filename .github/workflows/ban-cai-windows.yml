@@ -3,7 +3,7 @@ name: Bản cài Windows
 on:
   workflow_dispatch:
   push:
-    paths: ['ban-cai-windows/**', '.github/workflows/ban-cai-windows.yml']
+    paths: ['index.html', 'ban-cai-windows/**', '.github/workflows/ban-cai-windows.yml']
 permissions:
   contents: read
 jobs:
