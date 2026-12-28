@@ -50,7 +50,8 @@ jobs:
           New-Item $k -Force | Out-Null
           New-ItemProperty $k -Name 'TUNA_BUILDER.exe' -Value '--remote-debugging-port=9222' | Out-Null
           $exe = "$env:LOCALAPPDATA\Programs\TUNA BUILDER ALL IN ONE\TUNA_BUILDER.exe"
-          foreach ($lan in 'lan1', 'lan2') {
+          foreach ($lan in 'lan1', 'lan2', 'lan3', 'lan4', 'lan5') { # mở lại nhiều lần để bắt lỗi lúc có lúc không
+            "--- $lan"
             $p = Start-Process $exe -PassThru
             node ban-cai-windows/kiem-tra/thu.mjs $lan "$env:USERPROFILE\Downloads" anh
             $ma = $LASTEXITCODE

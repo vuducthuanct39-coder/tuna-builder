@@ -36,8 +36,14 @@ if (lan === 'lan1') {
       a: { id: 'thu', user: 'thu', name: 'Máy thử', role: 'owner', exp: '0', srv: true } }));
   });
 }
-await p.reload();
-await p.waitForSelector('#login:not(.off) #luser');
+// Lần 1 phải tải lại để nhận tài khoản giả. Các lần sau giữ nguyên trang như khi người dùng tự mở.
+if (lan === 'lan1') await p.reload();
+await p.waitForSelector('#login:not(.off) #luser').catch(async e => {
+  const tt = await Promise.race([cho(10000).then(() => 'trang không trả lời'), p.evaluate(() => ({ url: location.href, tai: document.readyState, dai: document.documentElement.outerHTML.length,
+    login: document.getElementById('login')?.className, nen: document.hidden, rong: [innerWidth, innerHeight], phien: { ...sessionStorage }, chu: document.body?.innerText.slice(0, 200) })).catch(x => x.message)]);
+  console.log('HỎNG Hiện màn hình đăng nhập', JSON.stringify(tt), '| lỗi mã:', loi.join(' | ').slice(0, 800));
+  await chup(lan + '-hong'); throw e;
+});
 kt('Mở phần mềm, hiện màn hình đăng nhập', true);
 kt('Máy thật sự không có mạng', await p.evaluate(() => fetch('https://example.com/', { mode: 'no-cors' }).then(() => false, () => true)));
 await p.evaluate(() => document.fonts.ready);
