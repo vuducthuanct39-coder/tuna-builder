@@ -1,0 +1,77 @@
+# Dựng bộ cài Windows, cài thử trên máy Windows thật rồi chặn mạng để kiểm tra.
+name: Bản cài Windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ['index.html', 'ban-cai-windows/**', '.github/workflows/ban-cai-windows.yml']
+permissions:
+  contents: read
+jobs:
+  dung:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: ban-cai-windows/go.mod, cache-dependency-path: ban-cai-windows/go.sum }
+      - run: sudo apt-get update -q && sudo apt-get install -yq nsis
+      - run: ./ban-cai-windows/dung.sh
+      - run: node --test ban-cai-windows/kiem-tra/sua-chu.test.mjs
+      - run: cd ban-cai-windows && go test luu.go luu_test.go
+      - uses: actions/upload-artifact@v4
+        with: { name: bo-cai, path: ban-cai-windows/ra/Cai_dat_*.exe }
+  thu:
+    needs: dung
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: bo-cai, path: bo-cai }
+      - run: npm install --no-save --prefix ban-cai-windows/kiem-tra playwright-core@1.66.1
+      - name: Cài đặt
+        run: |
+          Start-Process -Wait (Get-Item bo-cai/*.exe).FullName -ArgumentList '/S'
+          $d = "$env:LOCALAPPDATA\Programs\TUNA BUILDER ALL IN ONE"
+          Get-ChildItem $d | Format-Table Name, Length
+          foreach ($f in "$d\TUNA_BUILDER.exe", "$d\Go_cai_dat.exe", "$([Environment]::GetFolderPath('Desktop'))\TUNA BUILDER ALL IN ONE.lnk") { if (!(Test-Path $f)) { throw "Thiếu $f" } }
+          (Get-Item "$d\TUNA_BUILDER.exe").VersionInfo | Format-List FileDescription, FileVersion
+      - name: Chặn mạng của phần mềm
+        run: |
+          $wv = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -Recurse -Filter msedgewebview2.exe
+          if (!$wv) { throw 'Máy thử không có WebView2' }
+          foreach ($e in @($wv.FullName) + "$env:LOCALAPPDATA\Programs\TUNA BUILDER ALL IN ONE\TUNA_BUILDER.exe") {
+            New-NetFirewallRule -DisplayName "chan $e" -Direction Outbound -Program $e -Action Block | Out-Null
+          }
+          Set-NetFirewallProfile -All -Enabled True
+      - name: Mở, vẽ, xuất tệp khi không có mạng
+        run: |
+          New-Item -ItemType Directory -Force anh | Out-Null
+          # Mở cổng gỡ lỗi bằng chính sách trong registry, không phải sửa phần mềm.
+          $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $k -Force | Out-Null
+          New-ItemProperty $k -Name 'TUNA_BUILDER.exe' -Value "--remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=$pwd\ban-cai-windows\kiem-tra\cau-thu.wav" | Out-Null
+          $exe = "$env:LOCALAPPDATA\Programs\TUNA BUILDER ALL IN ONE\TUNA_BUILDER.exe"
+          foreach ($lan in 'lan1', 'lan2', 'lan3', 'lan4', 'lan5') { # mở lại nhiều lần để bắt lỗi lúc có lúc không
+            "--- $lan"
+            $p = Start-Process $exe -PassThru
+            node ban-cai-windows/kiem-tra/thu.mjs $lan "$env:USERPROFILE\Downloads" anh
+            $ma = $LASTEXITCODE
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $s.Width, $s.Height
+            [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save("$pwd\anh\$lan-man-hinh.png")
+            $p.Refresh(); "Cửa sổ: $($p.MainWindowTitle)"
+            $p.CloseMainWindow() | Out-Null
+            if (!$p.WaitForExit(15000)) { throw 'Phần mềm không đóng được' }
+            if ($ma) { throw "Kiểm tra $lan có mục hỏng" }
+            Start-Sleep 3
+          }
+      - name: Gỡ cài đặt, giữ dự án
+        run: |
+          $d = "$env:LOCALAPPDATA\Programs\TUNA BUILDER ALL IN ONE"
+          Start-Process -Wait "$d\Go_cai_dat.exe" -ArgumentList '/S', "_?=$d"
+          if (Test-Path "$d\TUNA_BUILDER.exe") { throw 'Chưa gỡ hết' }
+          if (!(Test-Path "$env:LOCALAPPDATA\TUNA BUILDER ALL IN ONE")) { throw 'Mất dữ liệu dự án' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: anh-kiem-tra, path: anh }
