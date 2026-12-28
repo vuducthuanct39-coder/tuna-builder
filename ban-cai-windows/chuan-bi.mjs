@@ -16,7 +16,7 @@ function thay(mau, moi, ten) {
 thay(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n?/g, '', 'preconnect Google Fonts');
 thay(/<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">/g,
   '<link href="/phong-chu/phong-chu.css" rel="stylesheet">', 'Google Fonts');
-thay(/<html lang="vi">\n<head>/g, '<html lang="vi">\n<head>\n<script src="/wails/ipc.js"></script><script src="/wails/runtime.js"></script><script src="/giong-noi/nghe-tai-may.js"></script><script src="/cau-noi.js"></script>', '<head>');
+thay(/<html lang="vi">\n<head>/g, '<html lang="vi">\n<head>\n<script src="/wails/ipc.js"></script><script src="/wails/runtime.js"></script><script src="/da-luu.js"></script><script src="/giong-noi/nghe-tai-may.js"></script><script src="/cau-noi.js"></script>', '<head>');
 
 const conLai = html.match(/<(?:script|img|iframe)\b[^>]*\bsrc=["']?(?:https?:)?\/\/[^>]*>|<link\b(?=[^>]*\brel=["']?(?:stylesheet|preload|modulepreload|icon))[^>]*\bhref=["']?(?:https?:)?\/\/[^>]*>|@import\s+(?:url\()?["']?(?:https?:)?\/\/[^;]*/gi);
 if (conLai) throw new Error('index.html còn tải từ mạng:\n' + conLai.map(s => s.slice(0, 200)).join('\n'));

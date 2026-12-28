@@ -1,6 +1,6 @@
 // Thử phần mềm đã cài khi máy không có mạng, qua cổng gỡ lỗi của WebView2.
 // Cách dùng: node thu.mjs <lan1|lan2> <thư mục tải về> <thư mục ảnh>
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright-core');
@@ -108,7 +108,8 @@ if (lan === 'lan1') {
   }
 } else {
   const n = await duAn();
-  kt('Mở lại phần mềm, dự án vẫn còn', n > 0, n + ' cấu kiện');
+  const ghiSo = join(anh, 'so-cau-kien.txt'), truoc = existsSync(ghiSo) ? +readFileSync(ghiSo, 'utf8') : 1;
+  kt('Mở lại phần mềm, còn đủ phần vẽ ngay trước khi đóng', n >= truoc, `${truoc} -> ${n} cấu kiện`);
   await cho(3000); await chup('lan2-2-mo-lai');
   // Micro giả phát cau-thu.wav ("vẽ nhà mười hai nhân chín", giọng đọc máy) để thử nghe trên máy khi mất mạng.
   if (lan === 'lan2') {
@@ -123,6 +124,9 @@ if (lan === 'lan1') {
     await p.click('#micTop'); await cho(2500);
     kt('Tắt được micro', (await p.textContent('#micTxt')) === 'Giọng nói');
   }
+  // Vẽ thêm rồi đóng ngay, lần mở sau phải còn.
+  await lenh('vẽ phòng 3 x 3');
+  writeFileSync(ghiSo, String(await duAn()));
 }
 kt('Không có lỗi mã', loi.length === 0, loi.join(' | ').slice(0, 500));
 // Chỉ máy chủ tài khoản được gọi ra ngoài, và phần mềm vẫn chạy khi không gọi được.

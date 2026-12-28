@@ -11,7 +11,7 @@ Cần Node, Go từ 1.24, NSIS và mạng (lần đầu tải thư viện, mô h
 ## Khi dùng
 
 - Cài cho người dùng Windows đang mở máy, không cần quyền quản trị. Cài đè lên bản cũ thì dự án vẫn còn.
-- Dự án lưu ở `%LOCALAPPDATA%\TUNA BUILDER ALL IN ONE`, gỡ phần mềm vẫn giữ lại.
+- Dự án lưu ở `%LOCALAPPDATA%\TUNA BUILDER ALL IN ONE`, gỡ phần mềm vẫn giữ lại. Mỗi thay đổi ghi ngay vào `du-lieu.json` trong thư mục đó, vì WebView2 chậm ghi xuống đĩa, đóng phần mềm ngay sẽ mất phần vừa làm.
 - Lần đăng nhập đầu tiên trên mỗi máy cần mạng. Sau đó dùng không mạng được số ngày ghi ở `SRV_OFF` trong `index.html`.
 - Cần mạng: lưu lên máy chủ, duyệt tài khoản.
 - Bộ cài chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo ở lần mở đầu.

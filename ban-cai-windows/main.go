@@ -27,7 +27,13 @@ var tep embed.FS
 const ten = "TUNA BUILDER ALL IN ONE"
 
 // Khung là phần mềm Windows gọi được từ trang, qua window.go.main.Khung.
-type Khung struct{ ctx context.Context }
+type Khung struct {
+	ctx context.Context
+	luu *Luu
+}
+
+// LuuDuLieu ghi ngay xuống đĩa các mục localStorage vừa đổi (cau-noi.js gọi).
+func (k *Khung) LuuDuLieu(doi map[string]*string) error { return k.luu.Ghi(doi) }
 
 // NoiThanhChu mở bảng đọc chính tả của Windows (phím Windows + H).
 func (k *Khung) NoiThanhChu() { bamWinH() }
@@ -35,12 +41,18 @@ func (k *Khung) NoiThanhChu() { bamWinH() }
 // phucVuTrang trả thẳng trang chính. Wails vốn phân tích rồi ghi lại mọi trang "text/html"
 // để chèn mã của nó; với tệp 12 MB việc đó chậm và có thể làm đổi mã, nên chuan-bi.mjs đã chèn sẵn
 // và kiểu nội dung được viết hoa để Wails bỏ qua (trình duyệt không phân biệt hoa, thường).
-func phucVuTrang(trang []byte) assetserver.Middleware {
+func phucVuTrang(trang []byte, luu *Luu) assetserver.Middleware {
 	return func(sau http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.Method == http.MethodGet && (r.URL.Path == "/" || r.URL.Path == "/index.html") {
 				w.Header().Set("Content-Type", "Text/HTML; charset=utf-8")
 				http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(trang))
+				return
+			}
+			if r.URL.Path == "/da-luu.js" {
+				w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+				w.Header().Set("Cache-Control", "no-store")
+				w.Write(luu.MaJS())
 				return
 			}
 			sau.ServeHTTP(w, r)
@@ -61,7 +73,11 @@ func main() {
 	if err != nil {
 		baoLoi(err)
 	}
-	k := &Khung{}
+	thuMuc := filepath.Join(noi, ten)
+	if err := os.MkdirAll(thuMuc, 0o700); err != nil {
+		baoLoi(err)
+	}
+	k := &Khung{luu: moLuu(filepath.Join(thuMuc, "du-lieu.json"))}
 	err = wails.Run(&options.App{
 		Title:                    ten,
 		Width:                    1366,
@@ -70,7 +86,7 @@ func main() {
 		MinHeight:                560,
 		WindowStartState:         options.Maximised,
 		BackgroundColour:         options.NewRGB(11, 60, 107),
-		AssetServer:              &assetserver.Options{Assets: goc, Middleware: phucVuTrang(trang)},
+		AssetServer:              &assetserver.Options{Assets: goc, Middleware: phucVuTrang(trang, k.luu)},
 		OnStartup:                func(ctx context.Context) { k.ctx = ctx },
 		Bind:                     []interface{}{k},
 		EnableDefaultContextMenu: true, // chép, dán bằng chuột phải
@@ -85,7 +101,7 @@ func main() {
 			},
 		},
 		Windows: &windows.Options{
-			WebviewUserDataPath:  filepath.Join(noi, ten),
+			WebviewUserDataPath:  thuMuc,
 			WindowClassName:      "TunaBuilderAllInOne", // cai-dat.nsi dò tên này để biết phần mềm đang mở
 			IsZoomControlEnabled: true,
 			Messages: &windows.Messages{
