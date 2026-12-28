@@ -7,7 +7,8 @@ Chạy trên Cloud Server (VPS) Ubuntu 24.04, từ 1 CPU và 2 GB RAM. Gồm ngi
 | `api/index.php` | Toàn bộ phần máy chủ: tài khoản, duyệt, gia hạn, khóa, lưu và chia sẻ dự án |
 | `cai-dat.sh` | `xem`: xem máy đang có gì. `cai [tên miền]`: cài hoặc cập nhật, giữ nguyên dữ liệu |
 | `go-claw.sh` | Liệt kê OpenClaw trên máy; thêm `xoa` để gỡ hẳn |
-| `nguon/srv.js`, `nguon/patch.py` | Phần nối trong phần mềm: `patch.py index.html https://<tên miền>/api/` để bật |
+| `nguon/srv.js`, `nguon/cong-tac.js`, `nguon/patch.py` | Phần nối trong phần mềm (tài khoản, lưu dự án; nhiều người cùng làm): `patch.py index.html https://<tên miền>/api/` để bật |
+| `thu/` | Bộ thử tự động: `ghep.mjs` (lõi ghép), `nhieu-nguoi.mjs` (ba trình duyệt trên máy chủ tạm) |
 
 ## Cài đặt
 
@@ -27,6 +28,14 @@ Sau đó mở phần mềm, chọn **Kích hoạt chủ**, nhập mã chủ đ�
 - Người bấm **Gửi đăng ký mua** hiện đầu danh sách tài khoản kèm ngày gửi. Thu phí xong bấm **Duyệt**: hạn tính từ ngày duyệt, bản xuất hết dấu.
 - Tài khoản dùng thử lưu tối đa 5 dự án, 50 MB. Dấu trên tệp xuất do phần mềm trên trình duyệt đóng, không phải máy chủ.
 - Trang bán hàng ở `gioi-thieu/`; giá, thời hạn, thông tin đơn vị điền tại `gioi-thieu/thong-tin.js`.
+
+## Nhiều người cùng làm một dự án
+
+- Người tạo bấm **Tệp > Cùng làm, lịch sử**, nhập tên tài khoản và chọn **Được sửa** hoặc **Chỉ xem**. Ai mở dự án đó thì thấy thay đổi của nhau sau vài giây.
+- Mỗi lần sửa chỉ gửi phần thay đổi. Hai người sửa hai chỗ thì giữ cả hai; sửa trùng đúng một số liệu thì lấy của người gửi sau và báo cho người đó. Một người xóa trong khi người kia đang sửa thì giữ lại.
+- Mất mạng vẫn làm tiếp, có mạng thì tự ghép.
+- Lịch sử giữ 3.000 thay đổi gần nhất của mỗi dự án: ai sửa, lúc nào, số cũ và số mới. Đảo lại được từng thay đổi, hoặc đưa cả dự án về một thời điểm còn trong 30 bản lưu đầy đủ gần nhất.
+- Cập nhật máy chủ bằng cách chạy lại `cai-dat.sh cai`; dữ liệu cũ tự nâng cấp. Máy chủ chưa cập nhật thì phần mềm vẫn lưu cả dự án như trước.
 
 ## Dữ liệu
 

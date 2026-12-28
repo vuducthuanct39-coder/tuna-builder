@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Ghép srv.js vào index.html của phần mềm. Chạy: patch.py <index.html> [địa chỉ máy chủ].
-Chạy lại được: lần sau chỉ thay khối srv.js và địa chỉ."""
+"""Ghép srv.js, cong-tac.js vào index.html của phần mềm. Chạy: patch.py <index.html> [địa chỉ máy chủ].
+Chạy lại được: lần sau chỉ thay khối của hai tệp này và địa chỉ."""
 import re, sys, pathlib
 
 f = pathlib.Path(sys.argv[1]); url = sys.argv[2] if len(sys.argv) > 2 else None
-s = f.read_text(encoding='utf-8'); js = (pathlib.Path(__file__).parent / 'srv.js').read_text(encoding='utf-8')
+s = f.read_text(encoding='utf-8'); js = ''.join((pathlib.Path(__file__).parent / t).read_text(encoding='utf-8') for t in ('srv.js', 'cong-tac.js'))
 A, Z = '/* ===== máy chủ tài khoản và dự án (iNET', '/* hết khối máy chủ */\n'
 
 def thay(a, b):
@@ -35,7 +35,7 @@ else:
     thay("async function showDrive(focus){", "async function showDrive(focus){if(drvMode()==='srv')return showSrv();")
     thay("redoS.push(JSON.stringify(S));S=JSON.parse(undoS.pop());", "redoS.push(JSON.stringify(S));srvKeep(()=>{S=JSON.parse(undoS.pop())});")
     thay("undoS.push(JSON.stringify(S));S=JSON.parse(redoS.pop());", "undoS.push(JSON.stringify(S));srvKeep(()=>{S=JSON.parse(redoS.pop())});")
-    thay(":['Lưu lên Kho Google Drive',", ":drvMode()==='srv'?['Lưu dự án lên máy chủ','Dự án anh/chị chọn lưu được gửi qua kết nối mã hóa tới máy chủ của Bên cung cấp đặt tại Việt Nam, giữ tối đa 30 phiên bản mỗi dự án. Chủ phần mềm mở xem được khi cần hỗ trợ, mỗi lần mở đều ghi nhật ký.']:['Lưu lên Kho Google Drive',")
+    thay(":['Lưu lên Kho Google Drive',", ":drvMode()==='srv'?['Lưu dự án lên máy chủ','Dự án anh/chị chọn lưu được gửi qua kết nối mã hóa tới máy chủ của Bên cung cấp đặt tại Việt Nam, giữ tối đa 30 phiên bản mỗi dự án. Chủ phần mềm mở xem được khi cần hỗ trợ, mỗi lần mở đều ghi nhật ký. Khi anh/chị chia sẻ dự án hoặc được chia sẻ, thay đổi tự gửi lên và những người cùng làm thấy tên tài khoản, lúc đang mở, lịch sử sửa của nhau.']:['Lưu lên Kho Google Drive',")
     thay("<tr><td>Lưu dự án lên Kho Google Drive (tùy chọn)</td>", "<tr><td>${drvMode()==='srv'?'Lưu dự án lên máy chủ':'Lưu dự án lên Kho Google Drive'} (tùy chọn)</td>")
     thay("const B={\n async hello(maKho){", "const B={\n async hello(maKho){if(drvMode()==='srv')return{vt:'chu'};")
     thay(" async list(all){", " async list(all){if(drvMode()==='srv')return(await srv('ds',all?{of:'*'}:{})).ds;")
