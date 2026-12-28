@@ -15,6 +15,7 @@ jobs:
         with: { go-version-file: ban-cai-windows/go.mod, cache-dependency-path: ban-cai-windows/go.sum }
       - run: sudo apt-get update -q && sudo apt-get install -yq nsis
       - run: ./ban-cai-windows/dung.sh
+      - run: node --test ban-cai-windows/kiem-tra/sua-chu.test.mjs
       - uses: actions/upload-artifact@v4
         with: { name: bo-cai, path: ban-cai-windows/ra/Cai_dat_*.exe }
   thu:
@@ -48,7 +49,7 @@ jobs:
           # Mở cổng gỡ lỗi bằng chính sách trong registry, không phải sửa phần mềm.
           $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
           New-Item $k -Force | Out-Null
-          New-ItemProperty $k -Name 'TUNA_BUILDER.exe' -Value '--remote-debugging-port=9222' | Out-Null
+          New-ItemProperty $k -Name 'TUNA_BUILDER.exe' -Value "--remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=$pwd\ban-cai-windows\kiem-tra\cau-thu.wav" | Out-Null
           $exe = "$env:LOCALAPPDATA\Programs\TUNA BUILDER ALL IN ONE\TUNA_BUILDER.exe"
           foreach ($lan in 'lan1', 'lan2', 'lan3', 'lan4', 'lan5') { # mở lại nhiều lần để bắt lỗi lúc có lúc không
             "--- $lan"

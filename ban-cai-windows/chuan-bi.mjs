@@ -16,7 +16,7 @@ function thay(mau, moi, ten) {
 thay(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n?/g, '', 'preconnect Google Fonts');
 thay(/<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">/g,
   '<link href="/phong-chu/phong-chu.css" rel="stylesheet">', 'Google Fonts');
-thay(/<html lang="vi">\n<head>/g, '<html lang="vi">\n<head>\n<script src="/wails/ipc.js"></script><script src="/wails/runtime.js"></script><script src="/cau-noi.js"></script>', '<head>');
+thay(/<html lang="vi">\n<head>/g, '<html lang="vi">\n<head>\n<script src="/wails/ipc.js"></script><script src="/wails/runtime.js"></script><script src="/giong-noi/nghe-tai-may.js"></script><script src="/cau-noi.js"></script>', '<head>');
 
 const conLai = html.match(/<(?:script|img|iframe)\b[^>]*\bsrc=["']?(?:https?:)?\/\/[^>]*>|<link\b(?=[^>]*\brel=["']?(?:stylesheet|preload|modulepreload|icon))[^>]*\bhref=["']?(?:https?:)?\/\/[^>]*>|@import\s+(?:url\()?["']?(?:https?:)?\/\/[^;]*/gi);
 if (conLai) throw new Error('index.html còn tải từ mạng:\n' + conLai.map(s => s.slice(0, 200)).join('\n'));
@@ -26,3 +26,11 @@ mkdirSync(ra);
 writeFileSync(join(ra, 'index.html'), html);
 cpSync(join(day, 'cau-noi.js'), join(ra, 'cau-noi.js'));
 cpSync(join(day, 'phong-chu'), join(ra, 'phong-chu'), { recursive: true });
+
+// Phần nhận giọng nói trên máy: mã, bộ chạy mô hình (gói npm), mô hình (tai-mo-hinh.sh tải về).
+const gn = join(ra, 'giong-noi'), goi = join(day, 'node_modules');
+cpSync(join(day, 'giong-noi'), gn, { recursive: true });
+mkdirSync(join(gn, 'ort'));
+for (const t of ['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) cpSync(join(goi, 'onnxruntime-web/dist', t), join(gn, 'ort', t));
+cpSync(join(day, 'mo-hinh'), join(gn, 'mo-hinh'), { recursive: true });
+cpSync(join(goi, '@ricky0123/vad-web/dist/silero_vad_v5.onnx'), join(gn, 'mo-hinh/do-tieng.onnx'));

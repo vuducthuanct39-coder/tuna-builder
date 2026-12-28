@@ -110,6 +110,19 @@ if (lan === 'lan1') {
   const n = await duAn();
   kt('Mở lại phần mềm, dự án vẫn còn', n > 0, n + ' cấu kiện');
   await cho(3000); await chup('lan2-2-mo-lai');
+  // Micro giả phát cau-thu.wav ("vẽ nhà mười hai nhân chín", giọng đọc máy) để thử nghe trên máy khi mất mạng.
+  if (lan === 'lan2') {
+    await p.evaluate(() => { const c = document.getElementById('cmd'); window.__nghe = []; setInterval(() => { if (c.value && c.value !== window.__nghe.at(-1)) window.__nghe.push(c.value); }, 50); });
+    const t = Date.now();
+    await p.click('#micTop');
+    let sau = n;
+    while (Date.now() - t < 90000 && sau <= n) { await cho(300); sau = await duAn(); }
+    const nghe = await p.evaluate(() => window.__nghe);
+    kt('Ra lệnh bằng giọng nói khi không có mạng', sau > n && nghe.includes('vẽ nhà mười hai nhân chín'), `${((Date.now() - t) / 1000).toFixed(1)} s, nghe được: ${nghe.join(' > ')}, ${n} -> ${sau} cấu kiện, nút: ${await p.textContent('#micTxt')}`);
+    await chup('lan2-3-giong-noi');
+    await p.click('#micTop'); await cho(2500);
+    kt('Tắt được micro', (await p.textContent('#micTxt')) === 'Giọng nói');
+  }
 }
 kt('Không có lỗi mã', loi.length === 0, loi.join(' | ').slice(0, 500));
 // Chỉ máy chủ tài khoản được gọi ra ngoài, và phần mềm vẫn chạy khi không gọi được.
