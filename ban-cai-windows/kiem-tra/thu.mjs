@@ -103,6 +103,8 @@ if (lan === 'lan1') {
     await p.evaluate(() => { const w = window.open('', '_blank'); w?.document.write('<h1>In thử</h1>'); });
     await cho(2000);
     kt('Mở được cửa sổ in', ctx.pages().length > so);
+    // Đóng lại, vì cửa sổ in còn mở sẽ sống lâu hơn phần mềm và lần sau bị nhận nhầm là trang chính.
+    for (const x of ctx.pages()) if (x !== p) await x.close();
   }
 } else {
   const n = await duAn();
