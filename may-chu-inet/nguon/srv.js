@@ -48,7 +48,7 @@ async function srvSubmit(){const u=uKey($('luser').value),p=$('lpass').value,err
   if(LM==='reg'){toast('Đã đăng ký. Tài khoản đang ở chế độ chỉ xem, chờ chủ phần mềm duyệt.');const c=codes()[u];if(c)srvCode(c).catch(()=>{})}
   if(a.role==='owner')srvUsers().catch(()=>{})
  }catch(x){err.textContent=String(x.message||x)}finally{$('lgo').disabled=false}}
-function srvOut(){if(ACC.mode!=='srv')return;if(SRV.tok)srv('thoat').catch(()=>{});SRV.tok='';SRV.last='';SRV.lastDa=0;SRV.warned='';ssS(SRVK,'');ACC.list=[]}
+function srvOut(){if(ACC.mode!=='srv')return;cgmRoi();if(SRV.tok)srv('thoat').catch(()=>{});SRV.tok='';SRV.last='';SRV.lastDa=0;SRV.warned='';ssS(SRVK,'');ACC.list=[]}
 /* áp quyền mới do máy chủ báo về */
 function srvApply(a){if(!me)return;const old=me.role;const i=ACC.list.findIndex(x=>x.id===a.id);if(i<0)ACC.list.push(a);else ACC.list[i]=a;me.acc=a;me.role=a.role;
  $('userBox').textContent=(a.name||a.user)+' · '+(a.role==='owner'?'chủ phần mềm':a.role==='editor'?'được thao tác':a.hethan?'hết hạn, chỉ xem':'chỉ xem, chờ duyệt');
@@ -60,20 +60,22 @@ async function srvCheck(){if(ACC.mode!=='srv'||!me||locked)return;
   else if(Date.now()-SRV.at>SRV_OFF*864e5)srvApply({...me.acc,role:'viewer'})}}
 setInterval(srvCheck,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-SRV.at>60000)srvCheck()});
 async function srvCode(c){const a=srvAcc((await srv('maduyet',{ma:String(c).replace(/\s+/g,'')})).tk);offS(a);srvApply(a);return a}
-/* --- lưu, mở dự án --- S.srv={da: mã dự án, pb: phiên bản đang dựa vào} */
-const srvKeep=f=>{const o=S.srv,n=S.info?.name;f();if(o&&n===S.info?.name&&(!S.srv||S.srv.da===o.da))S.srv=o};
+/* --- lưu, mở dự án --- S.srv={da: mã dự án, pb: phiên bản đang dựa vào, rev: số thứ tự thay đổi đã khớp}; S.xem như S.srv nhưng chỉ có quyền xem */
+const srvKeep=f=>{const o=S.srv,x=S.xem,nid=S.nid,luu=CGM.luu;f();const c=S.srv;if(o&&(c?c.da===o.da:luu===o.da&&!S.xem)){cgmBu(c);S.srv=o;S.nid=Math.max(S.nid||1,nid||1)}else if(x&&S.xem?.da===x.da){cgmBu(S.xem);S.xem=x}};
 async function srvSave(quiet,o={}){if(!me)return;if(RO()){if(!quiet)roMsg();return}if(DRV.busy){if(!quiet)toast('Đang lưu lên máy chủ, chờ chút');return}
- if(quiet&&!S.srv)return;
+ if(quiet&&(!S.srv||CGMK.ho===1&&CGM.da===S.srv.da))return; /* đang cùng làm thì thay đổi đã tự gửi */
  if(!SRV.tok){if(!quiet)toast('Đang dùng khi mất mạng. Đăng xuất rồi đăng nhập lại để lưu lên máy chủ.');return}
  if(quiet){const c=consGet(me.user);if(!legalSkip(me.acc)&&!(c&&c.drv))return}else if(!drvConsent(()=>srvSave(false,o)))return;
  const S0=S,p=projName(),txt=JSON.stringify(S),lk=o.moi?null:S.srv;DRV.busy=true;drvBadge('Đang lưu lên máy chủ…');let hoi=null;
+ if(lk&&!o.ep)try{const r=await cgmLuu();if(r){DRV.ok=true;DRV.lastAt=Date.now();DRV.err='';DRV.busy=false;drvBadge('Đã lưu lên máy chủ lúc '+ts2vn(nowTs()).slice(0,5));if(!quiet){toast('Đã lưu “'+p+'” lên máy chủ ('+kb(r.size)+')');log('Đã lưu dự án chung lên máy chủ.','ok')}return}}
+  catch(e){if(e.ma!=='quyen'&&e.ma!=='het'){DRV.busy=false;DRV.err=e.message;drvBadge('Chưa lưu được lên máy chủ: '+e.message);if(e.ma==='phien'||e.ma==='khoa')setTimeout(srvCheck,0);if(!quiet&&e.ma!=='hoi')toast(e.message);return}}
  try{const[full,no3]=await m3Json(JSON.parse(txt),0,8e6);if(no3&&!quiet)log('Có '+no3+' mô hình 3D quá nặng (trên 8 MB) nên bản trên máy chủ chỉ lưu vị trí. Anh giữ thêm tệp .json (Lưu dự án) hoặc tệp 3D gốc.','warn');
   const gui=x=>srv('luu',{p,data:full,...(lk?{da:lk.da,goc:lk.pb}:{}),...x});let r;
   try{r=await gui(o.ep?{ep:true}:{})}catch(e){
    if(e.ma==='xungdot'&&e.j.pb===SRV.last)r=await gui({ep:true}); /* bản mới nhất chính là bản mình vừa lưu (sau khi hoàn tác) */
    else if(e.ma==='xungdot'||e.ma==='trung'){hoi=e;throw e}
    else if(e.ma==='quyen'&&lk&&!RO()){if(S===S0)delete S.srv;hoi={ma:'mat'};throw e}else throw e}
-  const s={da:r.da,pb:r.id};SRV.last=r.id;SRV.lastDa=r.da;SRV.warned='';if(S===S0||(S.info?.name===S0.info?.name&&(!S.srv||S.srv.da===r.da)))S.srv=s;persist();
+  const s={da:r.da,pb:r.id,...(r.rev?{rev:r.rev}:{})},moi=S===S0&&r.rev?[cgmCat(JSON.parse(full)),cgmCat(JSON.parse(txt)),JSON.stringify(cgmCat(S))]:null;SRV.last=r.id;SRV.lastDa=r.da;SRV.warned='';if(S===S0||(S.info?.name===S0.info?.name&&(!S.srv||S.srv.da===r.da)))S.srv=s;delete S.xem;if(moi){cgmMo(r.da,r.rev,moi[0]);CGM.L=moi[1];CGM.luu=r.da;if(moi[2]!==JSON.stringify(moi[1]))CGM.ban=Date.now()}persist();
   DRV.ok=true;DRV.lastTxt=JSON.stringify({...JSON.parse(txt),srv:s});DRV.lastAt=Date.now();DRV.err='';drvBadge('Đã lưu lên máy chủ lúc '+ts2vn(r.ts).slice(0,5));
   if(!quiet){toast('Đã lưu “'+p+'” lên máy chủ ('+kb(r.size)+')');log('Đã lưu dự án lên máy chủ, phiên bản '+ts2vn(r.ts)+'.','ok')}}
  catch(e){DRV.err=e.message;drvBadge('Chưa lưu được lên máy chủ: '+e.message);if(e.ma==='phien'||e.ma==='khoa')setTimeout(srvCheck,0);if(!hoi&&!quiet)toast(e.message)}finally{DRV.busy=false}
@@ -85,17 +87,17 @@ function srvAsk(e,p){const x=e.ma==='xungdot',m=e.ma==='mat';
  <p class="note">${x?'Bản nào cũng còn trong lịch sử phiên bản (30 bản gần nhất). Mở bản của họ thì phần anh/chị sửa chưa lưu sẽ bị thay; bấm Hoàn tác để lấy lại.':m?'':'Nếu đây là công trình khác, bấm Để sau, đổi tên công trình rồi lưu lại.'}</p>`);
  $('saC').onclick=()=>closeModal();if($('saO'))$('saO').onclick=()=>srvOpen(e.j.pb);if($('saE'))$('saE').onclick=()=>{closeModal();srvSave(false,{ep:true})};if($('saN'))$('saN').onclick=()=>{closeModal();srvSave(false,{moi:true})}}
 async function srvOpen(id){try{const r=await srv('mo',{id});let d;try{d=JSON.parse(r.data)}catch(e){throw new Error('Tệp trên máy chủ không đúng định dạng dự án')}
-  if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');delete d.srv;if(r.k!=='xem')d.srv={da:r.da,pb:r.id};
-  mut(()=>{S=Object.assign(blank(),m3Take(d));curLv=lvSorted()[0].id;sel=null},'Đã mở dự án “'+r.p+'”'+(r.u!==me.user?' của tài khoản '+r.u:'')+' (bản '+ts2vn(r.ts)+') từ máy chủ'+(r.k==='xem'?'. Anh/chị chỉ có quyền xem, lưu lên sẽ thành dự án riêng':''));
+  if(!d.levels||!d.els)throw new Error('Không phải tệp dự án TUNA BUILDER ALL IN ONE');delete d.srv;delete d.xem;const goc=r.rev?cgmCat(JSON.parse(r.data)):null,cu=!!r.rev&&!r.cuoi;if(!cu){if(r.k!=='xem')d.srv={da:r.da,pb:r.id,...(r.rev?{rev:r.rev}:{})};else if(r.rev)d.xem={da:r.da,rev:r.rev}}
+  mut(()=>{S=Object.assign(blank(),m3Take(d));roofFix();curLv=lvSorted()[0].id;sel=null},'Đã mở dự án “'+r.p+'”'+(r.u!==me.user?' của tài khoản '+r.u:'')+' (bản '+ts2vn(r.ts)+') từ máy chủ'+(cu?'. Đây là bản cũ, mở thành bản sao riêng; muốn cả nhóm về bản này thì vào Cùng làm, Lịch sử':r.k==='xem'?r.rev?'. Anh/chị có quyền xem, dự án tự cập nhật theo người đang làm':'. Anh/chị chỉ có quyền xem, lưu lên sẽ thành dự án riêng':''));if(goc&&!cu)cgmMo(r.da,r.rev,goc);
   DRV.ok=true;DRV.lastTxt=JSON.stringify(S);fitPlan();if(R)R.fitted=false;closeModal()}catch(e){toast(e.message)}}
 async function showSrv(){if(!me)return;const own=isOwnerMe();let scope='me';
- modal('Dự án trên máy chủ',`<p>Mỗi lần lưu là một phiên bản, giữ 30 phiên bản gần nhất. Đăng nhập trên máy nào cũng mở lại được, chia sẻ được cho tài khoản khác cùng làm.</p>
- <div class="row" style="gap:8px;margin:8px 0;align-items:center">${RO()?'':'<button class="btn pri" id="svS">Lưu dự án đang mở</button>'}<label class="note"><input type="checkbox" id="svA" ${drvAuto()?'checked':''}> Tự lưu 3 phút một lần với dự án đã có trên máy chủ</label></div>
+ modal('Dự án trên máy chủ',`<p>Mỗi lần lưu là một phiên bản, giữ 30 phiên bản gần nhất. Đăng nhập trên máy nào cũng mở lại được, chia sẻ được cho tài khoản khác cùng làm một lúc.</p>
+ <div class="row" style="gap:8px;margin:8px 0;align-items:center">${RO()?'':'<button class="btn pri" id="svS">Lưu dự án đang mở</button>'}<label class="note"><input type="checkbox" id="svA" ${drvAuto()?'checked':''}> Tự gửi thay đổi lên máy chủ với dự án đã có trên máy chủ</label></div>
  ${own?'<div class="row" style="gap:6px"><button class="btn" data-sc="me">Của tôi và được chia sẻ</button><button class="btn" data-sc="*">Của mọi người</button></div>':''}<div id="svL" class="note"></div>`,true);
  const L=$('svL');$('svA').onchange=e=>lsS('tuna-drv-auto',e.target.checked?'1':'0');if($('svS'))$('svS').onclick=async()=>{await srvSave(false);if($('svL')===L)load()};
  $('mcont').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{scope=b.dataset.sc;load()});
  async function load(){L.textContent='Đang tải danh sách…';try{const ds=(await srv('ds',scope==='*'?{of:'*'}:{})).ds;if(!ds.length){L.textContent='Chưa có dự án nào.';return}
-   L.innerHTML=`<table class="tbl"><thead><tr><th>Dự án</th><th>Người tạo</th><th>Số phiên bản</th><th>Lưu gần nhất</th><th></th></tr></thead><tbody>${ds.map((d,i)=>`<tr><td>${esc(d.p)}</td><td>${d.u===me.user?'Tôi':esc(d.ten)+(d.q?d.q==='sua'?' · cho tôi sửa':' · cho tôi xem':'')}</td><td>${d.n}</td><td>${esc(ts2vn(d.last))}</td><td><button class="btn" data-ct="${i}">${d.u===me.user?'Mở, chia sẻ…':'Phiên bản…'}</button></td></tr><tr hidden><td colspan="5"></td></tr>`).join('')}</tbody></table>`;
+   L.innerHTML=`<table class="tbl"><thead><tr><th>Dự án</th><th>Người tạo</th><th>Số phiên bản</th><th>Sửa gần nhất</th><th></th></tr></thead><tbody>${ds.map((d,i)=>`<tr><td>${esc(d.p)}</td><td>${d.u===me.user?'Tôi':esc(d.ten)+(d.q?d.q==='sua'?' · cho tôi sửa':' · cho tôi xem':'')}</td><td>${d.n}</td><td>${d.sua?esc(cgmGio(d.sua))+' · '+esc(cgmTenU(d.suau,d.suau))+(d.dang>0?'<br><b>'+(+d.dang)+' người đang mở</b>':''):esc(ts2vn(d.last))}</td><td><button class="btn" data-ct="${i}">${d.u===me.user?'Mở, chia sẻ…':'Phiên bản…'}</button></td></tr><tr hidden><td colspan="5"></td></tr>`).join('')}</tbody></table>`;
    L.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{const row=b.closest('tr').nextElementSibling;row.hidden=!row.hidden;if(!row.hidden)chi(ds[+b.dataset.ct],row.firstElementChild)})}catch(e){L.textContent=e.message}}
  async function chi(d,td){td.textContent='Đang tải…';try{const r=await srv('pb',{da:d.da}),mine=r.k==='chu';
    td.innerHTML=r.ds.map((v,j)=>`<div class="row" style="gap:8px;align-items:center"><span>${esc(ts2vn(v.ts))} · ${kb(v.size)}${v.u!==d.u?' · '+esc(v.u)+' lưu':''}${j?'':' · mới nhất'}</span><button class="btn" data-mo="${esc(v.id)}">Mở</button></div>`).join('')
