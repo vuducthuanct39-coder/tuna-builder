@@ -1,0 +1,9 @@
+{
+  "name": "tuna-builder-ban-cai-windows",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ricky0123/vad-web": "0.0.31",
+    "onnxruntime-web": "1.31.1"
+  }
+}
