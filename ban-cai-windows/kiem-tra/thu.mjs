@@ -58,6 +58,10 @@ if (lan === 'lan1') {
   await cho(5000);
   const gl = await p.evaluate(() => { const c = [...document.querySelectorAll('canvas')].find(x => x.getContext('webgl2') || x.getContext('webgl')); return !!c && c.width > 100; });
   kt('Khung 3D chạy (WebGL)', gl);
+  // Nền trơn nén PNG chỉ còn vài KB; có hình khối, cây, đường thì lớn hơn nhiều.
+  const o3d = await p.evaluate(() => { const c = [...document.querySelectorAll('canvas')].find(x => x.getContext('webgl2') || x.getContext('webgl')); const r = c.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
+  const anh3d = (await p.screenshot({ clip: o3d })).length;
+  kt('Khung 3D có hình', anh3d > 60000, anh3d + ' byte');
   await chup('lan1-2-mo-hinh');
 
   const taiXong = async (duoi, ten) => {

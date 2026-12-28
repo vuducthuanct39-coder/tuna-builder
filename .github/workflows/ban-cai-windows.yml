@@ -45,7 +45,10 @@ jobs:
       - name: Mở, vẽ, xuất tệp khi không có mạng
         run: |
           New-Item -ItemType Directory -Force anh | Out-Null
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          # Mở cổng gỡ lỗi bằng chính sách trong registry, không phải sửa phần mềm.
+          $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $k -Force | Out-Null
+          New-ItemProperty $k -Name 'TUNA_BUILDER.exe' -Value '--remote-debugging-port=9222' | Out-Null
           $exe = "$env:LOCALAPPDATA\Programs\TUNA BUILDER ALL IN ONE\TUNA_BUILDER.exe"
           foreach ($lan in 'lan1', 'lan2') {
             $p = Start-Process $exe -PassThru
@@ -54,6 +57,7 @@ jobs:
             Add-Type -AssemblyName System.Windows.Forms, System.Drawing
             $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $s.Width, $s.Height
             [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save("$pwd\anh\$lan-man-hinh.png")
+            $p.Refresh(); "Cửa sổ: $($p.MainWindowTitle)"
             $p.CloseMainWindow() | Out-Null
             if (!$p.WaitForExit(15000)) { throw 'Phần mềm không đóng được' }
             if ($ma) { throw "Kiểm tra $lan có mục hỏng" }
