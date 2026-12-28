@@ -162,6 +162,14 @@ báo giá nhà cung cấp
 mở tiến độ
 xem tiến độ
 mô phỏng tiến độ
+báo cáo tuần này
+báo cáo tuần trước
+báo cáo tháng này
+báo cáo tháng trước
+lập báo cáo tuần
+lập báo cáo tháng
+lập báo cáo tiến độ
+lập báo cáo khối lượng tháng
 sơ đồ ngang
 mở sổ tài sản
 bảo trì
