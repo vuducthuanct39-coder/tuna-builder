@@ -15,6 +15,8 @@
     doi = {};
     lam(d).catch(e => { console.error('Không ghi được dữ liệu:', e); doi = { ...d, ...doi }; hen ||= setTimeout(ghi, 3000); });
   };
+  // Trước khi đóng để cập nhật: ghi hết xuống đĩa, không được thì báo lỗi.
+  window.TunaLuuNgay = async () => { const d = doi; doi = {}; try { await window.go.main.Khung.LuuDuLieu(d); } catch (e) { doi = { ...d, ...doi }; throw e; } };
   const nho = (k, v) => { doi[k] = v; hen ||= setTimeout(ghi, 150); };
   const { setItem, removeItem, clear } = Storage.prototype;
   Storage.prototype.setItem = function (k, v) { setItem.call(this, k, v); if (this === localStorage) nho(String(k), String(v)); };

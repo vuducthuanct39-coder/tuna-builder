@@ -26,3 +26,7 @@ Bấm Giọng nói là phần mềm nghe ngay trên máy, âm thanh không gửi
 - Mô hình do `tai-mo-hinh.sh` tải về, không để trong kho mã. Nguồn, giấy phép (Apache 2.0, MIT): `giong-noi/GIAY-PHEP.txt`.
 
 Mô hình nạp khi bấm Giọng nói lần đầu. Không nạp được thì phần mềm mở bảng đọc chính tả của Windows như trước (cần mạng).
+
+## Tự cập nhật
+
+`capnhat.go` đọc thông tin bản mới, tải bộ cài vào `%LOCALAPPDATA%\TUNA BUILDER ALL IN ONE\cap-nhat`, kiểm chữ ký rồi chạy bộ cài với `/CAPNHAT` (chỉ hiện thanh tiến trình, xong tự mở lại phần mềm). Cách phát hành: `../phat-hanh/HUONG_DAN.md`. Thử: `go test luu.go luu_test.go capnhat.go capnhat_test.go`; GitHub Actions thử nâng từ bản cũ lên bản mới trên Windows (`kiem-tra/thu-cap-nhat.mjs`).
