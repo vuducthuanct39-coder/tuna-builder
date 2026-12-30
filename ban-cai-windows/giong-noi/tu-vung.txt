@@ -1,0 +1,336 @@
+# Câu lệnh gợi ý cho phần nhận giọng nói, mỗi dòng một câu. Dấu # là chỗ đọc số.
+# Dấu = : nghe vế trái thì viết ra vế phải (tên tệp đọc theo chữ cái, tiếng nước ngoài).
+# Thêm lệnh mới vào phần mềm thì thêm câu nói tương ứng vào đây.
+vẽ nhà # nhân #
+vẽ nhà # nhân # mét
+vẽ nhà # tầng
+vẽ nhà # tầng # nhân #
+vẽ nhà # tầng # nhân # mái thái
+vẽ nhà # tầng ngang # dài #
+nhà # trệt # lầu
+vẽ phòng # nhân #
+vẽ phòng # nhân # tại # #
+vẽ tường
+vẽ tường # # # #
+tường # # # #
+tường dày #
+chiều dày tường #
+đặt cột
+cột tại # #
+cột # #
+đặt cột tại giao trục
+lưới cột # # bước # #
+lưới cột # # bước #
+vẽ dầm
+vẽ dầm theo trục
+dầm # # # #
+tạo trục
+tạo lưới trục
+thêm cửa đi
+thêm cửa đi rộng #
+thêm cửa sổ
+thêm cửa sổ rộng #
+thêm # cửa sổ
+thêm # cửa sổ rộng #
+thêm # cửa đi
+cửa đi #
+cửa sổ #
+thêm sàn
+vẽ sàn
+sàn # # # #
+thêm mái
+tạo mái
+lợp mái
+thêm tầng
+thêm tầng #
+thêm tầng cao #
+thêm # tầng
+thêm lầu
+lầu #
+xem mặt bằng lầu #
+chuyển lên lầu #
+chiều cao tầng #
+tầng cao #
+sao chép tầng #
+nhân bản tầng #
+chuyển tầng #
+chuyển sang tầng #
+xem tầng #
+sang tầng #
+tầng #
+xếp lại các tầng
+xem ba chiều
+xem hai chiều
+xem ba đê = xem ba chiều
+xem ba đi = xem ba chiều
+xem mặt bằng
+xem mặt bằng tầng #
+xem phối cảnh
+chia đôi màn hình
+chia đôi
+vừa màn hình
+toàn cảnh
+phóng to
+thu nhỏ
+xoay
+xoay sang trái
+xoay sang phải
+xoay sang trái # độ
+xoay sang phải # độ
+dừng xoay
+tắt xoay
+nhìn từ phía trước
+nhìn từ phía sau
+nhìn từ bên trái
+nhìn từ bên phải
+nhìn từ trên
+xem phía trước
+xem phía sau
+mặt cắt ngang
+mặt cắt dọc
+mặt cắt đứng
+bỏ mặt cắt
+tắt mặt cắt
+vẽ mặt cắt
+danh sách mặt cắt
+góc chụp đẹp
+chất lượng cao
+chất lượng thấp
+ánh sáng ban ngày
+ánh sáng nắng chiều
+ánh sáng hoàng hôn
+cảnh ban đêm
+ẩn cảnh quanh
+hiện cảnh quanh
+bố trí nội thất
+ẩn nội thất
+hiện nội thất
+tổng mặt bằng
+bố trí sân vườn
+bố trí cơ điện
+xem cơ điện
+bản vẽ cơ điện
+đi tuyến ống
+kiểm tra va chạm
+xuất pê đê ép = xuất pdf
+xuất pi đi ép = xuất pdf
+xuất pdf = xuất pdf
+xuất pd = xuất pdf
+xuất p = xuất pdf
+xuất pê = xuất pdf
+xuất pi = xuất pdf
+xuất đê ích ép = xuất dxf
+xuất đi ích ép = xuất dxf
+xuất dxf = xuất dxf
+xuất dx = xuất dxf
+xuất d = xuất dxf
+xuất đi ép = xuất dxf
+xuất đê ép = xuất dxf
+xuất ếch xeo = xuất excel
+xuất ếch xen = xuất excel
+xuất éc xen = xuất excel
+xuất excel = xuất excel
+xuất e xeo = xuất excel
+xuất file cát = xuất file cad
+xuất phai cát = xuất file cad
+xuất cát = xuất file cad
+xuất cad = xuất file cad
+xuất file cad = xuất file cad
+xuất file = xuất file cad
+xuất bản vẽ pê đê ép = xuất bản vẽ pdf
+xuất bản vẽ pi đi ép = xuất bản vẽ pdf
+xuất bản vẽ pdf = xuất bản vẽ pdf
+xuất bản vẽ p = xuất bản vẽ pdf
+xuất bản vẽ pd = xuất bản vẽ pdf
+xuất ảnh
+xuất ảnh nét cao
+xuất bản vẽ
+xuất i ép xê = xuất ifc
+xuất ai ép xi = xuất ifc
+xuất ifc
+xuất c = xuất ifc
+mở sketchup = nhập sketchup
+nhập sketchup
+xuất video
+xuất vi đi ô = xuất video
+lưu dự án
+lưu lên máy chủ
+lưu dự án lên máy chủ
+mở dự án trên máy chủ
+hoàn tác
+làm lại
+quay lại
+xóa
+xóa cấu kiện
+danh sách lệnh
+trợ giúp
+hướng dẫn
+mở dự toán
+xem dự toán
+mở khối lượng
+xem khối lượng
+mở chi phí
+điều chỉnh dự toán
+báo giá nhà cung cấp
+mở tiến độ
+xem tiến độ
+mô phỏng tiến độ
+báo cáo tuần này
+báo cáo tuần trước
+báo cáo tháng này
+báo cáo tháng trước
+lập báo cáo tuần
+lập báo cáo tháng
+lập báo cáo tiến độ
+lập báo cáo khối lượng tháng
+sơ đồ ngang
+mở sổ tài sản
+bảo trì
+phân tích vật tư
+tổng hợp vật tư
+chênh lệch giá vật tư
+nhu cầu vật tư
+nhu cầu vật tư theo tiến độ
+tính kết cấu
+tính toán kết cấu
+tính khung thép
+xem biểu đồ nội lực
+tự chọn tiết diện
+xuất thuyết minh kết cấu
+tính kết cấu cầu
+tính kết cấu kè
+tính ổn định kè
+tính ổn định kè sông
+tính kết cấu đường sắt
+tính áo đường
+tính tầng hầm
+tính cầu thang
+tính bể nước
+mở hồ sơ nghiệm thu
+hồ sơ quản lý chất lượng
+mở nhật ký thi công
+bản vẽ hoàn công
+an toàn lao động
+biện pháp thi công
+biện pháp thi công ba chiều
+mặt bằng thi công
+thư viện máy thi công
+giá ca máy
+phiếu nhập kho
+phiếu xuất kho
+kiểm kê kho
+nhập xuất tồn
+tạm ứng hợp đồng
+thanh toán khối lượng
+phiếu thu
+phiếu chi
+mở tài chính
+công nợ
+dòng tiền
+quyết toán
+quyết toán hợp đồng
+bảo hành
+bàn giao
+giấy phép xây dựng
+chủ trương đầu tư
+kế hoạch vốn
+thủ tục đầu tư
+quan trắc lún
+trình chiếu công trình
+tham quan công trình
+video tham quan
+giai đoạn tiếp theo
+giai đoạn trước
+bước tiếp
+bước trước
+giai đoạn #
+giai đoạn chuẩn bị
+giai đoạn thiết kế
+giai đoạn dự toán
+giai đoạn đấu thầu
+giai đoạn hợp đồng
+giai đoạn thi công
+giai đoạn quyết toán
+thư viện mẫu nhà
+mẫu biệt thự
+mẫu biệt thự tân cổ điển
+mẫu biệt thự mái thái
+mẫu biệt thự hiện đại ba tầng
+mẫu biệt thự góc vát
+mẫu biệt thự mái ngói nhiều chóp
+mẫu biệt thự mái ngói giao nhau
+mẫu lâu đài phố
+mẫu nhà ống
+mẫu nhà ống sáu phòng ngủ
+mẫu nhà phố
+mẫu nhà phố hiện đại
+mẫu nhà phố ba tầng móng băng
+mẫu nhà phố giật cấp
+mẫu nhà phố lô góc
+mẫu nhà phố tân cổ điển
+mẫu nhà góc phố tân cổ điển
+mẫu nhà vườn
+mẫu nhà mái nhật
+mẫu nhà mái chóp
+mẫu nhà chữ l
+mẫu nhà hai tầng
+mẫu nhà phố ba tầng
+mẫu nhà vườn một tầng
+mẫu nhà cấp bốn
+mẫu nhà mái xanh
+mẫu nhà nông thôn
+mẫu nhà cao tầng
+mẫu nhà xưởng
+mẫu nhà xưởng hai nhịp
+mẫu nhà xưởng lắp ghép
+mẫu nhà xưởng cửa lùa
+mẫu nhà máy khu công nghiệp
+dựng mẫu cảng container
+dựng mẫu cảng công ten nơ = dựng mẫu cảng container
+dựng mẫu cảng biển
+dựng mẫu bến cảng
+dựng mẫu kè sông
+dựng mẫu kè biển
+dựng mẫu kè núi
+dựng mẫu kè hồ
+dựng mẫu kênh mương
+vẽ kè sông
+vẽ kè biển
+vẽ kè hồ
+vẽ tường chắn
+dựng mẫu sân bay
+mẫu sân bay
+mẫu sân bay cánh hoa
+mẫu sân bay ngôi sao
+mẫu sân bay hai nhánh
+mẫu nhà ga sân bay
+đường cất hạ cánh
+mẫu trụ sở ủy ban xã
+mẫu trụ sở ủy ban phường
+mẫu trung tâm hành chính tỉnh
+mẫu bệnh viện
+mẫu trạm y tế
+mẫu trường tiểu học
+mẫu trường trung học cơ sở
+mẫu trường trung học phổ thông
+mẫu bảo tàng
+mẫu cầu vòm
+mẫu cầu vòng xoắn
+mẫu cầu búp sen
+mẫu cầu cánh buồm
+mẫu cầu dải lụa đỏ
+mẫu nút giao hoa thị
+đại lộ hoa
+đường ven hồ
+san nền hạ tầng
+hạ tầng khu dân cư
+dự toán bao nhiêu tiền
+nhà có mấy tầng
+có bao nhiêu cột
+có bao nhiêu phòng
+diện tích sàn là bao nhiêu
+bao lâu thì xong
+đo độ mượt
+đúng rồi
+hủy
+thoát
