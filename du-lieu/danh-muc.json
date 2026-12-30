@@ -1,0 +1,39 @@
+{
+ "v": 1,
+ "goi": [
+  {
+   "id": "dm-tt85-2026",
+   "loai": "dm",
+   "ten": "Sửa đổi, bổ sung định mức theo Thông tư 85/2026/TT-BXD",
+   "vb": "Thông tư 85/2026/TT-BXD",
+   "ngay": "2026-11-30",
+   "hl": "2027-01-15",
+   "tep": "goi/dm-tt85-2026.json",
+   "dai": 12555,
+   "bam": "2087d07755b0d31c6eb19878600427f8c1b2408502b79b66138ed438901581f0"
+  },
+  {
+   "id": "gvl-2026-12-30",
+   "loai": "gvl",
+   "ten": "Giá vật liệu xây dựng tháng 11, tháng 12/2026",
+   "vb": "Công bố giá của Sở Xây dựng 13 tỉnh, thành phố",
+   "ngay": "2026-12-30",
+   "hl": "",
+   "tep": "goi/gvl-2026-12-30.json",
+   "dai": 10671,
+   "bam": "afd20bad807bc450396305c373f80de674909b08eeba0bfc4ea392e59d389899"
+  },
+  {
+   "id": "nc-2026-12-30",
+   "loai": "nc",
+   "ten": "Đơn giá nhân công xây dựng 12 tỉnh, thành phố",
+   "vb": "Quyết định công bố của 12 tỉnh, thành phố",
+   "ngay": "2026-12-30",
+   "hl": "",
+   "tep": "goi/nc-2026-12-30.json",
+   "dai": 8693,
+   "bam": "5e01e4b34fc507a0fe8e0a9e674afea551945f2d87f5049c3dfc78cddfd58da1"
+  }
+ ],
+ "thuHoi": {}
+}

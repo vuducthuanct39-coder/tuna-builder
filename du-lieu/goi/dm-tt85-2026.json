@@ -1,0 +1,658 @@
+{
+ "id": "dm-tt85-2026",
+ "loai": "dm",
+ "ten": "Sửa đổi, bổ sung định mức theo Thông tư 85/2026/TT-BXD",
+ "vb": "Thông tư 85/2026/TT-BXD",
+ "cq": "Bộ Xây dựng",
+ "ngay": "2026-11-30",
+ "hl": "2027-01-15",
+ "pl": "I",
+ "nguon": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/85-bxd.signed.pdf",
+ "tom": "Bổ sung cọc xi măng đất RAS D1600, cột và biển báo, tiêu phản quang, dải phân cách mềm; sửa cắt khe bê tông, dàn giáo.",
+ "chuyen": "Tổng mức đầu tư, dự toán, giá gói thầu đã phê duyệt trước ngày có hiệu lực thì không phải phê duyệt lại; hợp đồng đã ký thực hiện theo hợp đồng (Điều 3).",
+ "thieu": "Chưa đưa vào: các bảng cấp phối bê tông theo cấp cường độ B; phần sửa định mức lắp đặt máy, sửa chữa bảo dưỡng và sử dụng vật liệu, vì phần mềm chưa có các phụ lục này.",
+ "sua": [
+  {
+   "c": "AC.43210",
+   "w": "Thi công cọc xi măng đất hàm lượng 180 kg/m³, đường kính 1600 mm bằng công nghệ RAS",
+   "l": "",
+   "u": "10m",
+   "hp": [
+    [
+     "Xi măng",
+     "kg",
+     3798
+    ],
+    [
+     "Nước",
+     "m3",
+     3.798
+    ],
+    [
+     "Vật liệu khác",
+     "%",
+     5
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     0.957
+    ],
+    [
+     "Máy khoan cọc xi măng đất 120 t, đầu khoan RAS 180 kW",
+     "ca",
+     0.153
+    ],
+    [
+     "Máy bơm vữa 15-24 m3/h",
+     "ca",
+     0.183
+    ],
+    [
+     "Trạm trộn vữa xi măng 24 m3/h",
+     "ca",
+     0.264
+    ],
+    [
+     "Hệ thống kiểm soát khoan RAS",
+     "ca",
+     0.153
+    ],
+    [
+     "Máy khác",
+     "%",
+     5
+    ]
+   ],
+   "h": "Thi công cọc xi măng đất bằng công nghệ RAS",
+   "n": "Định mức tính cho hàm lượng xi măng 180 kg/m³, nước và xi măng pha tỷ lệ 1:1; hàm lượng khác thì điều chỉnh hao phí xi măng theo tỷ lệ",
+   "moi": 1
+  },
+  {
+   "c": "AD.32610",
+   "w": "Lắp đặt cột và biển báo",
+   "l": "01 cột chống, biển 0,8 m² ≤ S ≤ 2 m²",
+   "u": "cái",
+   "hp": [
+    [
+     "Biển báo",
+     "cái",
+     1
+    ],
+    [
+     "Cột biển báo",
+     "cái",
+     1
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     0.61
+    ],
+    [
+     "Cần trục ô tô 5 t",
+     "ca",
+     0.11
+    ],
+    [
+     "Máy khác",
+     "%",
+     2
+    ]
+   ],
+   "h": "Lắp đặt cột và biển báo",
+   "n": "Vật liệu theo hồ sơ thiết kế; chưa gồm móng cột",
+   "moi": 1
+  },
+  {
+   "c": "AD.32620",
+   "w": "Lắp đặt cột và biển báo",
+   "l": "02 cột chống, biển 1 m² ≤ S ≤ 3 m²",
+   "u": "cái",
+   "hp": [
+    [
+     "Biển báo",
+     "cái",
+     1
+    ],
+    [
+     "Cột biển báo",
+     "cái",
+     2
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     0.7
+    ],
+    [
+     "Cần trục ô tô 5 t",
+     "ca",
+     0.122
+    ],
+    [
+     "Máy khác",
+     "%",
+     2
+    ]
+   ],
+   "h": "Lắp đặt cột và biển báo",
+   "n": "Vật liệu theo hồ sơ thiết kế; chưa gồm móng cột",
+   "moi": 1
+  },
+  {
+   "c": "AD.32630",
+   "w": "Lắp đặt cột và biển báo",
+   "l": "04 cột chống, biển 3 m² ≤ S ≤ 8 m²",
+   "u": "cái",
+   "hp": [
+    [
+     "Biển báo",
+     "cái",
+     1
+    ],
+    [
+     "Cột biển báo",
+     "cái",
+     2
+    ],
+    [
+     "Cột chống xiên",
+     "cái",
+     2
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     0.85
+    ],
+    [
+     "Cần trục ô tô 5 t",
+     "ca",
+     0.151
+    ],
+    [
+     "Máy khác",
+     "%",
+     2
+    ]
+   ],
+   "h": "Lắp đặt cột và biển báo",
+   "n": "Vật liệu theo hồ sơ thiết kế; chưa gồm móng cột",
+   "moi": 1
+  },
+  {
+   "c": "AD.32640",
+   "w": "Lắp đặt cột và biển báo",
+   "l": "06 cột chống, biển 7 m² ≤ S ≤ 15 m²",
+   "u": "cái",
+   "hp": [
+    [
+     "Biển báo",
+     "cái",
+     1
+    ],
+    [
+     "Cột biển báo",
+     "cái",
+     3
+    ],
+    [
+     "Cột chống xiên",
+     "cái",
+     3
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     1.02
+    ],
+    [
+     "Cần trục ô tô 5 t",
+     "ca",
+     0.177
+    ],
+    [
+     "Máy khác",
+     "%",
+     2
+    ]
+   ],
+   "h": "Lắp đặt cột và biển báo",
+   "n": "Vật liệu theo hồ sơ thiết kế; chưa gồm móng cột",
+   "moi": 1
+  },
+  {
+   "c": "AD.32710",
+   "w": "Lắp đặt cột và biển báo cần vươn",
+   "l": "biển 10 m² ≤ S ≤ 20 m²",
+   "u": "cái",
+   "hp": [
+    [
+     "Biển báo (gồm cần vươn)",
+     "cái",
+     1
+    ],
+    [
+     "Cột biển báo cần vươn",
+     "cái",
+     1
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     1.27
+    ],
+    [
+     "Cần trục ô tô 10 t",
+     "ca",
+     0.498
+    ],
+    [
+     "Máy khác",
+     "%",
+     2
+    ]
+   ],
+   "h": "Lắp đặt cột và biển báo cần vươn",
+   "n": "Vật liệu theo hồ sơ thiết kế; chưa gồm móng cột; biển trên 30 m² dùng AD.32720, nhân công và máy nhân hệ số 1,05",
+   "moi": 1
+  },
+  {
+   "c": "AD.32720",
+   "w": "Lắp đặt cột và biển báo cần vươn",
+   "l": "biển 20 m² < S ≤ 30 m²",
+   "u": "cái",
+   "hp": [
+    [
+     "Biển báo (gồm cần vươn)",
+     "cái",
+     1
+    ],
+    [
+     "Cột biển báo cần vươn",
+     "cái",
+     1
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     1.32
+    ],
+    [
+     "Cần trục ô tô 10 t",
+     "ca",
+     0.513
+    ],
+    [
+     "Máy khác",
+     "%",
+     2
+    ]
+   ],
+   "h": "Lắp đặt cột và biển báo cần vươn",
+   "n": "Vật liệu theo hồ sơ thiết kế; chưa gồm móng cột; biển trên 30 m² dùng AD.32720, nhân công và máy nhân hệ số 1,05",
+   "moi": 1
+  },
+  {
+   "c": "AD.33210",
+   "w": "Lắp đặt tiêu phản quang trên tôn lượn sóng",
+   "l": "",
+   "u": "10cái",
+   "hp": [
+    [
+     "Tiêu phản quang",
+     "cái",
+     10
+    ],
+    [
+     "Bu lông M12x30",
+     "cái",
+     10
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     0.09
+    ]
+   ],
+   "h": "Lắp đặt tiêu phản quang",
+   "n": "",
+   "moi": 1
+  },
+  {
+   "c": "AD.33220",
+   "w": "Lắp đặt tiêu phản quang trên bề mặt bê tông",
+   "l": "",
+   "u": "10cái",
+   "hp": [
+    [
+     "Tiêu phản quang",
+     "cái",
+     10
+    ],
+    [
+     "Bu lông M12x30",
+     "cái",
+     10
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     0.14
+    ],
+    [
+     "Máy khoan bê tông cầm tay 0,62 kW",
+     "ca",
+     0.02
+    ],
+    [
+     "Máy siết bu lông",
+     "ca",
+     0.007
+    ]
+   ],
+   "h": "Lắp đặt tiêu phản quang",
+   "n": "",
+   "moi": 1
+  },
+  {
+   "c": "AD.34410",
+   "w": "Lắp đặt dải phân cách mềm bằng cột cao su",
+   "l": "",
+   "u": "cột",
+   "hp": [
+    [
+     "Cột cao su",
+     "cột",
+     1
+    ],
+    [
+     "Bu lông M12x100",
+     "cái",
+     3
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     0.06
+    ],
+    [
+     "Máy khoan bê tông cầm tay 0,62 kW",
+     "ca",
+     0.007
+    ],
+    [
+     "Máy siết bu lông",
+     "ca",
+     0.002
+    ]
+   ],
+   "h": "Lắp đặt dải phân cách mềm",
+   "n": "",
+   "moi": 1
+  },
+  {
+   "c": "AL.19310",
+   "w": "Cắt vát tạo mép khe bê tông xi măng",
+   "l": "",
+   "u": "10m",
+   "hp": [
+    [
+     "Lưỡi cắt chuyên dụng 12\" x 250mm x 1\"",
+     "cái",
+     0.05
+    ],
+    [
+     "Nước",
+     "m3",
+     0.12
+    ],
+    [
+     "Nhân công nhóm 2",
+     "công",
+     0.35
+    ],
+    [
+     "Máy cắt vát 20,5 cv",
+     "ca",
+     0.065
+    ],
+    [
+     "Máy nén khí 600m3/h",
+     "ca",
+     0.018
+    ],
+    [
+     "Máy khác",
+     "%",
+     1
+    ]
+   ],
+   "h": "Cắt vát tạo mép khe bê tông xi măng",
+   "n": "Tính cho 10 m khe bê tông đã có sẵn; lưỡi cắt 0,050 cái (Thông tư 38/2026 ghi 0,500)"
+  },
+  {
+   "c": "AL.61110",
+   "w": "Lắp dựng, tháo dỡ dàn giáo ngoài",
+   "l": "Chiều cao (m): ≤ 16",
+   "u": "100m2",
+   "hp": [
+    [
+     "Gỗ ván",
+     "m3",
+     0.035
+    ],
+    [
+     "Giáo thép",
+     "kg",
+     9.5
+    ],
+    [
+     "Thép tròn φ≤18",
+     "kg",
+     1.5
+    ],
+    [
+     "Thép hình",
+     "kg",
+     3
+    ],
+    [
+     "Vật liệu khác",
+     "%",
+     10
+    ],
+    [
+     "Nhân công nhóm 1",
+     "công",
+     5.5
+    ],
+    [
+     "Cần trục tháp 25 t",
+     "ca",
+     0.015
+    ],
+    [
+     "Máy khác",
+     "%",
+     5
+    ]
+   ],
+   "h": "Lắp dựng, tháo dỡ dàn giáo ngoài",
+   "n": "Nhân công nhóm 1 (Thông tư 38/2026 ghi nhóm 2); đã gồm bốc xếp dàn giáo lên, xuống phương tiện"
+  },
+  {
+   "c": "AL.61120",
+   "w": "Lắp dựng, tháo dỡ dàn giáo ngoài",
+   "l": "Chiều cao (m): ≤ 50",
+   "u": "100m2",
+   "hp": [
+    [
+     "Gỗ ván",
+     "m3",
+     0.04
+    ],
+    [
+     "Giáo thép",
+     "kg",
+     9.5
+    ],
+    [
+     "Thép tròn φ≤18",
+     "kg",
+     2
+    ],
+    [
+     "Thép hình",
+     "kg",
+     3.5
+    ],
+    [
+     "Vật liệu khác",
+     "%",
+     15
+    ],
+    [
+     "Nhân công nhóm 1",
+     "công",
+     6.5
+    ],
+    [
+     "Cần trục tháp 25 t",
+     "ca",
+     0.018
+    ],
+    [
+     "Máy khác",
+     "%",
+     5
+    ]
+   ],
+   "h": "Lắp dựng, tháo dỡ dàn giáo ngoài",
+   "n": "Nhân công nhóm 1 (Thông tư 38/2026 ghi nhóm 2); đã gồm bốc xếp dàn giáo lên, xuống phương tiện"
+  },
+  {
+   "c": "AL.61130",
+   "w": "Lắp dựng, tháo dỡ dàn giáo ngoài",
+   "l": "Chiều cao (m): >50",
+   "u": "100m2",
+   "hp": [
+    [
+     "Gỗ ván",
+     "m3",
+     0.05
+    ],
+    [
+     "Giáo thép",
+     "kg",
+     9.5
+    ],
+    [
+     "Thép tròn φ≤18",
+     "kg",
+     2.5
+    ],
+    [
+     "Thép hình",
+     "kg",
+     4.5
+    ],
+    [
+     "Vật liệu khác",
+     "%",
+     20
+    ],
+    [
+     "Nhân công nhóm 1",
+     "công",
+     7.2
+    ],
+    [
+     "Cần trục tháp 40 t",
+     "ca",
+     0.02
+    ],
+    [
+     "Máy khác",
+     "%",
+     5
+    ]
+   ],
+   "h": "Lắp dựng, tháo dỡ dàn giáo ngoài",
+   "n": "Nhân công nhóm 1 (Thông tư 38/2026 ghi nhóm 2); đã gồm bốc xếp dàn giáo lên, xuống phương tiện"
+  },
+  {
+   "c": "AL.61210",
+   "w": "Lắp dựng, tháo dỡ dàn giáo trong",
+   "l": "Dàn giáo trong có chiều cao > 3,6m; Chiều cao 3,6m",
+   "u": "100m2",
+   "hp": [
+    [
+     "Gỗ ván",
+     "m3",
+     0.036
+    ],
+    [
+     "Giáo thép",
+     "kg",
+     9.5
+    ],
+    [
+     "Vật liệu khác",
+     "%",
+     20
+    ],
+    [
+     "Nhân công nhóm 1",
+     "công",
+     3.5
+    ]
+   ],
+   "h": "Lắp dựng, tháo dỡ dàn giáo trong",
+   "n": "Nhân công nhóm 1 (Thông tư 38/2026 ghi nhóm 2); đã gồm bốc xếp dàn giáo lên, xuống phương tiện"
+  },
+  {
+   "c": "AL.61220",
+   "w": "Lắp dựng, tháo dỡ dàn giáo trong",
+   "l": "Dàn giáo trong có chiều cao > 3,6m; Mỗi 1,2m tăng thêm",
+   "u": "100m2",
+   "hp": [
+    [
+     "Giáo thép",
+     "kg",
+     2.12
+    ],
+    [
+     "Nhân công nhóm 1",
+     "công",
+     0.96
+    ]
+   ],
+   "h": "Lắp dựng, tháo dỡ dàn giáo trong",
+   "n": "Nhân công nhóm 1 (Thông tư 38/2026 ghi nhóm 2); đã gồm bốc xếp dàn giáo lên, xuống phương tiện"
+  }
+ ],
+ "luuy": [
+  [
+   "AC.124",
+   "Thông tư 85/2026 sửa thành phần công việc (có thêm lắp hệ thép định vị cọc, vận chuyển cọc trong phạm vi 30 m), không đổi số hao phí."
+  ],
+  [
+   "AF.25",
+   "Thông tư 85/2026: đoạn cọc khoan nhồi có ống chống tạm hoặc ống vách để lại sau khi đổ bê tông thì hao hụt vữa bê tông tính bằng 5%."
+  ],
+  [
+   "AF.35",
+   "Thông tư 85/2026: đoạn cọc khoan nhồi có ống chống tạm hoặc ống vách để lại sau khi đổ bê tông thì hao hụt vữa bê tông tính bằng 5%."
+  ],
+  [
+   "AF.8841",
+   "Thông tư 85/2026 ghi rõ đơn vị tính là 1 m² bề mặt bê tông, không đổi số hao phí."
+  ],
+  [
+   "AG.521",
+   "Thông tư 85/2026: di chuyển dầm từ bãi tập kết đến vị trí lao lắp bằng xe goòng tính thêm theo AG.52200; định mức lao lắp chưa gồm lắp dựng, tháo dỡ thiết bị cẩu lao dầm."
+  ]
+ ]
+}
