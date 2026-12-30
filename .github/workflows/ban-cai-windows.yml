@@ -15,7 +15,7 @@ jobs:
         with: { go-version-file: ban-cai-windows/go.mod, cache-dependency-path: ban-cai-windows/go.sum }
       - run: sudo apt-get update -q && sudo apt-get install -yq nsis
       - run: ./ban-cai-windows/dung.sh
-      - run: node --test ban-cai-windows/kiem-tra/sua-chu.test.mjs
+      - run: node --test ban-cai-windows/kiem-tra/sua-chu.test.mjs ban-cai-windows/kiem-tra/nghe-hieu.test.mjs
       - run: cd ban-cai-windows && go test luu.go luu_test.go
       - uses: actions/upload-artifact@v4
         with: { name: bo-cai, path: ban-cai-windows/ra/Cai_dat_*.exe }

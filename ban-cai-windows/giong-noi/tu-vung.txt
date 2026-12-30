@@ -3,6 +3,11 @@
 # Thêm lệnh mới vào phần mềm thì thêm câu nói tương ứng vào đây.
 vẽ nhà # nhân #
 vẽ nhà # nhân # mét
+vẽ nhà # tầng
+vẽ nhà # tầng # nhân #
+vẽ nhà # tầng # nhân # mái thái
+vẽ nhà # tầng ngang # dài #
+nhà # trệt # lầu
 vẽ phòng # nhân #
 vẽ phòng # nhân # tại # #
 vẽ tường
@@ -25,6 +30,9 @@ thêm cửa đi
 thêm cửa đi rộng #
 thêm cửa sổ
 thêm cửa sổ rộng #
+thêm # cửa sổ
+thêm # cửa sổ rộng #
+thêm # cửa đi
 cửa đi #
 cửa sổ #
 thêm sàn
@@ -36,6 +44,11 @@ lợp mái
 thêm tầng
 thêm tầng #
 thêm tầng cao #
+thêm # tầng
+thêm lầu
+lầu #
+xem mặt bằng lầu #
+chuyển lên lầu #
 chiều cao tầng #
 tầng cao #
 sao chép tầng #
@@ -318,5 +331,6 @@ có bao nhiêu phòng
 diện tích sàn là bao nhiêu
 bao lâu thì xong
 đo độ mượt
+đúng rồi
 hủy
 thoát
