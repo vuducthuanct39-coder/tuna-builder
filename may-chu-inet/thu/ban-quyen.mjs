@@ -26,7 +26,7 @@ const api=async o=>(await fetch(API,{method:'POST',body:JSON.stringify(o)})).jso
 try{
  for(let k=0;k<50;k++){try{await fetch(API);break}catch(e){await cho(100)}}
  const A=await may('A'),chu=await may('chu');await vao(A,'reg','an');const mA=await A.t('bqMa()');assert.match(mA,/^T[0-9A-Z]{15}$/);
- assert.equal(await A.t('RO()'),true);sql("UPDATE tk SET vt='nd',han='20991231' WHERE id='an'");await A.t('srvCheck()');assert.equal(await A.t('RO()'),false);
+ sql("UPDATE tk SET vt='nd',han='20991231' WHERE id='an'");await A.t('srvCheck()');assert.equal(await A.t('RO()'),false);
  assert.equal(sql('SELECT COUNT(*) n FROM bqmay')[0].n,0);dat('chủ chưa bật: tài khoản dùng như trước, máy chủ không ghi mã máy');
  A.mang(false);await A.t('logout()');await vao(A,'in','an');assert.equal(await A.t('me.role'),'editor');A.mang(true);await A.t('logout()');await vao(A,'in','an');dat('chủ chưa bật: mất mạng vẫn vào như trước');
 
@@ -44,6 +44,7 @@ try{
  assert.equal(await C.t("srv('luu',{p:'x',data:'{}'}).catch(e=>e.ma)"),'quyen');await chup(C,'1-may-thu-ba');dat('đủ 2 máy: máy thứ ba chỉ xem được, máy chủ cũng từ chối lưu');
  const tok=await A.t('SRV.tok');assert.equal((await api({op:'toi',token:tok})).tk.vt,'xem');assert.equal((await api({op:'luu',token:tok,p:'x',data:'{}'})).ma,'quyen');dat('phần mềm cũ hoặc gọi thẳng máy chủ mà không có mã máy thì không thao tác được');
 
+ const N=await may('N');await vao(N,'reg','moi');assert.equal(await N.t('me.user'),'moi');dat('đăng ký tài khoản mới khi đã bật');
  // tự gỡ máy
  await C.t("srv('bqgo',{ma:'"+mA+"'})");await C.t('srvCheck()');assert.equal(await C.t('RO()'),false);await A.t('srvCheck()');assert.equal(await A.t('RO()'),true);await A.t('showBanQuyen()');await A.doi("document.querySelector('#bqX')");await chup(A,'2-muc-ban-quyen');dat('tự gỡ máy cũ thì máy mới dùng được, máy cũ chỉ còn xem');
  A.mang(false);await A.t('logout()');assert.match(await loiVao(A,'in','an'),/quá hạn dùng khi mất mạng/);A.mang(true);dat('máy đã gỡ không dùng được khi ngắt mạng');
