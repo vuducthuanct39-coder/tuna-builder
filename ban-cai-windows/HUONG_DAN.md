@@ -23,6 +23,7 @@ Bấm Giọng nói là phần mềm nghe ngay trên máy, âm thanh không gửi
 - `nghe-tai-may.js` lấy tiếng từ micro, cùng cách gọi với `SpeechRecognition` của trình duyệt nên `index.html` dùng được luôn.
 - `tho-nghe.mjs` chạy ở luồng phụ: tách từng câu nói rồi đổi thành chữ bằng `nhan-dang.mjs`.
 - `tu-vung.txt` là các câu lệnh gợi ý. **Thêm lệnh nói mới vào phần mềm thì thêm câu nói vào tệp này**, nhờ vậy nghe đúng hơn hẳn. `sua-chu.mjs` đưa câu nghe hơi lệch về câu lệnh gần âm nhất; thử bằng `node --test kiem-tra/sua-chu.test.mjs`.
+- Phần hiểu câu nói (từ địa phương, nói lẫn âm, câu nhiều bước, số và đơn vị) nằm trong `index.html`, khối `NH`, dùng chung cho bản web và bản cài. Lệnh mới thì thêm cả vào danh sách `CAU` của khối này; thử bằng `node --test kiem-tra/nghe-hieu.test.mjs`.
 - Mô hình do `tai-mo-hinh.sh` tải về, không để trong kho mã. Nguồn, giấy phép (Apache 2.0, MIT): `giong-noi/GIAY-PHEP.txt`.
 
 Mô hình nạp khi bấm Giọng nói lần đầu. Không nạp được thì phần mềm mở bảng đọc chính tả của Windows như trước (cần mạng).
