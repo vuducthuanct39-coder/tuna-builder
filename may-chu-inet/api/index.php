@@ -100,6 +100,7 @@ function db(): PDO
             }
         });
     }
+    if (!$d->query("SELECT 1 FROM sqlite_master WHERE name='bqmay'")->fetchColumn()) bangBanQuyen($d);
     return $d;
 }
 
@@ -175,6 +176,7 @@ function demLan(string $k, int $max, int $giay, bool $tang = true): void
 /** Quyền đang có hiệu lực: chu, nd, xem. */
 function quyen(array $a): string
 {
+    if (!in_array($a['may'] ?? '', ['', 'ok'], true)) return 'xem'; // máy đang dùng chưa có bản quyền, xem kiemMay()
     if ($a['vt'] === 'chu') return 'chu';
     return $a['vt'] === 'nd' && ($a['han'] === '0' || $a['han'] >= date('Ymd')) ? 'nd' : 'xem';
 }
@@ -207,7 +209,7 @@ function moPhien(array $a, array $r): array
     $t = bin2hex(random_bytes(32));
     q('INSERT INTO phien VALUES(?,?,?,?)', [hash('sha256', $t), $a['id'], time(), chuoi($r, 'may', 120)]);
     q('UPDATE tk SET cuoi=? WHERE id=?', [gio(), $a['id']]);
-    return ['ok' => true, 'token' => $t, 'tk' => hoSo($a)];
+    return kemBanQuyen(kiemMay($a, $r), $r, ['ok' => true, 'token' => $t]);
 }
 function aiDo(array $r): array
 {
@@ -223,7 +225,7 @@ function aiDo(array $r): array
         q('UPDATE phien SET cuoi=? WHERE h=?', [time(), $h]);
         q('UPDATE tk SET cuoi=? WHERE id=?', [gio(), $a['id']]);
     }
-    return $a;
+    return kiemMay($a, $r);
 }
 
 function tepPB(int $da, string $id): string { return thuMuc() . "/du-an/$da/$id.json.gz"; }
@@ -322,7 +324,7 @@ function xuLy(array $r): array
     $u = $a['id'];
     switch ($op) {
         case 'toi':
-            return ['ok' => true, 'tk' => hoSo($a), 'ct' => CONG_TAC];
+            return kemBanQuyen($a, $r, ['ok' => true, 'ct' => CONG_TAC]);
         case 'thoat':
             q('DELETE FROM phien WHERE h=?', [hash('sha256', $r['token'])]);
             return ['ok' => true];
@@ -460,6 +462,8 @@ function xuLy(array $r): array
     }
 
     $kq = congTac($op, $a, $r);
+    if ($kq !== null) return $kq;
+    $kq = banQuyen((string)$op, $a, $r);
     if ($kq !== null) return $kq;
 
     /* ----- phần của chủ phần mềm ----- */
@@ -729,6 +733,211 @@ function congThang(string $ymd, int $n): string
     return sprintf('%04d%02d%02d', $y, $m, min($d, (int)date('t', mktime(12, 0, 0, $m, 1, $y))));
 }
 
+/* ===== BẢN QUYỀN THEO MÁY =====
+ * Chủ bật thì mỗi tài khoản chỉ thao tác được trên một số máy. Phần mềm gửi mã máy (mm) kèm mọi yêu cầu; máy mới tự được ghi vào khi còn chỗ,
+ * hết chỗ hoặc bị chặn thì tài khoản ở máy đó chỉ xem được. Máy chủ cấp cho máy hợp lệ một giấy phép có chữ ký để dùng tiếp khi mất mạng.
+ * Khóa ký giấy phép do máy chủ tự sinh; chủ xác nhận khóa đó một lần bằng mã chủ, nhờ vậy đổi máy chủ, tên miền không phải sửa phần mềm.
+ * Trong bảng bqmay, tt: 0 = đang dùng, 1 = đã gỡ, 2 = bị chặn. */
+const BQ_SO = 3;        // số máy của một tài khoản khi chủ chưa đặt số khác
+const BQ_NGOAI = 7;     // số ngày dùng tiếp khi mất mạng khi chủ chưa đặt số khác
+const BQ_LAU = 60;      // hết chỗ thì tự gỡ máy đã quá số ngày này không dùng
+const BQ_GO = 3;        // số máy người dùng tự gỡ được trong 30 ngày
+
+function bangBanQuyen(PDO $d): void
+{
+    $d->exec("BEGIN IMMEDIATE;
+        CREATE TABLE IF NOT EXISTS bqdat(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS bqtk(u TEXT PRIMARY KEY REFERENCES tk(id) ON DELETE CASCADE, so INTEGER, xin TEXT NOT NULL DEFAULT '');
+        CREATE TABLE IF NOT EXISTS bqmay(u TEXT NOT NULL REFERENCES tk(id) ON DELETE CASCADE, ma TEXT NOT NULL, ten TEXT NOT NULL,
+          tao INTEGER NOT NULL, cuoi INTEGER NOT NULL, tt INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(u, ma));
+        COMMIT;");
+}
+function bqDat(string $k, string $macDinh = ''): string
+{
+    return mot('SELECT v FROM bqdat WHERE k=?', [$k])['v'] ?? $macDinh;
+}
+function bqGhi(string $k, string $v): void
+{
+    q('INSERT INTO bqdat VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', [$k, $v]);
+}
+function bqBat(): bool { return bqDat('bat') === '1'; }
+function bqSoMay(string $u): int
+{
+    return (int)(mot('SELECT so FROM bqtk WHERE u=?', [$u])['so'] ?? bqDat('so', (string)BQ_SO));
+}
+/** Mã máy phần mềm gửi lên; chuỗi rỗng nếu không có (bản phần mềm cũ). */
+function bqMa(array $r): string
+{
+    $m = $r['mm'] ?? '';
+    return is_string($m) && preg_match('/^[TW][0-9A-HJKMNP-TV-Z]{15}$/', $m) ? $m : '';
+}
+/** Ghi kết quả kiểm tra máy vào $a['may']: '' = không áp dụng, ok, thieu (không gửi mã máy), het (hết chỗ), chan. */
+function kiemMay(array $a, array $r): array
+{
+    if (!bqBat() || quyen($a) !== 'nd') return $a;
+    $u = $a['id'];
+    $m = bqMa($r);
+    if ($m === '') return ['may' => 'thieu'] + $a;
+    $t = time();
+    $c = mot('SELECT tt, cuoi FROM bqmay WHERE u=? AND ma=?', [$u, $m]);
+    if ($c && (int)$c['tt'] === 2) return ['may' => 'chan'] + $a;
+    if ($c && (int)$c['tt'] === 0) {
+        if ($c['cuoi'] < $t - 3600) q('UPDATE bqmay SET cuoi=? WHERE u=? AND ma=?', [$t, $u, $m]);
+        return ['may' => 'ok'] + $a;
+    }
+    // Một câu lệnh duy nhất để hai máy vào cùng lúc không vượt số máy.
+    $ghi = fn(): bool => q('INSERT INTO bqmay(u,ma,ten,tao,cuoi) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM bqmay WHERE u=? AND tt=0)<CAST(? AS INTEGER)
+        ON CONFLICT(u,ma) DO UPDATE SET tt=0, ten=excluded.ten, cuoi=excluded.cuoi', [$u, $m, chuoi($r, 'mt', 60) ?: 'Máy', $t, $t, $u, bqSoMay($u)])->rowCount() > 0;
+    if (!$ghi() && (!q('UPDATE bqmay SET tt=1 WHERE u=? AND tt=0 AND cuoi<?', [$u, $t - BQ_LAU * 86400])->rowCount() || !$ghi())) return ['may' => 'het'] + $a;
+    nhatKy($u, 'them_may', $m);
+    return ['may' => 'ok'] + $a;
+}
+
+/** Khóa ký giấy phép của máy chủ này, tự sinh lần đầu. */
+function khoaMayChu(): OpenSSLAsymmetricKey
+{
+    if (bqDat('khoa') === '') {
+        $k = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        if (!$k || !openssl_pkey_export($k, $pem)) throw new RuntimeException('tao khoa ky');
+        q("INSERT INTO bqdat VALUES('khoa',?) ON CONFLICT(k) DO NOTHING", [$pem]);
+    }
+    return openssl_pkey_get_private(bqDat('khoa')) ?: throw new RuntimeException('doc khoa ky');
+}
+function maB64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+function khoaMayChuCong(): array
+{
+    $e = openssl_pkey_get_details(khoaMayChu())['ec'];
+    return array_map(fn($v) => maB64u(str_pad($v, 32, "\0", STR_PAD_LEFT)), ['x' => $e['x'], 'y' => $e['y']]);
+}
+/** Chữ ký ECDSA P-256 / SHA-256 dạng r||s để WebCrypto kiểm được. */
+function kyMayChu(string $noiDung): string
+{
+    if (!openssl_sign($noiDung, $der, khoaMayChu(), OPENSSL_ALGO_SHA256)) throw new RuntimeException('ky giay phep');
+    $p = 2;
+    $ra = '';
+    for ($i = 0; $i < 2; $i++) {
+        $n = ord($der[$p + 1]);
+        $ra .= str_pad(ltrim(substr($der, $p + 2, $n), "\0"), 32, "\0", STR_PAD_LEFT);
+        $p += 2 + $n;
+    }
+    return maB64u($ra);
+}
+/** Hồ sơ tài khoản kèm tình trạng máy và giấy phép; bq = null khi chủ chưa bật. */
+function kemBanQuyen(array $a, array $r, array $kq): array
+{
+    $kq['tk'] = hoSo($a);
+    $kq['bq'] = null;
+    if (!bqBat()) return $kq;
+    $may = $a['may'] ?? '';
+    if (!in_array($may, ['', 'ok'], true)) $kq['tk']['hethan'] = false; // chỉ xem vì máy, không phải vì hết hạn
+    $m = bqMa($r);
+    $gp = '';
+    if ($m !== '' && quyen($a) !== 'xem') {
+        $gp = maB64u((string)json_encode(['u' => $a['id'], 'ma' => $m, 'vt' => quyen($a), 'han' => $a['vt'] === 'chu' ? '0' : $a['han'], 't' => time(), 'den' => time() + 86400 * (int)bqDat('ngoai', (string)BQ_NGOAI)]));
+        $gp .= '.' . kyMayChu($gp);
+    }
+    $kq['bq'] = ['may' => $may, 'so' => bqSoMay($a['id']), 'gp' => $gp, 'cc' => json_decode(bqDat('cc', 'null'))];
+    return $kq;
+}
+function bqXin(array $a, string $xin): ?array
+{
+    // Yêu cầu gia hạn còn treo khi hạn dùng chưa đổi so với lúc gửi.
+    $x = json_decode($xin ?: 'null', true);
+    return is_array($x) && $x['han'] === $a['vt'] . $a['han'] ? ['thang' => $x['thang'], 't' => $x['t']] : null;
+}
+function bqDSMay(string $u): array
+{
+    return q('SELECT ma, ten, tao, cuoi, tt FROM bqmay WHERE u=? ORDER BY tt=1, cuoi DESC LIMIT 100', [$u])->fetchAll();
+}
+
+function banQuyen(string $op, array $a, array $r): ?array
+{
+    $u = $a['id'];
+    switch ($op) {
+        case 'bqtoi':
+            return ['ok' => true, 'bat' => bqBat(), 'so' => bqSoMay($u), 'xin' => bqXin($a, mot('SELECT xin FROM bqtk WHERE u=?', [$u])['xin'] ?? ''),
+                'ds' => array_values(array_filter(bqDSMay($u), fn($x) => (int)$x['tt'] !== 1))];
+        case 'bqgo': {
+            if (($a['may'] ?? '') === 'chan') throw new Loi('Máy này đã bị chủ phần mềm chặn', 'quyen');
+            $ma = bqMa(['mm' => $r['ma'] ?? '']);
+            if (!mot('SELECT 1 FROM bqmay WHERE u=? AND ma=? AND tt=0', [$u, $ma])) throw new Loi('Không có máy này trong danh sách');
+            try {
+                demLan("bqgo:$u", BQ_GO, 30 * 86400);
+            } catch (Loi) {
+                throw new Loi('Mỗi 30 ngày tự gỡ được ' . BQ_GO . ' máy. Nhờ chủ phần mềm gỡ giúp.', 'cho');
+            }
+            q('UPDATE bqmay SET tt=1 WHERE u=? AND ma=?', [$u, $ma]);
+            nhatKy($u, 'go_may', $ma);
+            return ['ok' => true];
+        }
+        case 'bqxin': {
+            demLan("bqxin:$u", 10, 86400);
+            $th = (int)($r['thang'] ?? 0);
+            if ($th < 1 || $th > 120) throw new Loi('Thời hạn không đúng');
+            q('INSERT INTO bqtk(u,xin) VALUES(?,?) ON CONFLICT(u) DO UPDATE SET xin=excluded.xin', [$u, json_encode(['thang' => $th, 't' => time(), 'han' => $a['vt'] . $a['han']])]);
+            nhatKy($u, 'xin_gia_han', "$th tháng");
+            return ['ok' => true];
+        }
+    }
+    if ($a['vt'] !== 'chu') return null;
+    switch ($op) {
+        case 'bqds': {
+            $L = q("SELECT tk.id, tk.ten, tk.lh, tk.vt, tk.han, tk.khoa, bqtk.so AS rieng, COALESCE(bqtk.xin,'') AS xin,
+                      (SELECT COUNT(*) FROM bqmay WHERE bqmay.u=tk.id AND tt=0) AS may
+                    FROM tk LEFT JOIN bqtk ON bqtk.u=tk.id WHERE tk.vt<>'chu' ORDER BY tk.tao DESC")->fetchAll();
+            foreach ($L as &$x) {
+                $x['q'] = quyen(array_diff_key($x, ['may' => 0]));
+                $x['xin'] = bqXin($x, $x['xin']);
+            }
+            return ['ok' => true, 'bat' => bqBat(), 'so' => (int)bqDat('so', (string)BQ_SO), 'ngoai' => (int)bqDat('ngoai', (string)BQ_NGOAI),
+                'khoa' => khoaMayChuCong(), 'cc' => bqDat('cc') !== '', 'ds' => $L];
+        }
+        case 'bqdat': {
+            $so = (int)($r['so'] ?? 0);
+            $ng = (int)($r['ngoai'] ?? 0);
+            if ($so < 1 || $so > 50) throw new Loi('Số máy từ 1 đến 50');
+            if ($ng < 1 || $ng > 90) throw new Loi('Số ngày dùng khi mất mạng từ 1 đến 90');
+            $bat = !empty($r['bat']);
+            if (!empty($r['ky'])) {
+                $k = khoaMayChuCong();
+                $ky = chuoi($r, 'ky');
+                if (!chuKyDung("tuna-mc1|$k[x]|$k[y]", $ky)) throw new Loi('Mã chủ không đúng', 'sai');
+                bqGhi('cc', (string)json_encode($k + ['ky' => $ky]));
+            }
+            if ($bat && bqDat('cc') === '') throw new Loi('Cần nhập mã chủ để bật lần đầu', 'cc');
+            bqGhi('so', (string)$so);
+            bqGhi('ngoai', (string)$ng);
+            bqGhi('bat', $bat ? '1' : '0');
+            nhatKy($u, 'dat_ban_quyen', ($bat ? 'bật' : 'tắt') . ", $so máy, mất mạng $ng ngày");
+            return ['ok' => true];
+        }
+        case 'bqmay':
+            return ['ok' => true, 'ds' => bqDSMay(tenTK(chuoi($r, 'of')))];
+        case 'bqquan': {
+            $v = tenTK(chuoi($r, 'of'));
+            if (!mot("SELECT 1 FROM tk WHERE id=? AND vt<>'chu'", [$v])) throw new Loi('Không có tài khoản này');
+            $viec = chuoi($r, 'viec');
+            if ($viec === 'so') {
+                $so = (int)($r['so'] ?? 0); // 0 = theo mức chung
+                if ($so < 0 || $so > 50) throw new Loi('Số máy từ 1 đến 50');
+                q('INSERT INTO bqtk(u,so) VALUES(?,?) ON CONFLICT(u) DO UPDATE SET so=excluded.so', [$v, $so ?: null]);
+                nhatKy($u, 'dat_so_may', "$v / " . ($so ?: 'mức chung'));
+                return ['ok' => true];
+            }
+            $tt = ['go' => 1, 'chan' => 2, 'bochan' => 1][$viec] ?? throw new Loi('Yêu cầu không hợp lệ');
+            $ma = bqMa(['mm' => $r['ma'] ?? '']);
+            if (!q('UPDATE bqmay SET tt=? WHERE u=? AND ma=?', [$tt, $v, $ma])->rowCount()) throw new Loi('Không có máy này trong danh sách');
+            nhatKy($u, $viec . '_may', "$v / $ma");
+            return ['ok' => true];
+        }
+        case 'bqcap':
+            // Mã kích hoạt không cần mạng do phần mềm của chủ tự ký; ở đây chỉ ghi lại đã cấp cho ai.
+            nhatKy($u, 'cap_ma_kich_hoat', tenTK(chuoi($r, 'of')) . ' / ' . bqMa(['mm' => $r['ma'] ?? '']) . ' / ' . chuoi($r, 'han', 8));
+            return ['ok' => true];
+    }
+    return null;
+}
+
 /** Dọn hằng ngày: dự án xóa quá 30 ngày (5 ngày nếu xóa cả tài khoản, để kịp hạn 20 ngày kể cả bản sao lưu),
  *  phiên cũ, bộ đếm cũ, nhật ký quá 1 năm, bản ghi đồng ý của tài khoản đã xóa quá 5 năm. */
 function donDep(): void
@@ -744,6 +953,7 @@ function donDep(): void
     q('DELETE FROM mat WHERE t<?', [time() - 365 * 86400]);
     q('DELETE FROM gh WHERE den<?', [time()]);
     q('DELETE FROM thach WHERE den<?', [time()]);
+    q('DELETE FROM bqmay WHERE tt=1 AND cuoi<?', [time() - 365 * 86400]);
     q('DELETE FROM nk WHERE t<?', [$truoc(365)]);
     q('DELETE FROM dy WHERE t<?', [$truoc(1826)]);
 }

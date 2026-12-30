@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Ghép srv.js, cong-tac.js vào index.html của phần mềm. Chạy: patch.py <index.html> [địa chỉ máy chủ].
-Chạy lại được: lần sau chỉ thay khối của hai tệp này và địa chỉ."""
+"""Ghép srv.js, ban-quyen.js, cong-tac.js vào index.html của phần mềm. Chạy: patch.py <index.html> [địa chỉ máy chủ].
+Chạy lại được: lần sau chỉ thay khối của các tệp này và địa chỉ."""
 import re, sys, pathlib
 
 f = pathlib.Path(sys.argv[1]); url = sys.argv[2] if len(sys.argv) > 2 else None
-s = f.read_text(encoding='utf-8'); js = ''.join((pathlib.Path(__file__).parent / t).read_text(encoding='utf-8') for t in ('srv.js', 'cong-tac.js'))
+s = f.read_text(encoding='utf-8'); js = ''.join((pathlib.Path(__file__).parent / t).read_text(encoding='utf-8') for t in ('srv.js', 'ban-quyen.js', 'cong-tac.js'))
 A, Z = '/* ===== máy chủ tài khoản và dự án (iNET', '/* hết khối máy chủ */\n'
 
 def thay(a, b):
