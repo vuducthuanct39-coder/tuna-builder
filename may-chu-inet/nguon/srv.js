@@ -9,8 +9,8 @@ const srvUrl=()=>{const u=lsG('tuna-srv-url','')||SRV_URL;return /^https:\/\/|^h
 const ssG=k=>{try{return sessionStorage.getItem(k)||''}catch(e){return''}},ssS=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}};
 const srvKey=(u,p)=>pbk(p,'tuna-srv|'+uKey(u));
 const srvErr=(m,ma,j)=>Object.assign(new Error(m),{ma},j);
-async function srv(op,o={}){let r,j;try{r=await fetch(srvUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op,...(SRV.tok?{token:SRV.tok}:{}),...o})})}catch(e){throw srvErr('Không nối được tới máy chủ. Kiểm tra mạng rồi thử lại.','mang')}
- try{j=await r.json()}catch(e){throw srvErr(r.status===413?'Dự án quá lớn, máy chủ không nhận':'Máy chủ đang bận hoặc bảo trì, thử lại sau ít phút','mang')}
+async function srv(op,o={}){let r,j;const mm=await bqMa();try{r=await fetch(srvUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op,...(SRV.tok?{token:SRV.tok}:{}),mm,mt:bqTen(),...o})})}catch(e){throw srvErr('Không nối được tới máy chủ. Kiểm tra mạng rồi thử lại.','mang')}
+ try{j=await r.json()}catch(e){throw srvErr(r.status===413?'Dự án quá lớn, máy chủ không nhận':'Máy chủ đang bận hoặc bảo trì, thử lại sau ít phút','mang')}if(j.ok)bqNhan(j);
  if(!j.ok)throw srvErr(j.loi||'Máy chủ báo lỗi',j.ma,{j});return j}
 const srvAcc=t=>({id:t.id,user:t.id,name:t.ten,lh:t.lh,role:{chu:'owner',nd:'editor'}[t.vt]||'viewer',exp:t.han,hethan:!!t.hethan,created:String(t.tao||'').slice(0,10),consent:t.dongy||null,srv:true});
 /* bản ghi ngoại tuyến: đăng nhập được khi mất mạng trong SRV_OFF ngày, chỉ trên máy đã đăng nhập trước đó */
@@ -23,7 +23,7 @@ async function srvLoad(){ACC={mode:'srv',list:[]};SRV.tok=ssG(SRVK);
  document.querySelectorAll('#lcDrv+span,#lgDrv+span').forEach(s=>s.textContent='Tùy chọn: đồng ý lưu dự án lên máy chủ của Bên cung cấp khi tôi bấm Lưu lên máy chủ.');
  if(!SRV.tok)return;
  try{const a=srvAcc((await srv('toi')).tk);SRV.at=Date.now();offS(a);ACC.list=[a]}
- catch(e){const o=e.ma==='mang'&&offG(ssG('tuna-me'));if(offOK(o))ACC.list=[offRole(o.a)];else{SRV.tok='';if(e.ma!=='mang')ssS(SRVK,'')}}}
+ catch(e){const a=e.ma==='mang'&&await bqOff(offG(ssG('tuna-me')));if(a)ACC.list=[a];else{SRV.tok='';if(e.ma!=='mang')ssS(SRVK,'')}}}
 function srvLoginText(){if(ACC.mode!=='srv')return;$('llhW').hidden=LM!=='reg';
  $('lhint').textContent=LM==='reg'?'Tài khoản tạo trên máy chủ, dùng được ở mọi máy. Chủ phần mềm duyệt xong mới được thao tác.':LM==='own'?'Nhập mã chủ (43 ký tự) để tạo tài khoản chủ, hoặc đặt lại mật khẩu tài khoản chủ khi quên.':'';
  $('lnote').textContent='Tài khoản dùng chung trên máy chủ của phần mềm.'+(LM==='in'&&localList().some(a=>!a.srv)?' Tài khoản tạo trên máy này trước đây cần đăng ký lại một lần; giữ nguyên tên tài khoản thì dự án trên máy vẫn còn.':'')}
@@ -39,9 +39,9 @@ async function srvSubmit(){const u=uKey($('luser').value),p=$('lpass').value,err
   else if(LM==='own'){const d=$('lkey').value.trim();if(!await checkOwnerKey(d)){await wait(600);throw'Mã chủ không đúng'}
    const n=(await srv('thach')).n,s=await crypto.subtle.sign(ES,await ownerPriv(d),enc8(`tuna-chu|${n}|${u}|${key}`));
    j=await srv('nhanchu',{u,key,ten,n,ky:b64u(new Uint8Array(s)),may});OKEY=d;$('lkey').value=''}
-  else try{j=await srv('dangnhap',{u,key,may})}catch(e){if(e.ma!=='mang')throw e;const o=offG(u);
-   if(!offOK(o)||!o.h||await pbk(key,o.s)!==o.h)throw e;
-   const a=offRole(o.a);ACC.list=[a];await unlock(a);if(me)toast('Đang mất mạng: dùng tạm quyền đã kiểm tra lần trước. Có mạng thì đăng nhập lại để lưu lên máy chủ.');return}
+  else try{j=await srv('dangnhap',{u,key,may})}catch(e){if(e.ma!=='mang'&&!(/^(sai|cho)$/.test(e.ma)&&await bqKh(u)))throw e;const o=offG(u);
+   if(!o?.h||await pbk(key,o.s)!==o.h)throw e;
+   const a=await bqOff(o);if(!a)throw e.ma==='mang'?'Đã quá hạn dùng khi mất mạng trên máy này, hoặc đồng hồ máy sai ngày. Nối mạng rồi đăng nhập lại.':e;ACC.list=[a];await unlock(a);if(me)toast(a.kh?'Đã mở bằng mã kích hoạt của máy này.':'Đang mất mạng: dùng tạm quyền đã kiểm tra lần trước. Có mạng thì đăng nhập lại để lưu lên máy chủ.');return}
   const a=srvAcc(j.tk),s=rnd();SRV.tok=j.token;SRV.at=Date.now();offS(a,{s,h:await pbk(key,s)});ACC.list=[a];
   await unlock(a);if(!me){srvOut();return}
   ssS(SRVK,SRV.tok);
@@ -54,10 +54,10 @@ function srvApply(a){if(!me)return;const old=me.role;const i=ACC.list.findIndex(
  $('userBox').textContent=(a.name||a.user)+' · '+(a.role==='owner'?'chủ phần mềm':a.role==='editor'?'được thao tác':a.hethan?'hết hạn, chỉ xem':'chỉ xem, chờ duyệt');
  if(old!==a.role){applyRO();toast(a.role==='viewer'?'Tài khoản chuyển sang chế độ chỉ xem'+(a.hethan?' vì đã hết hạn':'')+'. Liên hệ chủ phần mềm.':'Tài khoản đã được duyệt, dùng được các thanh công cụ.')}}
 async function srvCheck(){if(ACC.mode!=='srv'||!me||locked)return;
- if(!SRV.tok){const o=offG(me.user);if(!offOK(o))srvApply({...me.acc,role:'viewer'});return}
+ if(!SRV.tok){const u=me.user,a=await bqOff(offG(u));if(me?.user===u&&!SRV.tok)srvApply(a||{...me.acc,role:'viewer'});return}
  const tok=SRV.tok;try{const a=srvAcc((await srv('toi')).tk);if(SRV.tok!==tok||!me)return;SRV.at=Date.now();offS(a);srvApply(a)}
  catch(e){if(SRV.tok!==tok||!me)return;if(e.ma==='phien'||e.ma==='khoa'){if(e.ma==='khoa')lsS('tuna-srv-off:'+me.user,null);SRV.tok='';logout();$('lerr').textContent=e.message}
-  else if(Date.now()-SRV.at>SRV_OFF*864e5)srvApply({...me.acc,role:'viewer'})}}
+  else{const u=me.user,a=lsG('tuna-bq-gp:'+u,'')?await bqOff(offG(u)):Date.now()-SRV.at<=SRV_OFF*864e5;if(!a&&me?.user===u)srvApply({...me.acc,role:'viewer'})}}}
 setInterval(srvCheck,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-SRV.at>60000)srvCheck()});
 async function srvCode(c){const a=srvAcc((await srv('maduyet',{ma:String(c).replace(/\s+/g,'')})).tk);offS(a);srvApply(a);return a}
 /* --- lưu, mở dự án --- S.srv={da: mã dự án, pb: phiên bản đang dựa vào, rev: số thứ tự thay đổi đã khớp}; S.xem như S.srv nhưng chỉ có quyền xem */

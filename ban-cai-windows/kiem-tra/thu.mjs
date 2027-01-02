@@ -128,6 +128,13 @@ if (lan === 'lan1') {
   await lenh('vẽ phòng 3 x 3');
   writeFileSync(ghiSo, String(await duAn()));
 }
+// Mã máy lấy từ phần cứng: có thật và không đổi giữa các lần mở.
+if (process.platform === 'win32') {
+  const goc = await p.evaluate(() => window.go.main.Khung.MaMay());
+  const tepMa = join(anh, 'ma-may.txt'), cu = existsSync(tepMa) ? readFileSync(tepMa, 'utf8') : goc;
+  kt('Mã máy lấy từ phần cứng, không đổi khi mở lại', /^[0-9a-f-]{36}\|([0-9a-f]{32})?$/.test(goc) && goc === cu, goc.replace(/[0-9a-f]/g, (c, i) => i % 36 < 4 ? c : '*'));
+  writeFileSync(tepMa, goc);
+}
 kt('Không có lỗi mã', loi.length === 0, loi.join(' | ').slice(0, 500));
 // Chỉ máy chủ tài khoản được gọi ra ngoài, và phần mềm vẫn chạy khi không gọi được.
 const la = [...ngoai].filter(u => !u.startsWith('https://103-72-98-15.sslip.io/') && !u.startsWith('https://example.com/'));
