@@ -210,7 +210,9 @@ function thuXlsx(z){const T=new TextDecoder(),s=thuChu()+' - TUNA BUILDER ALL IN
   if(/<headerFooter\b/.test(d))d=d.replace(/<oddHeader>[\s\S]*?<\/oddHeader>/,'').replace(/<headerFooter\b([^>]*?)(\/?)>/,(m,a,x)=>`<headerFooter${a}>${hd}`+(x?'</headerFooter>':''));
   else{const sau=['rowBreaks','colBreaks','customProperties','cellWatches','ignoredErrors','smartTags','drawing','legacyDrawing','legacyDrawingHF','picture','oleObjects','controls','webPublishItems','tableParts','extLst'],p=d.lastIndexOf('</sheetData>'),v=sau.map(t=>d.slice(p).search(new RegExp('<'+t+'[\\s/>]'))).filter(i=>i>=0),q=v.length?p+Math.min(...v):d.lastIndexOf('</worksheet>');d=d.slice(0,q)+`<headerFooter>${hd}</headerFooter>`+d.slice(q)}
   f.data=d}}
-const thuMien=ten=>Object.values(LEGAL_FILE).some(x=>ten.startsWith(x));
+/* tệp mẫu trống để điền rồi nhập lại thì không đóng dấu, kẻo dòng dấu lọt vào số liệu nhập; trừ khi dự án đặt tên trùng tệp mẫu */
+const THU_MAU=new Set(['mau_dinh_muc.xlsx','mau_bao_gia.xlsx','mau_cong_bo_gia_vat_lieu.xlsx','bo_tep_mau_nhap_lieu.zip']);
+const thuMien=ten=>Object.values(LEGAL_FILE).some(x=>ten.startsWith(x))||THU_MAU.has(ten)&&ten!==fname('xlsx')&&ten!==fname('zip');
 async function thuTem(ten,data){if(thuMien(ten))return data;const e=(/\.(\w+)$/.exec(ten)||[])[1]?.toLowerCase();if(/^(png|jpe?g)$/.test(e))return thuAnh(ten,data);if(!/^(docx|xlsx|zip|bcfzip)$/.test(e))return data;
  const L=unzipList(data instanceof Uint8Array?data:new Uint8Array(data instanceof Blob?await data.arrayBuffer():data)),z=[];for(const n of Object.keys(L))if(!n.endsWith('/'))z.push({name:n,data:await unzipGet(L[n])});
  if(L['word/document.xml'])thuDocx(z);else if(L['xl/workbook.xml'])thuXlsx(z);
