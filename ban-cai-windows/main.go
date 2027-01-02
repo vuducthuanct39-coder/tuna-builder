@@ -6,9 +6,11 @@ import (
 	"bytes"
 	"context"
 	"embed"
+	"errors"
 	"io/fs"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"time"
 
@@ -30,10 +32,33 @@ const ten = "TUNA BUILDER ALL IN ONE"
 type Khung struct {
 	ctx context.Context
 	luu *Luu
+	cn  *CapNhat
 }
 
 // LuuDuLieu ghi ngay xuống đĩa các mục localStorage vừa đổi (cau-noi.js gọi).
 func (k *Khung) LuuDuLieu(doi map[string]*string) error { return k.luu.Ghi(doi) }
+
+// KiemTraBanMoi đọc phien-ban.json ở địa chỉ trang đưa (PBM_NGUON trong index.html) rồi so với bản đang chạy.
+func (k *Khung) KiemTraBanMoi(nguon string) (*BanMoi, error) { return k.cn.kiemTra(k.ctx, nguon) }
+
+// TaiBanMoi tải bộ cài bản mới, báo phần trăm qua sự kiện "tai-ban-moi".
+func (k *Khung) TaiBanMoi() error {
+	_, err := k.cn.tai(k.ctx, func(p int) { runtime.EventsEmit(k.ctx, "tai-ban-moi", p) })
+	return err
+}
+
+// CaiBanMoi chạy bộ cài rồi đóng phần mềm. Bộ cài chờ phần mềm đóng hẳn, thay tệp, mở lại (cai-dat.nsi, /CAPNHAT).
+func (k *Khung) CaiBanMoi() error {
+	tep, err := k.cn.daTai()
+	if err != nil {
+		return err
+	}
+	if err := exec.Command(tep, "/CAPNHAT").Start(); err != nil {
+		return errors.New("Windows không cho chạy bộ cài: " + err.Error())
+	}
+	runtime.Quit(k.ctx)
+	return nil
+}
 
 // NoiThanhChu mở bảng đọc chính tả của Windows (phím Windows + H).
 func (k *Khung) NoiThanhChu() { bamWinH() }
@@ -77,7 +102,7 @@ func main() {
 	if err := os.MkdirAll(thuMuc, 0o700); err != nil {
 		baoLoi(err)
 	}
-	k := &Khung{luu: moLuu(filepath.Join(thuMuc, "du-lieu.json"))}
+	k := &Khung{luu: moLuu(filepath.Join(thuMuc, "du-lieu.json")), cn: &CapNhat{thuMuc: filepath.Join(thuMuc, "cap-nhat")}}
 	err = wails.Run(&options.App{
 		Title:                    ten,
 		Width:                    1366,

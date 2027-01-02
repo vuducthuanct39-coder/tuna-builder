@@ -4864,7 +4864,7 @@ function act(a){
  if(a.startsWith('hq:'))return HSQT.lenh(a.slice(3));
  if(a.startsWith('ke:'))return keAct(a.slice(3));
  if(a.startsWith('v:'))return setView(a.slice(2));
- if(a.startsWith('q3:'))return q3Set(a.slice(3));if(a.startsWith('troi:'))return dpDatTroi(a.slice(5));if(a==='gocdep')return showGoc();if(a==='domuot')return showDoMuot();if(a==='canhq')return dpBatCanh(!dpBat());
+ if(a.startsWith('q3:'))return q3Set(a.slice(3));if(a.startsWith('troi:'))return dpDatTroi(a.slice(5));if(a==='gocdep')return showGoc();if(a==='domuot')return showDoMuot();if(a==='phienban')return showPhienBan();if(a==='canhq')return dpBatCanh(!dpBat());
  if(a==='tour')return showTour();if(a==='clip')return showClip();if(a==='clipvid')return showClip(true);if(a==='clipshow')return clipStart(false);
  if(a==='hq3'||a==='hq3x4'){if(!R)return toast('Chưa có khung 3D');if(view==='plan')setView('split');return requestAnimationFrame(()=>export3DHQ(a==='hq3x4'?4:3))}
  if(a==='hq2'){if(view==='3d')setView('split');return requestAnimationFrame(()=>exportPlanHQ(3))}
@@ -29428,6 +29428,67 @@ $('bvIn').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length
 /* gửi bản vẽ trong ô chat */
 $('chatTep').onclick=()=>$('chatFi').click();
 $('chatFi').onchange=e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;if(RO())return roMsg();chatAdd('u','Gửi bản vẽ: '+f.map(x=>x.name).join(', '));chatAdd('a','Em đang đọc bản vẽ. Anh xem lại tường, cửa, tên tầng trên màn hình duyệt rồi bấm “Dựng mô hình, lập dự toán”.');bvMo(f)};
+/* >>> phiên bản mới */
+/* ===== báo có bản mới và cập nhật (30/12/2026) =====
+ PBM_BAN là phiên bản của tệp này, phat-hanh/phat-hanh.mjs ghi vào mỗi lần phát hành, đừng sửa tay.
+ PBM_NGUON là nơi đọc thông tin bản mới. Đổi tên miền thì chỉ sửa một dòng này; thử trên một máy: localStorage 'tuna-pbm-nguon'.
+ Bốn nơi chạy: exe (khung Windows tự tải bộ cài, kiểm chữ ký, cài, mở lại), web (tải lại trang), tep (tệp HTML chép về máy: tải tệp mới), claude.ai (tự có bản mới, không báo). */
+const PBM_BAN='2026.12.30.0';
+const PBM_NGUON='https://vuducthuanct39-coder.github.io/tuna-builder/phien-ban.json';
+const PBM={tin:null,ban:PBM_BAN,dang:0,hoi:0,an:''};
+const pbmKhung=()=>window.go?.main?.Khung?.KiemTraBanMoi?window.go.main.Khung:null;
+const pbmNoi=()=>cl?'claude':window.go||window.TunaLuuNgay?'exe':location.protocol==='https:'?'web':'tep';
+const pbmNguon=()=>lsG('tuna-pbm-nguon','')||(pbmNoi()==='web'?new URL('phien-ban.json',location.href).href:PBM_NGUON);
+const pbmTuDong=()=>lsG('tuna-pbm-tat','')!=='1';
+/* a mới hơn b (năm.tháng.ngày.lần) */
+function pbmHon(a,b){const f=s=>/^\d+(\.\d+){3}$/.test(s||'')?s.split('.').map(Number):null,x=f(a),y=f(b);if(!x||!y)return false;for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]>y[i];return false}
+const pbmLoi=e=>String(e?.message||e).replace(/^./,c=>c.toUpperCase());
+/* trả {moi,ban,dang,ngay,ghiChu,co,tep}; ném lỗi khi không hỏi được */
+async function pbmHoi(){if(pbmNoi()==='exe'){const k=pbmKhung();if(!k)throw new Error('Bản cài này chưa có phần tự cập nhật');const t=await k.KiemTraBanMoi(pbmNguon());PBM.ban=t.dang;return t}
+ let r;try{r=await fetch(pbmNguon(),{cache:'no-store',signal:AbortSignal.timeout(20000)})}catch(e){throw new Error('Chưa nối được tới nơi phát hành, hãy kiểm tra mạng')}
+ if(!r.ok)throw new Error('Nơi phát hành trả lời mã '+r.status);let j;try{j=await r.json()}catch(e){throw new Error('Tệp thông tin phiên bản bị hỏng')}
+ return{moi:pbmHon(j.ban,PBM_BAN),ban:String(j.ban||''),dang:PBM_BAN,ngay:j.ngay,ghiChu:j.ghiChu}}
+/* tự hỏi: lúc mở, mỗi giờ, khi quay lại cửa sổ; mất mạng thì im lặng */
+async function pbmTu(){if(!pbmTuDong()||PBM.dang||pbmNoi()==='claude'||Date.now()-PBM.hoi<36e5)return;PBM.hoi=Date.now();
+ try{const t=await pbmHoi();PBM.tin=t.moi?t:null;if(t.moi&&PBM.an!==t.ban)pbmBang()}catch(e){PBM.hoi=Date.now()-33e5}}
+const pbmNgay=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s.split('-').reverse().join('/'):'';
+const pbmGhi=t=>{const g=(Array.isArray(t.ghiChu)?t.ghiChu:[]).filter(x=>typeof x==='string').slice(0,30);return g.length?'<ul>'+g.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''};
+function pbmBang(chu,nut){let d=$('pbm');const t=PBM.tin;if(!d){d=document.createElement('div');d.id='pbm';d.setAttribute('role','status');document.body.appendChild(d);d.onclick=e=>{const a=e.target.closest('[data-pbm]')?.dataset.pbm;if(a)pbmBam(a)}}
+ const n=nut||[['cap',pbmNoi()==='tep'?'Tải bản mới':'Cập nhật',1],...(pbmGhi(t)?[['xem','Có gì mới']]:[]),['sau','Để sau']];
+ d.innerHTML=`<p>${chu||`<b>Có bản mới ${esc(t.ban)}</b>${pbmNgay(t.ngay)?' ngày '+pbmNgay(t.ngay):''}`}</p>`+(n.length?`<div>${n.map(([k,c,p])=>`<button type="button" class="btn${p?' pri':''}" data-pbm="${k}">${c}</button>`).join('')}</div>`:'')}
+const pbmDong=()=>$('pbm')?.remove();
+function pbmBam(a){if(a==='sau'){PBM.an=PBM.tin?.ban||'';pbmDong()}else if(a==='xem')showPhienBan();else if(a==='cap')pbmCap();else if(a==='cai')pbmCai();
+ else if(a==='duyet'){window.runtime?.BrowserOpenURL(PBM.tin.tep);pbmDong();toast('Tải xong, Anh/chị đóng phần mềm rồi mở bộ cài vừa tải')}}
+/* dự án đang vẽ phải nằm chắc trên máy rồi mới tải lại hoặc đóng */
+async function pbmLuu(){if(me&&!RO()){if(DM.on)throw new Error('Đang đo độ mượt, chờ đo xong rồi cập nhật');persist();if(lsG(LSK+':'+me.user,'')!==JSON.stringify(S))throw new Error('Dự án đang mở chưa lưu được trên máy này (bộ nhớ đầy). Hãy lưu tệp dự án .json hoặc lưu lên máy chủ trước')}
+ if(window.TunaLuuNgay)await window.TunaLuuNgay()}
+async function pbmCap(){if(PBM.dang||!PBM.tin)return;PBM.dang=1;const noi=pbmNoi();
+ try{if(noi==='exe'){closeModal();pbmBang('Đang tải bản mới, <b id="pbmP">0%</b>. Anh/chị cứ làm tiếp.',[]);await pbmKhung().TaiBanMoi();pbmBang('<b>Đã tải xong bản mới.</b> Phần mềm sẽ đóng, cài khoảng một phút rồi tự mở lại. Dự án vẫn giữ nguyên.',[['cai','Cài và mở lại',1],['sau','Để sau']])}
+  else if(noi==='web'){await pbmLuu();pbmBang('Đang tải bản mới…',[]);/* làm mới bộ nhớ đệm trước, kẻo tải lại vẫn ra bản cũ */
+   const h=await fetch(location.href.split('#')[0],{cache:'reload'}).then(r=>r.ok?r.text():'').catch(()=>'');const b=(h.match(/const PBM_BAN='([\d.]+)'/)||[])[1];
+   if(!pbmHon(b,PBM_BAN))throw new Error(b?'Bản mới đang được đưa lên trang, thử lại sau vài phút':'Tải bản mới chưa xong vì mạng bị ngắt, hãy thử lại');location.reload()}
+  else{pbmBang('Đang tải bản mới…',[]);const r=await fetch(new URL('.',pbmNguon()).href,{cache:'no-store'});if(!r.ok)throw new Error('Nơi phát hành trả lời mã '+r.status);
+   const ok=await saveFile('TUNA_BUILDER.html',await r.text());pbmDong();if(ok!==false)modal('Đã tải bản mới',`<p>Chép tệp <b>TUNA_BUILDER.html</b> vừa tải đè lên tệp đang dùng, rồi mở lại. Giữ đúng tên và thư mục cũ thì dự án lưu trên máy vẫn còn.</p>`)}}
+ catch(e){pbmBang(esc(pbmLoi(e))+'.',[['cap','Thử lại',1],...(noi==='exe'&&/^https:/.test(PBM.tin.tep)?[['duyet','Tải bằng trình duyệt']]:[]),['sau','Đóng']])}finally{PBM.dang=0}}
+async function pbmCai(){if(PBM.dang)return;PBM.dang=1;try{await pbmLuu();pbmBang('Đang đóng phần mềm để cài bản mới…',[]);await pbmKhung().CaiBanMoi()}catch(e){pbmBang(esc(pbmLoi(e))+'.',[['cai','Thử lại',1],['sau','Đóng']])}finally{PBM.dang=0}}
+/* Tệp, Người dùng, Phiên bản */
+function showPhienBan(){const t=PBM.tin,noi=pbmNoi();
+ modal('Phiên bản phần mềm',`<p>Đang dùng: <b>${esc(PBM.ban)}</b> (${{exe:'bộ cài Windows',web:'bản web',tep:'tệp chép về máy',claude:'bản trên claude.ai'}[noi]})</p>`+(noi==='claude'?'<p>Bản này luôn là bản mới nhất, không cần cập nhật.</p>':
+ `<div id="pbmKq" role="status">${t?`<h3>Có bản mới ${esc(t.ban)}${pbmNgay(t.ngay)?', ngày '+pbmNgay(t.ngay):''}</h3>${pbmGhi(t)}<p>${noi==='exe'?`Tải khoảng ${Math.round(t.co/1048576)} MB. `:''}Dự án của anh/chị giữ nguyên.</p>`:''}</div>
+ <p class="row">${t?`<button class="btn pri" id="pbmC">${noi==='tep'?'Tải bản mới':'Cập nhật'}</button> `:''}<button class="btn" id="pbmK">Kiểm tra bản mới</button></p>
+ <label><input type="checkbox" id="pbmT"${pbmTuDong()?' checked':''}> Tự kiểm tra bản mới khi có mạng</label><p class="note">Khi kiểm tra, phần mềm chỉ đọc số phiên bản, không gửi dự án hay thông tin tài khoản.</p>`));
+ if(noi==='claude')return;if(t)$('pbmC').onclick=()=>{closeModal();pbmCap()};
+ $('pbmT').onchange=e=>{try{localStorage.setItem('tuna-pbm-tat',e.target.checked?'0':'1')}catch(x){}};
+ $('pbmK').onclick=async()=>{const b=$('pbmK');b.disabled=true;b.textContent='Đang kiểm tra…';let kq='';try{const r=await pbmHoi();PBM.hoi=Date.now();PBM.tin=r.moi?r:null;if(!r.moi)kq='Anh/chị đang dùng bản mới nhất.'}catch(e){kq=pbmLoi(e)+'.'}
+  if(!$('pbmK'))return;showPhienBan();if(kq)$('pbmKq').innerHTML=`<p><b>${esc(kq)}</b></p>`}}
+{const g=RIB['Tệp'].find(x=>x[0]==='Người dùng');if(g)g[1].splice(Math.max(1,g[1].findIndex(b=>b[0]==='logout')),0,['phienban','Phiên bản','down'])}
+RO_OK.add('phienban');
+{const _r=runCmd;runCmd=function(raw,src){const s=norm(String(raw||'')).trim();if(/^((kiem tra|xem|tim|co) )?(ban|phien ban) (moi|phan mem)( khong| chua)?$|^cap nhat (phan mem|phien ban|ban moi)$|^kiem tra (cap nhat|phien ban)$/.test(s)){log(raw,'u');return showPhienBan()}return _r.apply(this,arguments)}}
+document.head.insertAdjacentHTML('beforeend','<style>body:has(#login:not(.off)) #modal{z-index:50}#pbm{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:70;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;width:max-content;max-width:min(680px,calc(100vw - 24px));padding:10px 16px;background:var(--panel2);color:var(--ink);border:1px solid var(--acc);border-radius:6px;box-shadow:0 6px 24px #0005}#pbm p{margin:0;font-size:14px;line-height:1.4}#pbm div{display:flex;flex-wrap:wrap;gap:8px}body.dt #pbm{bottom:calc(68px + env(safe-area-inset-bottom))}body.dt #pbm .btn{min-height:44px}@media print{#pbm{display:none}}</style>');
+if(pbmNoi()!=='claude'){window.runtime?.EventsOn?.('tai-ban-moi',p=>{const b=$('pbmP');if(b)b.textContent=p+'%'});
+ setTimeout(pbmTu,4000);setInterval(pbmTu,3e5);addEventListener('online',()=>setTimeout(pbmTu,2000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)pbmTu()});
+ {const c=lsG('tuna-pbm-ban',''),b=PBM_BAN;if(c!==b){try{localStorage.setItem('tuna-pbm-ban',b)}catch(e){}if(pbmHon(b,c))setTimeout(()=>toast('Đã cập nhật lên bản '+b),1500)}}}
+/* <<< phiên bản mới */
 /* ========== nghe hiểu câu nói: tiếng địa phương, sai dấu, từ gần âm, câu nhiều bước ==========
    NH chỉ xử lý chữ, không đụng mô hình. Kiểm tra: node --test ban-cai-windows/kiem-tra/nghe-hieu.test.mjs */
 /*NH-DAU*/

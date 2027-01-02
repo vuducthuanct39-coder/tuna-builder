@@ -334,3 +334,5 @@ bao lâu thì xong
 đúng rồi
 hủy
 thoát
+kiểm tra bản mới
+cập nhật phần mềm

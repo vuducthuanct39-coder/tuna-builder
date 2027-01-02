@@ -3,7 +3,7 @@ name: Bản cài Windows
 on:
   workflow_dispatch:
   push:
-    paths: ['index.html', 'ban-cai-windows/**', '.github/workflows/ban-cai-windows.yml']
+    paths: ['index.html', 'ban-cai-windows/**', 'phat-hanh/**', '.github/workflows/ban-cai-windows.yml']
 permissions:
   contents: read
 jobs:
@@ -16,9 +16,18 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -yq nsis
       - run: ./ban-cai-windows/dung.sh
       - run: node --test ban-cai-windows/kiem-tra/sua-chu.test.mjs ban-cai-windows/kiem-tra/nghe-hieu.test.mjs
-      - run: cd ban-cai-windows && go test luu.go luu_test.go
+      - run: cd ban-cai-windows && go test luu.go luu_test.go capnhat.go capnhat_test.go
       - uses: actions/upload-artifact@v4
         with: { name: bo-cai, path: ban-cai-windows/ra/Cai_dat_*.exe }
+      - name: Dựng bản cũ, bản mới ký bằng khóa thử
+        run: |
+          mkdir cap-nhat && openssl genpkey -algorithm ed25519 -out khoa-thu.pem
+          export TUNA_KHOA_KY=$(openssl pkey -in khoa-thu.pem -pubout -outform DER | tail -c 32 | base64)
+          ./ban-cai-windows/dung.sh 2020.1.1.0 && mv ban-cai-windows/ra/Cai_dat_*.exe cap-nhat/cu.exe
+          ./ban-cai-windows/dung.sh 2099.1.1.0 && mv ban-cai-windows/ra/Cai_dat_*.exe cap-nhat/moi.exe
+          EXE=cap-nhat/moi.exe TEP=http://127.0.0.1:8123/moi.exe RA=cap-nhat/phien-ban.json node phat-hanh/phat-hanh.mjs bao 2099.1.1.0 khoa-thu.pem "Bản thử"
+      - uses: actions/upload-artifact@v4
+        with: { name: cap-nhat, path: cap-nhat }
   thu:
     needs: dung
     runs-on: windows-2025
@@ -29,6 +38,34 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: bo-cai, path: bo-cai }
       - run: npm install --no-save --prefix ban-cai-windows/kiem-tra playwright-core@1.66.1
+      - uses: actions/download-artifact@v4
+        with: { name: cap-nhat, path: cap-nhat }
+      - name: Tự cập nhật từ bản cũ lên bản mới
+        run: |
+          New-Item -ItemType Directory -Force anh | Out-Null
+          $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $k -Force | Out-Null
+          New-ItemProperty $k -Name 'TUNA_BUILDER.exe' -Value '--remote-debugging-port=9222' -Force | Out-Null
+          $exe = "$env:LOCALAPPDATA\Programs\TUNA BUILDER ALL IN ONE\TUNA_BUILDER.exe"
+          Start-Process -Wait "$pwd\cap-nhat\cu.exe" -ArgumentList '/S'
+          if ((Get-Item $exe).VersionInfo.FileVersion -ne '2020.1.1.0') { throw 'Chưa cài được bản cũ' }
+          $cu = Start-Process $exe -PassThru
+          node ban-cai-windows/kiem-tra/thu-cap-nhat.mjs bam cap-nhat anh
+          if ($LASTEXITCODE) { throw 'Không tải được bản mới' }
+          if (!$cu.WaitForExit(30000)) { throw 'Bản cũ không đóng' }
+          for ($i = 0; $i -lt 90 -and !(Get-Process TUNA_BUILDER -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          $b = (Get-Item $exe).VersionInfo.FileVersion; "Sau cập nhật: $b, chờ $i giây"
+          if ($b -ne '2099.1.1.0') { throw 'Chưa lên bản mới' }
+          node ban-cai-windows/kiem-tra/thu-cap-nhat.mjs xong cap-nhat anh
+          if ($LASTEXITCODE) { throw 'Bản mới mở lên không đúng' }
+          $p = Get-Process TUNA_BUILDER; $p.CloseMainWindow() | Out-Null
+          if (!$p.WaitForExit(15000)) { throw 'Phần mềm không đóng được' }
+          if (Get-Process cu, moi, Cai_dat* -ErrorAction SilentlyContinue) { throw 'Bộ cài còn chạy' }
+          # Xóa dấu vết để phần sau thử như máy mới
+          Start-Process -Wait "$(Split-Path $exe)\Go_cai_dat.exe" -ArgumentList '/S', "_?=$(Split-Path $exe)"
+          Start-Sleep 3
+          Remove-Item -Recurse -Force "$env:LOCALAPPDATA\TUNA BUILDER ALL IN ONE"
+          Remove-Item $k -Recurse -Force
       - name: Cài đặt
         run: |
           Start-Process -Wait (Get-Item bo-cai/*.exe).FullName -ArgumentList '/S'
@@ -75,3 +112,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: anh-kiem-tra, path: anh }
+  # Bản đã thử đạt trên main mà số phiên bản (PBM_BAN) chưa đăng thì đăng bộ cài. Khách chỉ được báo sau bước 2 trong phat-hanh/HUONG_DAN.md.
+  dang:
+    needs: thu
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    concurrency: dang-bo-cai
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: bo-cai, path: bo-cai }
+      - run: |
+          ban=$(sed -n "s/^const PBM_BAN='\([0-9.]*\)';.*/\1/p" index.html)
+          case "$ban" in ''|*.0) echo "Bản $ban không đăng"; exit 0;; esac
+          if gh release view "v$ban" >/dev/null 2>&1; then echo "Bản $ban đã đăng"; exit 0; fi
+          gh release create "v$ban" bo-cai/*.exe --target "$GITHUB_SHA" --title "TUNA BUILDER ALL IN ONE $ban" --notes "Bộ cài cho Windows 10, 11 (64 bit)."
