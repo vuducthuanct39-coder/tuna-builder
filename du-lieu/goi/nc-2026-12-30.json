@@ -1,0 +1,538 @@
+{
+ "id": "nc-2026-12-30",
+ "loai": "nc",
+ "ten": "Đơn giá nhân công xây dựng 12 tỉnh, thành phố",
+ "vb": "Quyết định công bố của 12 tỉnh, thành phố",
+ "cq": "Sở Xây dựng các tỉnh",
+ "ngay": "2026-12-30",
+ "hl": "",
+ "nguon": "https://giavatlieuxaydung.vn/publications.php?category=labor",
+ "tom": "An Giang, Bắc Ninh, Cà Mau, Cần Thơ, Đà Nẵng, Hà Nội, Hà Tĩnh, Hải Phòng, Huế, Hưng Yên, Lai Châu, Lâm Đồng; nhân công nhóm 1 đến nhóm 4.",
+ "thieu": "Trích qua trang tổng hợp giavatlieuxaydung.vn. 22 tỉnh còn lại chưa có bảng số trên trang này.",
+ "tinh": [
+  {
+   "t": "An Giang",
+   "so": "văn bản ngày 23/10/2026 (trang tổng hợp không ghi số)",
+   "ngay": "2026-10-23",
+   "hl": "",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=92",
+   "kv": [
+    [
+     "Khu vực 1 (Vùng II)",
+     ""
+    ],
+    [
+     "Khu vực 2 (Vùng III)",
+     ""
+    ],
+    [
+     "Khu vực 3 (Vùng IV)",
+     ""
+    ],
+    [
+     "Khu vực 4 (đặc khu, đảo thuộc Vùng II)",
+     ""
+    ],
+    [
+     "Khu vực 5 (đặc khu, đảo thuộc Vùng III)",
+     ""
+    ]
+   ],
+   "g": [
+    [
+     306000,
+     288000,
+     274000,
+     437000,
+     319000
+    ],
+    [
+     330000,
+     319000,
+     306000,
+     472000,
+     383000
+    ],
+    [
+     353000,
+     339000,
+     327000,
+     498000,
+     410000
+    ],
+    [
+     381000,
+     370000,
+     363000,
+     536000,
+     502000
+    ]
+   ]
+  },
+  {
+   "t": "Bắc Ninh",
+   "so": "808/QĐ-SXD",
+   "ngay": "2026-09-30",
+   "hl": "2026-10-01",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=68",
+   "kv": [
+    [
+     "Vùng II",
+     ""
+    ],
+    [
+     "Vùng III",
+     ""
+    ],
+    [
+     "Vùng IV",
+     ""
+    ]
+   ],
+   "g": [
+    [
+     350000,
+     341000,
+     333000
+    ],
+    [
+     365000,
+     356000,
+     347000
+    ],
+    [
+     382000,
+     372000,
+     363000
+    ],
+    [
+     400000,
+     390000,
+     380000
+    ]
+   ]
+  },
+  {
+   "t": "Cà Mau",
+   "so": "1568/QĐ-SXD",
+   "ngay": "2026-12-22",
+   "hl": "2026-12-22",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=411",
+   "kv": [
+    [
+     "Khu vực 1 (Vùng II)",
+     "An Xuyên, Lý Văn Lâm, Tân Thành, Hòa Thành, Bạc Liêu, Vĩnh Trạch, Hiệp Thành"
+    ],
+    [
+     "Khu vực 2 (Vùng III)",
+     "phường Giá Rai, Láng Tròn và 21 xã"
+    ],
+    [
+     "Khu vực 3 (Vùng IV)",
+     "các xã, phường còn lại"
+    ],
+    [
+     "Khu vực 4 (đảo, Vùng III)",
+     "trên đảo"
+    ],
+    [
+     "Khu vực 5 (đảo, Vùng IV)",
+     "trên đảo, công trình biển nối ra đảo"
+    ]
+   ],
+   "g": [
+    [
+     284900,
+     277700,
+     266000,
+     407500,
+     330500
+    ],
+    [
+     326400,
+     317200,
+     302800,
+     465400,
+     392900
+    ],
+    [
+     343600,
+     331500,
+     321800,
+     486300,
+     406100
+    ],
+    [
+     366800,
+     349200,
+     335000,
+     512300,
+     425000
+    ]
+   ]
+  },
+  {
+   "t": "Cần Thơ",
+   "so": "1762/QĐ-SXD",
+   "ngay": "2026-12-23",
+   "hl": "2027-01-01",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=397",
+   "kv": [
+    [
+     "Khu vực 1 (Vùng II)",
+     "19 phường: Phú Lợi, Ninh Kiều, Bình Thủy, Ô Môn, Thốt Nốt…"
+    ],
+    [
+     "Khu vực 2 (Vùng III)",
+     "9 phường: Vị Thanh, Ngã Bảy, Vĩnh Châu… và 26 xã"
+    ],
+    [
+     "Khu vực 3 (Vùng IV)",
+     "các xã, phường còn lại"
+    ]
+   ],
+   "g": [
+    [
+     268600,
+     260700,
+     253200
+    ],
+    [
+     319500,
+     310600,
+     302500
+    ],
+    [
+     330900,
+     323400,
+     316500
+    ],
+    [
+     363600,
+     355500,
+     346200
+    ]
+   ]
+  },
+  {
+   "t": "Đà Nẵng",
+   "so": "1394/QĐ-SXD",
+   "ngay": "2026-11-25",
+   "hl": "2026-11-25",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=167",
+   "kv": [
+    [
+     "Vùng II",
+     "phần lớn phường đô thị, ven biển; Hội An, Tam Kỳ, Hòa Vang"
+    ],
+    [
+     "Vùng III",
+     "đồng bằng, trung du: Điện Bàn, Núi Thành, Thăng Bình…"
+    ],
+    [
+     "Vùng IV",
+     "các xã miền núi"
+    ],
+    [
+     "Cù Lao Chàm",
+     "xã đảo Tân Hiệp"
+    ]
+   ],
+   "g": [
+    [
+     338700,
+     329000,
+     317000,
+     370500
+    ],
+    [
+     362400,
+     357900,
+     353000,
+     420000
+    ],
+    [
+     376200,
+     370100,
+     366300,
+     430200
+    ],
+    [
+     395800,
+     390200,
+     381100,
+     461200
+    ]
+   ]
+  },
+  {
+   "t": "Hà Nội",
+   "so": "2036/QĐ-SXD",
+   "ngay": "2026-10-26",
+   "hl": "2026-10-26",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=93",
+   "kv": [
+    [
+     "Vùng I",
+     "các phường nội thành và nhiều xã theo phụ lục quyết định"
+    ],
+    [
+     "Vùng II",
+     "các xã, phường còn lại"
+    ]
+   ],
+   "g": [
+    [
+     409000,
+     358000
+    ],
+    [
+     428000,
+     372000
+    ],
+    [
+     443000,
+     386000
+    ],
+    [
+     470000,
+     409000
+    ]
+   ]
+  },
+  {
+   "t": "Hà Tĩnh",
+   "so": "558/QĐ-SXD",
+   "ngay": "2026-12-22",
+   "hl": "2027-01-01",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=396",
+   "kv": [
+    [
+     "Khu vực 1 (Vùng III)",
+     "7 phường và 5 xã: Thạch Lạc, Đồng Tiến, Thạch Khê, Cẩm Bình, Kỳ Hoa"
+    ],
+    [
+     "Khu vực 2 (Vùng IV)",
+     "các xã, phường còn lại"
+    ]
+   ],
+   "g": [
+    [
+     302000,
+     290000
+    ],
+    [
+     334000,
+     321000
+    ],
+    [
+     346000,
+     332000
+    ],
+    [
+     371000,
+     357000
+    ]
+   ]
+  },
+  {
+   "t": "Hải Phòng",
+   "so": "2825/QĐ-SXD",
+   "ngay": "2026-12-25",
+   "hl": "2027-01-01",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=423",
+   "kv": [
+    [
+     "Khu vực 1 (Vùng I)",
+     "đặc khu Cát Hải và các xã, phường"
+    ],
+    [
+     "Khu vực 2 (Vùng II)",
+     "đặc khu Bạch Long Vĩ"
+    ]
+   ],
+   "g": [
+    [
+     342000,
+     410000
+    ],
+    [
+     357000,
+     428000
+    ],
+    [
+     374000,
+     449000
+    ],
+    [
+     404000,
+     485000
+    ]
+   ]
+  },
+  {
+   "t": "Huế",
+   "so": "4102/QĐ-UBND",
+   "ngay": "2026-12-18",
+   "hl": "2027-01-01",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=383",
+   "kv": [
+    [
+     "Khu vực 1 (Vùng II)",
+     "11 phường trung tâm"
+    ],
+    [
+     "Khu vực 2 (Vùng III)",
+     "10 phường và 14 xã"
+    ],
+    [
+     "Khu vực 3 (Vùng IV)",
+     "A Lưới 1 đến A Lưới 5"
+    ]
+   ],
+   "g": [
+    [
+     334700,
+     324200,
+     320600
+    ],
+    [
+     371000,
+     368600,
+     361600
+    ],
+    [
+     381800,
+     377100,
+     375700
+    ],
+    [
+     395900,
+     389800,
+     387100
+    ]
+   ]
+  },
+  {
+   "t": "Hưng Yên",
+   "so": "938/QĐ-SXD",
+   "ngay": "2026-12-22",
+   "hl": "2027-01-01",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=446",
+   "kv": [
+    [
+     "Khu vực 1 (Vùng II)",
+     "23 xã, phường: Phố Hiến, Mỹ Hào, Thái Bình, Yên Mỹ, Văn Giang…"
+    ],
+    [
+     "Khu vực 2 (Vùng III)",
+     "các xã, phường còn lại"
+    ]
+   ],
+   "g": [
+    [
+     309000,
+     299000
+    ],
+    [
+     344000,
+     335000
+    ],
+    [
+     358000,
+     349000
+    ],
+    [
+     381000,
+     364000
+    ]
+   ]
+  },
+  {
+   "t": "Lai Châu",
+   "so": "610/QĐ-SXD",
+   "ngay": "2026-11-27",
+   "hl": "2026-11-27",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=172",
+   "kv": [
+    [
+     "Vùng III",
+     "phường Tân Phong, Đoàn Kết"
+    ],
+    [
+     "Vùng IV",
+     "các xã còn lại"
+    ]
+   ],
+   "g": [
+    [
+     262000,
+     263000
+    ],
+    [
+     314000,
+     316000
+    ],
+    [
+     331000,
+     337000
+    ],
+    [
+     356000,
+     364000
+    ]
+   ]
+  },
+  {
+   "t": "Lâm Đồng",
+   "so": "2195/QĐ-SXD",
+   "ngay": "2026-12-15",
+   "hl": "2027-01-01",
+   "ref": "https://giavatlieuxaydung.vn/publication.php?id=354",
+   "kv": [
+    [
+     "Khu vực 1 (Vùng II)",
+     "15 phường Đà Lạt, Bảo Lộc, Phan Thiết… và xã Tuyên Quang"
+    ],
+    [
+     "Khu vực 2 (Vùng III)",
+     "5 phường La Gi, Gia Nghĩa… và 26 xã"
+    ],
+    [
+     "Khu vực 3 (Vùng IV)",
+     "các xã, phường còn lại"
+    ],
+    [
+     "Khu vực 4",
+     "đặc khu Phú Quý"
+    ]
+   ],
+   "g": [
+    [
+     310100,
+     308600,
+     306300,
+     332300
+    ],
+    [
+     362600,
+     359900,
+     356900,
+     387800
+    ],
+    [
+     372500,
+     369400,
+     366900,
+     397200
+    ],
+    [
+     415100,
+     408800,
+     401700,
+     436200
+    ]
+   ]
+  }
+ ]
+}

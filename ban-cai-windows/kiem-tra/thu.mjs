@@ -130,7 +130,9 @@ if (lan === 'lan1') {
 }
 kt('Không có lỗi mã', loi.length === 0, loi.join(' | ').slice(0, 500));
 // Chỉ máy chủ tài khoản được gọi ra ngoài, và phần mềm vẫn chạy khi không gọi được.
-const la = [...ngoai].filter(u => !u.startsWith('https://103-72-98-15.sslip.io/') && !u.startsWith('https://example.com/'));
+// Danh mục đơn giá, định mức (du-lieu/) tự kiểm tra mỗi ngày; không có mạng thì dùng các gói nhúng sẵn.
+const duLieu = 'https://vuducthuanct39-coder.github.io/tuna-builder/du-lieu/danh-muc.json';
+const la = [...ngoai].filter(u => !u.startsWith('https://103-72-98-15.sslip.io/') && !u.startsWith('https://example.com/') && u !== duLieu);
 kt('Không tải gì từ trang ngoài', la.length === 0, la.join(' '));
 console.log(existsSync(anh) ? 'Ảnh: ' + readdirSync(anh).join(', ') : '');
 process.exit(hong ? 1 : 0);

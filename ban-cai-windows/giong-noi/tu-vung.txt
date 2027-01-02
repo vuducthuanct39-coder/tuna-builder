@@ -334,3 +334,8 @@ bao lâu thì xong
 đúng rồi
 hủy
 thoát
+cập nhật đơn giá
+cập nhật định mức
+cập nhật giá vật liệu
+cập nhật đơn giá nhân công
+có định mức mới không
